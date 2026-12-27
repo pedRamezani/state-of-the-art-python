@@ -1,0 +1,9 @@
+name = "Dagster"
+summary = "An orchestrator built around the data each step produces."
+pypi = "dagster"
+github = "dagster-io/dagster"
+docs = "https://docs.dagster.io"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Dagster starts its own processes. Log lines are left out."

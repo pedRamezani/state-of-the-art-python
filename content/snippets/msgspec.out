@@ -1,0 +1,2 @@
+Booking(guest='Ada', nights=3)
+Expected `int`, got `str` - at `$.nights`

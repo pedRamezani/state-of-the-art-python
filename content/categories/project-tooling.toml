@@ -1,0 +1,63 @@
+title = "Project tooling"
+description = "Set up, check and document Python projects."
+order = 10
+
+[[jobs]]
+id = "manage-a-project"
+title = "Manage dependencies and Python versions"
+picks = ["uv"]
+reason = "One fast tool for Python versions, virtual environments, lock files and scripts."
+
+[[jobs.alternatives]]
+package = "pixi"
+when = "If you also need conda packages or system libraries."
+
+[[jobs]]
+id = "manage-conda-packages"
+title = "Manage conda packages and system libraries"
+picks = ["pixi"]
+reason = "Uses conda-forge like conda does, and adds lock files, tasks and PyPI packages through uv."
+
+[[jobs]]
+id = "lint-and-format"
+title = "Lint and format code"
+picks = ["ruff"]
+reason = "One fast tool instead of a separate linter, import sorter and formatter."
+
+[[jobs]]
+id = "check-types"
+title = "Check types"
+picks = ["ty", "pyrefly"]
+reason = "Do you already use uv and Ruff, or do you want built-in support for Django and Pydantic? The first points to ty, the second to Pyrefly."
+
+[[jobs.alternatives]]
+package = "mypy"
+when = "If you depend on one of its plugins."
+
+[[jobs]]
+id = "write-documentation"
+title = "Write documentation"
+picks = ["zensical"]
+reason = "The successor to Material for MkDocs by the same team, and it reads existing MkDocs projects. It is still before version 1.0."
+
+[[jobs.alternatives]]
+package = "sphinx"
+when = "If you write reStructuredText, or need its extensions and links between projects."
+
+[[jobs]]
+id = "find-unused-dependencies"
+title = "Find unused and missing dependencies"
+picks = ["deptry"]
+reason = "Compares what you import with what you declare."
+
+[[jobs]]
+id = "scan-for-vulnerabilities"
+title = "Scan dependencies for vulnerabilities"
+picks = ["pip-audit"]
+reason = "Maintained by the Python Packaging Authority, and names the version that fixes each problem."
+
+[[jobs]]
+id = "profile-slow-code"
+title = "Find out why code is slow"
+picks = ["py-spy", "scalene"]
+reason = "Is the program already running, or can you start it yourself? Attach py-spy to a running process, and use Scalene for detail on every line."

@@ -1,0 +1,12 @@
+name = "Sphinx"
+summary = "The long-standing documentation generator behind Python's own docs."
+pypi = "sphinx"
+github = "sphinx-doc/sphinx"
+docs = "https://www.sphinx-doc.org/en/master/"
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Sphinx is a command-line program."

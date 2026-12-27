@@ -1,0 +1,89 @@
+"""Shared fixtures."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+CATEGORY = """
+title = "Tables"
+description = "Work with tables."
+order = 1
+
+[[jobs]]
+id = "transform"
+title = "Transform tables"
+picks = ["alpha"]
+reason = "It is fast."
+
+[[jobs.alternatives]]
+package = "beta"
+when = "You need a shell."
+
+[[jobs.alternatives]]
+package = "gamma"
+when = "You want no dependencies."
+"""
+
+ALPHA = """
+name = "Alpha"
+summary = "Does tables."
+pypi = "alpha"
+github = "example/alpha"
+docs = "https://example.com/alpha"
+rust = true
+works_with = ["beta"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["alpha"]
+"""
+
+BETA = """
+name = "Beta"
+summary = "Does shells."
+pypi = "beta"
+github = "example/beta"
+docs = "https://example.com/beta"
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "It is a native program."
+"""
+
+GAMMA = """
+name = "gamma"
+summary = "Ships with Python."
+stdlib = true
+docs = "https://example.com/gamma"
+
+[snippet.runtime]
+kind = "example"
+reason = "It opens a window."
+"""
+
+
+@pytest.fixture
+def content_root(tmp_path: Path) -> Path:
+    """Create a small, valid content directory."""
+    root = tmp_path / "content"
+    files = {
+        "categories/tables.toml": CATEGORY,
+        "packages/alpha.toml": ALPHA,
+        "packages/beta.toml": BETA,
+        "packages/gamma.toml": GAMMA,
+        "snippets/alpha.py": "print('hello')\n",
+        "snippets/alpha.out": "hello\n",
+        "snippets/beta.sh": "beta --version\n",
+        "snippets/beta.out": "beta 1.0\n",
+        "snippets/gamma.py": "import gamma\n",
+    }
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return root

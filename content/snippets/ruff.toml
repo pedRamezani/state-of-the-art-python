@@ -1,0 +1,21 @@
+# Keep snippets narrow enough to read on the website without scrolling.
+extend = "../../pyproject.toml"
+line-length = 64
+# Files are named after packages. Without this, imports of those packages look like local ones.
+src = []
+
+[lint]
+extend-ignore = [
+    # Files are named after packages, including ones from the standard library.
+    "A005",
+    # Class attributes such as BINDINGS follow each package's own documentation.
+    "RUF012",
+    # Short messages keep the examples short.
+    "TRY003",
+]
+
+[lint.per-file-ignores]
+# marimo writes its cells without annotations.
+"marimo.py" = ["ANN"]
+# The token is made up.
+"pydantic-settings.py" = ["S105"]

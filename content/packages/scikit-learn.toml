@@ -1,0 +1,9 @@
+name = "scikit-learn"
+summary = "Classical machine learning behind one consistent interface."
+pypi = "scikit-learn"
+github = "scikit-learn/scikit-learn"
+docs = "https://scikit-learn.org/stable/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["scikit-learn"]

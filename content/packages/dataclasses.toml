@@ -1,0 +1,7 @@
+name = "dataclasses"
+summary = "Generates the boilerplate of simple classes."
+docs = "https://docs.python.org/3/library/dataclasses.html"
+stdlib = true
+
+[snippet.runtime]
+kind = "browser"

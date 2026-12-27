@@ -1,0 +1,10 @@
+name = "Altair"
+summary = "Interactive charts described by their data, built on Vega-Lite."
+pypi = "altair"
+github = "vega/altair"
+docs = "https://altair-viz.github.io"
+works_with = ["jupyterlab", "marimo"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["altair", "polars"]

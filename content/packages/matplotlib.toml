@@ -1,0 +1,10 @@
+name = "Matplotlib"
+summary = "Static charts with control over every detail."
+pypi = "matplotlib"
+github = "matplotlib/matplotlib"
+docs = "https://matplotlib.org/stable/"
+works_with = ["marimo"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["matplotlib"]

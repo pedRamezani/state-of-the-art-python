@@ -1,0 +1,124 @@
+<script lang="ts">
+	import type { PageProps } from './$types';
+	import { resolve } from '$app/paths';
+	import PackageMeta from '#lib/components/PackageMeta.svelte';
+	import SnippetRunner from '#lib/components/SnippetRunner.svelte';
+	import { SITE_NAME } from '#lib/site.ts';
+
+	let { data }: PageProps = $props();
+	const item = $derived(data.item);
+</script>
+
+<svelte:head>
+	<title>{item.name} | {SITE_NAME}</title>
+	<meta name="description" content={item.summary} />
+</svelte:head>
+
+<div class="container page layout">
+	<div class="about">
+		<a href={resolve('/')}>All jobs</a>
+		<h1>{item.name}</h1>
+		<p class="lead">{item.summary}</p>
+		<ul class="links">
+			<li><a class="key" rel="external" href={item.docs_url}>Docs</a></li>
+			{#if item.github_url}
+				<li><a class="key" rel="external" href={item.github_url}>GitHub</a></li>
+			{/if}
+			{#if item.pypi_url}
+				<li><a class="key" rel="external" href={item.pypi_url}>PyPI</a></li>
+			{/if}
+		</ul>
+		<PackageMeta {item} />
+		{#if item.metadata?.requires_python}
+			<p class="python">Needs Python {item.metadata.requires_python}</p>
+		{/if}
+
+		<h2>Good for</h2>
+		<ul class="uses">
+			{#each data.uses as use (use.job.id)}
+				<li>
+					<a href="{resolve('/categories/[id]', { id: use.categoryId })}#{use.job.id}">
+						{use.job.title}
+					</a>
+					<p>
+						{#if !use.isPick}An alternative.{:else if use.job.picks.length > 1}One of two picks.{:else}Our
+							pick.{/if}
+						{use.reason}
+					</p>
+				</li>
+			{/each}
+		</ul>
+
+		{#if data.companions.length > 0}
+			<h2>Works well with</h2>
+			<ul class="companions">
+				{#each data.companions as companion (companion.id)}
+					<li>
+						<a href={resolve('/packages/[id]', { id: companion.id })}>{companion.name}</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</div>
+	{#key item.id}
+		<SnippetRunner name={item.name} snippet={item.snippet} html={data.html} />
+	{/key}
+</div>
+
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		align-items: start;
+		gap: var(--gap-columns);
+	}
+	.about {
+		display: grid;
+		justify-items: start;
+		gap: var(--space-lg);
+	}
+	h2 {
+		margin-top: var(--space-md);
+		font-size: var(--text-2xl);
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm);
+	}
+	.python {
+		font-size: var(--text-sm);
+		color: var(--color-ink-2);
+	}
+	.companions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-xs) var(--space-lg);
+	}
+	.companions a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+	.uses {
+		display: grid;
+		gap: var(--space-md);
+	}
+	.uses a {
+		font-weight: 500;
+	}
+	.uses p {
+		color: var(--color-ink-2);
+	}
+	@media (max-width: 60rem) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-xl);
+		}
+	}
+</style>

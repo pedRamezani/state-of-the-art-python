@@ -1,0 +1,9 @@
+name = "attrs"
+summary = "Classes without boilerplate, with converters and validators."
+pypi = "attrs"
+github = "python-attrs/attrs"
+docs = "https://www.attrs.org/en/stable/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["attrs"]

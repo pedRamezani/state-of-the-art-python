@@ -1,0 +1,13 @@
+title = "Logging"
+description = "Record what a program did."
+order = 90
+
+[[jobs]]
+id = "log-from-an-app"
+title = "Log from an app"
+picks = ["structlog", "loguru"]
+reason = "Will machines or people read the logs? structlog is made for searchable events, and Loguru for readable lines with little setup."
+
+[[jobs.alternatives]]
+package = "logging"
+when = "If you write a library or want no dependencies. It can be extended with your own handlers and formatters."

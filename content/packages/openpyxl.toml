@@ -1,0 +1,8 @@
+name = "openpyxl"
+summary = "Reads, changes and writes existing Excel workbooks."
+pypi = "openpyxl"
+docs = "https://openpyxl.readthedocs.io/en/stable/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["openpyxl"]

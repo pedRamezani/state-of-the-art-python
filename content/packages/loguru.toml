@@ -1,0 +1,9 @@
+name = "Loguru"
+summary = "Logging that is ready to use after one import."
+pypi = "loguru"
+github = "Delgan/loguru"
+docs = "https://loguru.readthedocs.io/en/stable/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["loguru"]

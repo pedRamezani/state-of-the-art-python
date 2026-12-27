@@ -1,0 +1,2 @@
+INFO | Received 20 euros | {'order_id': 42, 'amount': 20}
+WARNING | The receipt is delayed | {'order_id': 42}

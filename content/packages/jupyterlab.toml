@@ -1,0 +1,13 @@
+name = "JupyterLab"
+summary = "The standard notebook environment for many languages."
+pypi = "jupyterlab"
+github = "jupyterlab/jupyterlab"
+docs = "https://jupyterlab.readthedocs.io/en/stable/"
+works_with = ["anywidget"]
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "example"
+reason = "It starts a server and opens a browser."

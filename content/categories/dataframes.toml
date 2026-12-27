@@ -1,0 +1,81 @@
+title = "Dataframes and data"
+description = "Load, reshape, check and move tables."
+order = 40
+
+[[jobs]]
+id = "transform-tables-in-python"
+title = "Transform tables in Python code"
+picks = ["polars"]
+reason = "Composable expressions, a lazy query optimiser and multi-threaded execution by default."
+
+[[jobs.alternatives]]
+package = "pandas"
+when = "If the libraries around your code expect pandas objects."
+
+[[jobs.alternatives]]
+package = "duckdb"
+when = "If you would rather write the transformation in SQL."
+
+[[jobs]]
+id = "query-files-with-sql"
+title = "Query local files with SQL"
+picks = ["duckdb"]
+reason = "A full analytical SQL engine that runs in your process and reads Parquet, CSV and JSON directly."
+
+[[jobs.alternatives]]
+package = "polars"
+when = "If SQL is only one step in a longer dataframe pipeline."
+
+[[jobs]]
+id = "validate-dataframes"
+title = "Validate dataframes"
+picks = ["pandera"]
+reason = "Checks column types and values, for Polars, pandas and PySpark."
+
+[[jobs]]
+id = "write-portable-dataframe-code"
+title = "Write code that is not tied to one dataframe library"
+picks = ["ibis", "narwhals"]
+reason = "Are you writing an app or a library? Ibis runs an app's queries on many engines, and Narwhals lets a library accept its users' dataframes."
+
+[[jobs]]
+id = "process-data-on-a-cluster"
+title = "Process data on a cluster"
+picks = ["pyspark"]
+reason = "The most widely supported engine for data that does not fit on one machine."
+
+[[jobs.alternatives]]
+package = "polars"
+when = "If the data fits on one large machine after all."
+
+[[jobs]]
+id = "transform-data-in-a-warehouse"
+title = "Transform data in a warehouse with SQL"
+picks = ["dbt"]
+reason = "Turns SQL files into tested, documented and version-controlled tables, with a large community."
+
+[[jobs.alternatives]]
+package = "sqlmesh"
+when = "If you want to preview changes in virtual environments."
+
+[[jobs]]
+id = "schedule-pipelines"
+title = "Schedule and monitor pipelines"
+picks = ["dagster", "prefect"]
+reason = "Do you think in tables or in steps? Dagster tracks the data that is produced, and Prefect runs ordinary functions as flows."
+
+[[jobs]]
+id = "read-and-write-excel"
+title = "Read and write Excel files"
+picks = ["python-calamine", "xlsxwriter"]
+reason = "Reading or writing? Each does only one of the two, and does it well."
+
+[[jobs.alternatives]]
+package = "openpyxl"
+when = "If you need to change an existing workbook."
+
+[[jobs]]
+id = "work-with-maps"
+title = "Work with maps and places"
+picks = ["geopandas"]
+reason = "Adds geometry, projections and spatial joins to pandas."

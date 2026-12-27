@@ -1,0 +1,13 @@
+name = "Ruff"
+summary = "A linter and formatter that replaces Flake8, isort, pyupgrade and Black."
+pypi = "ruff"
+github = "astral-sh/ruff"
+docs = "https://docs.astral.sh/ruff/"
+rust = true
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Ruff is a native command-line program."

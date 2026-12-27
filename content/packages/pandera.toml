@@ -1,0 +1,10 @@
+name = "Pandera"
+summary = "Schemas that check the types and values of dataframes."
+pypi = "pandera"
+github = "unionai-oss/pandera"
+docs = "https://pandera.readthedocs.io/en/stable/"
+works_with = ["pyspark"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["pandera[polars]", "polars"]

@@ -1,0 +1,13 @@
+name = "dbt"
+summary = "Builds, tests and documents tables from version-controlled SQL files."
+pypi = "dbt-core"
+github = "dbt-labs/dbt"
+docs = "https://docs.getdbt.com/docs/introduction"
+works_with = ["dagster", "prefect"]
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "dbt is a command-line program."

@@ -1,0 +1,9 @@
+name = "Playwright"
+summary = "Drives Chromium, Firefox and WebKit, and waits until elements are ready."
+pypi = "playwright"
+github = "microsoft/playwright-python"
+docs = "https://playwright.dev/python/docs/intro"
+
+[snippet.runtime]
+kind = "example"
+reason = "It has to download and start its own browser."

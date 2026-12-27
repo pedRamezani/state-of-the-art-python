@@ -1,0 +1,10 @@
+name = "Numba"
+summary = "Compiles numerical Python functions to machine code."
+pypi = "numba"
+github = "numba/numba"
+docs = "https://numba.readthedocs.io/en/stable/"
+works_with = ["datashader"]
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Numba compiles to machine code, which a browser cannot run."

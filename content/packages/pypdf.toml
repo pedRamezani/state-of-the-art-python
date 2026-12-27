@@ -1,0 +1,9 @@
+name = "pypdf"
+summary = "Reads, splits, merges and encrypts PDFs in pure Python."
+pypi = "pypdf"
+github = "py-pdf/pypdf"
+docs = "https://pypdf.readthedocs.io/en/latest/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["pypdf", "fpdf2"]

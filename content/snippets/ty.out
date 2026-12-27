@@ -1,0 +1,2 @@
+report.py:4:8: error[invalid-argument-type] Argument to function `double` is incorrect: Expected `int`, found `Literal["21"]`
+Found 1 diagnostic

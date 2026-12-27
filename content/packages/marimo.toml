@@ -1,0 +1,10 @@
+name = "marimo"
+summary = "Reactive notebooks that are stored as plain Python files."
+pypi = "marimo"
+github = "marimo-team/marimo"
+docs = "https://docs.marimo.io"
+works_with = ["anywidget", "uv"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["marimo"]

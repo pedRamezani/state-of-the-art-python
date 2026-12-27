@@ -1,0 +1,11 @@
+name = "XY"
+summary = "Interactive charts for very large datasets, from the makers of Reflex."
+pypi = "xy"
+github = "reflex-dev/xy"
+docs = "https://github.com/reflex-dev/xy#readme"
+rust = true
+works_with = ["marimo", "numpy"]
+
+[snippet.runtime]
+kind = "recorded"
+reason = "This snippet draws ten million points, which is too much for this page."

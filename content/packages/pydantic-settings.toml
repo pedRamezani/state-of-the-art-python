@@ -1,0 +1,9 @@
+name = "pydantic-settings"
+summary = "Reads settings from the environment, .env files and secrets into a typed model."
+pypi = "pydantic-settings"
+github = "pydantic/pydantic-settings"
+docs = "https://docs.pydantic.dev/latest/concepts/pydantic_settings/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["pydantic-settings"]

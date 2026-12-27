@@ -1,0 +1,9 @@
+name = "Datashader"
+summary = "Turns huge datasets into images without hiding dense areas."
+pypi = "datashader"
+github = "holoviz/datashader"
+docs = "https://datashader.org"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Datashader needs Numba, which cannot run in a browser."

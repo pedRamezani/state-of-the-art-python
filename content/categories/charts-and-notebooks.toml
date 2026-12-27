@@ -1,0 +1,45 @@
+title = "Charts and notebooks"
+description = "Explore data and show what you found."
+order = 60
+
+[[jobs]]
+id = "draw-static-charts"
+title = "Draw charts for print"
+picks = ["matplotlib"]
+reason = "Full control over every detail, and exports to PDF and SVG."
+
+[[jobs]]
+id = "make-interactive-charts"
+title = "Make interactive charts"
+picks = ["altair"]
+reason = "A small grammar that combines into many charts. Beyond 5,000 rows, enable VegaFusion."
+
+[[jobs.alternatives]]
+package = "plotly"
+when = "If you need 3D, or a chart type that Altair lacks."
+
+[[jobs]]
+id = "plot-millions-of-points"
+title = "Plot millions of points"
+picks = ["datashader"]
+reason = "Counts the points behind each pixel, so dense areas stay readable."
+
+[[jobs.alternatives]]
+package = "xy"
+when = "If you want to zoom and pan, and can accept an experimental package."
+
+[[jobs]]
+id = "explore-in-a-notebook"
+title = "Explore data in a notebook"
+picks = ["marimo"]
+reason = "Cells update when their inputs change, and the notebook is a Python file that works with Git."
+
+[[jobs.alternatives]]
+package = "jupyterlab"
+when = "If your team or tools rely on .ipynb files."
+
+[[jobs]]
+id = "build-notebook-widgets"
+title = "Build notebook widgets"
+picks = ["anywidget"]
+reason = "One widget works in Jupyter, marimo, VS Code and Colab, without a build step."

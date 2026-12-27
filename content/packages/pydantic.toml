@@ -1,0 +1,11 @@
+name = "Pydantic"
+summary = "Validates and converts data using type hints."
+pypi = "pydantic"
+github = "pydantic/pydantic"
+docs = "https://pydantic.dev/docs/validation/latest/get-started/"
+rust = true
+works_with = ["fastapi", "instructor", "pydantic-ai", "pydantic-settings"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["pydantic"]

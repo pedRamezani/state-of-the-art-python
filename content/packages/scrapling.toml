@@ -1,0 +1,9 @@
+name = "Scrapling"
+summary = "A scraper that can find elements again after a site changes."
+pypi = "scrapling"
+github = "D4Vinci/Scrapling"
+docs = "https://scrapling.readthedocs.io/en/latest/"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Scrapling needs a compiled package that has no build for the browser."

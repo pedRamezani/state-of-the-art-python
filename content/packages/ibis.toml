@@ -1,0 +1,10 @@
+name = "Ibis"
+summary = "One dataframe API that runs on many databases and engines."
+pypi = "ibis-framework"
+github = "ibis-project/ibis"
+docs = "https://ibis-project.org"
+works_with = ["pyspark"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["ibis-framework[duckdb]"]

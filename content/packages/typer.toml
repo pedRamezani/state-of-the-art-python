@@ -1,0 +1,10 @@
+name = "Typer"
+summary = "Command-line apps from typed functions."
+pypi = "typer"
+github = "fastapi/typer"
+docs = "https://typer.tiangolo.com/"
+works_with = ["rich"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["typer"]

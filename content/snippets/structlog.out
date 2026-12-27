@@ -1,0 +1,2 @@
+{"amount": 20, "event": "payment_received", "level": "info", "order_id": 42}
+{"event": "receipt_delayed", "level": "warning", "order_id": 42}

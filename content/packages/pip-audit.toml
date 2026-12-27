@@ -1,0 +1,12 @@
+name = "pip-audit"
+summary = "Checks dependencies against databases of known vulnerabilities."
+pypi = "pip-audit"
+github = "pypa/pip-audit"
+docs = "https://github.com/pypa/pip-audit#readme"
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "pip-audit is a command-line program."

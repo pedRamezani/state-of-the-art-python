@@ -1,0 +1,9 @@
+name = "PySpark"
+summary = "Dataframes and SQL that run across a cluster."
+pypi = "pyspark"
+github = "apache/spark"
+docs = "https://spark.apache.org/docs/latest/api/python/"
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs Java and a cluster with your data."

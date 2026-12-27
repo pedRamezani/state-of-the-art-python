@@ -1,0 +1,8 @@
+name = "unittest"
+summary = "The test framework in the standard library."
+docs = "https://docs.python.org/3/library/unittest.html"
+stdlib = true
+works_with = ["cosmic-ray"]
+
+[snippet.runtime]
+kind = "browser"

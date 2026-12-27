@@ -1,0 +1,123 @@
+"""Load the curated content from disk and check that it is consistent."""
+
+from __future__ import annotations
+
+import tomllib
+from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TypeVar
+
+from pydantic import ValidationError
+
+from sota_python.models import Category, PackageSpec, Snippet, StrictModel
+
+ModelT = TypeVar("ModelT", bound=StrictModel)
+
+SNIPPET_SUFFIXES = {"python": ".py", "shell": ".sh"}
+
+
+class ContentError(Exception):
+    """Raised when content files are missing, malformed or inconsistent."""
+
+
+@dataclass(frozen=True)
+class Content:
+    """The validated content.
+
+    Attributes:
+        categories: Categories in display order.
+        packages: Packages by slug.
+        snippets: Snippets by package slug.
+    """
+
+    categories: tuple[Category, ...]
+    packages: dict[str, PackageSpec]
+    snippets: dict[str, Snippet]
+
+
+def load_content(root: Path) -> Content:
+    """Load and validate everything below the content directory.
+
+    Args:
+        root: Directory with ``categories``, ``packages`` and ``snippets``.
+
+    Returns:
+        The validated content.
+
+    Raises:
+        ContentError: If a file is invalid or a reference does not resolve.
+    """
+    categories = sorted(_load_models(root / "categories", Category), key=lambda item: (item.order, item.id))
+    packages = {item.id: item for item in _load_models(root / "packages", PackageSpec)}
+    problems = [*_find_job_problems(categories, packages), *_find_companion_problems(packages)]
+    if problems:
+        raise ContentError("\n".join(problems))
+    snippets = {item.id: _load_snippet(root / "snippets", item) for item in packages.values()}
+    return Content(categories=tuple(categories), packages=packages, snippets=snippets)
+
+
+def _load_models(directory: Path, model: type[ModelT]) -> list[ModelT]:
+    """Parse every TOML file in a directory, using the file name as the id."""
+    loaded: list[ModelT] = []
+    for path in sorted(directory.glob("*.toml")):
+        try:
+            loaded.append(model.model_validate({**tomllib.loads(path.read_text(encoding="utf-8")), "id": path.stem}))
+        except (tomllib.TOMLDecodeError, ValidationError) as error:
+            message = f"{path}: {error}"
+            raise ContentError(message) from error
+    if not loaded:
+        message = f"{directory}: no .toml files found"
+        raise ContentError(message)
+    return loaded
+
+
+def _load_snippet(directory: Path, package: PackageSpec) -> Snippet:
+    """Read a package's snippet and its expected output."""
+    code_path = directory / f"{package.id}{SNIPPET_SUFFIXES[package.snippet.language]}"
+    output_path = directory / f"{package.id}.out"
+    is_example = package.snippet.runtime.kind == "example"
+    if is_example and output_path.exists():
+        message = f"{package.id}: an example was not run, so it cannot have output"
+        raise ContentError(message)
+    try:
+        code = code_path.read_text(encoding="utf-8")
+        output = None if is_example else output_path.read_text(encoding="utf-8").rstrip("\n")
+    except FileNotFoundError as error:
+        message = f"{package.id}: missing snippet file {error.filename}"
+        raise ContentError(message) from error
+    return Snippet(
+        language=package.snippet.language,
+        runtime=package.snippet.runtime,
+        code=code.rstrip("\n"),
+        output=output,
+    )
+
+
+def _find_job_problems(categories: list[Category], packages: dict[str, PackageSpec]) -> Iterator[str]:
+    """Yield a message for every broken reference, duplicate or unused package."""
+    jobs = [job for category in categories for job in category.jobs]
+    for job_id, count in Counter(job.id for job in jobs).items():
+        if count > 1:
+            yield f"job '{job_id}' is defined {count} times"
+
+    used: set[str] = set()
+    for job in jobs:
+        references = [*job.picks, *(alternative.package for alternative in job.alternatives)]
+        used.update(references)
+        for package_id, count in Counter(references).items():
+            if package_id not in packages:
+                yield f"job '{job.id}' refers to unknown package '{package_id}'"
+            if count > 1:
+                yield f"job '{job.id}' lists package '{package_id}' {count} times"
+    for package_id in sorted(packages.keys() - used):
+        yield f"package '{package_id}' is not used by any job"
+
+
+def _find_companion_problems(packages: dict[str, PackageSpec]) -> Iterator[str]:
+    """Yield a message for every companion that is unknown or the package itself."""
+    for package in packages.values():
+        for other in package.works_with:
+            if other not in packages or other == package.id:
+                yield f"package '{package.id}' cannot work with '{other}'"

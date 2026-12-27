@@ -1,0 +1,9 @@
+name = "Celery"
+summary = "Runs work in background processes, now or on a schedule."
+pypi = "celery"
+github = "celery/celery"
+docs = "https://docs.celeryq.dev/en/stable/"
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs a Redis or RabbitMQ server and a worker process."

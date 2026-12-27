@@ -1,0 +1,9 @@
+name = "msgspec"
+summary = "Fast JSON, MessagePack, YAML and TOML with validation built in."
+pypi = "msgspec"
+github = "msgspec/msgspec"
+docs = "https://msgspec.dev"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["msgspec"]

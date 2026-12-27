@@ -1,0 +1,9 @@
+name = "Rich"
+summary = "Colour, tables and progress bars for terminal output."
+pypi = "rich"
+github = "Textualize/rich"
+docs = "https://rich.readthedocs.io/en/latest/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["rich"]

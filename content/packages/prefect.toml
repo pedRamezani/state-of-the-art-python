@@ -1,0 +1,9 @@
+name = "Prefect"
+summary = "An orchestrator that turns ordinary functions into scheduled flows."
+pypi = "prefect"
+github = "PrefectHQ/prefect"
+docs = "https://docs.prefect.io/"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Prefect starts its own server. Log lines are left out."

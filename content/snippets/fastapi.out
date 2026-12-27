@@ -1,0 +1,2 @@
+Convert a temperature to Fahrenheit.
+{'type': 'number', 'minimum': -273.15, 'title': 'Celsius'}

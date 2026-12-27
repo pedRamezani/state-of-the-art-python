@@ -1,0 +1,9 @@
+name = "Pydantic AI"
+summary = "Typed agents with tools, for many model providers."
+pypi = "pydantic-ai"
+github = "pydantic/pydantic-ai"
+docs = "https://pydantic.dev/docs/ai/"
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs an API key for a model."

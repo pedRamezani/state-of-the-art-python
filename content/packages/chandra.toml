@@ -1,0 +1,9 @@
+name = "Chandra"
+summary = "An OCR model that keeps the layout of tables, forms and handwriting."
+pypi = "chandra-ocr"
+github = "datalab-to/chandra"
+docs = "https://github.com/datalab-to/chandra#readme"
+
+[snippet.runtime]
+kind = "example"
+reason = "It downloads a large model and works best on a GPU."

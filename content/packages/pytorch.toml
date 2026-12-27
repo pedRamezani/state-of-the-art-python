@@ -1,0 +1,9 @@
+name = "PyTorch"
+summary = "Tensors, automatic differentiation and neural networks on CPU and GPU."
+pypi = "torch"
+github = "pytorch/pytorch"
+docs = "https://docs.pytorch.org/docs/stable/"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "PyTorch has no build for the browser."

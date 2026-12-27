@@ -1,0 +1,10 @@
+name = "FastAPI"
+summary = "Web APIs with validation and documentation derived from type hints."
+pypi = "fastapi"
+github = "fastapi/fastapi"
+docs = "https://fastapi.tiangolo.com/"
+works_with = ["celery", "httpx2", "sqlalchemy"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["fastapi"]

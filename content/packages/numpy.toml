@@ -1,0 +1,10 @@
+name = "NumPy"
+summary = "Fast arrays and the maths that most scientific packages build on."
+pypi = "numpy"
+github = "numpy/numpy"
+docs = "https://numpy.org/doc/stable/"
+works_with = ["datashader", "matplotlib", "numba", "pytorch", "scikit-learn"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["numpy"]

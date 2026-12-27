@@ -1,0 +1,112 @@
+<!--
+@component
+Jobs with their pick, the reason and the alternatives.
+-->
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { ResolvedJob } from '../catalog';
+	import PackageMeta from './PackageMeta.svelte';
+
+	/** Component properties. */
+	interface Props {
+		/** The jobs to show. */
+		jobs: ResolvedJob[];
+	}
+
+	let { jobs }: Props = $props();
+</script>
+
+<ul class="jobs">
+	{#each jobs as job (job.id)}
+		<li id={job.id}>
+			<div class="task">
+				<h3>{job.title}</h3>
+				<p class="reason">{job.reason}</p>
+			</div>
+			<div class="picks">
+				{#each job.picks as pick (pick.id)}
+					<div class="pick">
+						<a class="name" href={resolve('/packages/[id]', { id: pick.id })}>{pick.name}</a>
+						<PackageMeta item={pick} />
+					</div>
+				{/each}
+			</div>
+			{#if job.alternatives.length > 0}
+				<div class="alternatives">
+					<p class="label">Consider instead</p>
+					<ul>
+						{#each job.alternatives as alternative (alternative.package.id)}
+							<li>
+								<a href={resolve('/packages/[id]', { id: alternative.package.id })}>
+									{alternative.package.name}
+								</a>
+								<span>{alternative.when}</span>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+		</li>
+	{/each}
+</ul>
+
+<style>
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.jobs > li {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr);
+		gap: var(--space-lg) var(--gap-columns);
+		padding-block: var(--space-xl);
+		border-top: var(--rule-hair) solid var(--color-rule);
+	}
+	.reason {
+		margin-top: var(--space-xs);
+		max-width: 44ch;
+		color: var(--color-ink-2);
+	}
+	.picks {
+		display: grid;
+		align-content: start;
+		gap: var(--space-lg);
+	}
+	.pick {
+		display: grid;
+		gap: var(--space-sm);
+	}
+	.name {
+		justify-self: start;
+		font: 600 var(--text-3xl) / 1 var(--font-display);
+		letter-spacing: var(--tracking-display);
+		color: var(--color-accent);
+		text-decoration: none;
+	}
+	.name:hover {
+		text-decoration: underline;
+	}
+	.label {
+		font-size: var(--text-sm);
+		color: var(--color-muted);
+	}
+	.alternatives li {
+		margin-top: var(--space-xs);
+	}
+	.alternatives a {
+		font-weight: 500;
+	}
+	.alternatives span {
+		display: block;
+		font-size: var(--text-sm);
+		color: var(--color-ink-2);
+	}
+	@media (max-width: 60rem) {
+		.jobs > li {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-md);
+			padding-block: var(--space-lg);
+		}
+	}
+</style>

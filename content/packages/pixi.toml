@@ -1,0 +1,12 @@
+name = "pixi"
+summary = "A project manager for conda-forge packages that also installs from PyPI."
+github = "prefix-dev/pixi"
+docs = "https://pixi.prefix.dev/latest/"
+rust = true
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "example"
+reason = "pixi has its own installer and downloads large system libraries."

@@ -1,0 +1,8 @@
+name = "tkinter"
+summary = "The small desktop toolkit in the standard library."
+docs = "https://docs.python.org/3/library/tkinter.html"
+stdlib = true
+
+[snippet.runtime]
+kind = "example"
+reason = "It opens a desktop window."

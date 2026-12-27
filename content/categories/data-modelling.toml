@@ -1,0 +1,33 @@
+title = "Data modelling and settings"
+description = "Give data a shape, and check it at the edges of a program."
+order = 30
+
+[[jobs]]
+id = "validate-data"
+title = "Validate data from outside"
+picks = ["pydantic"]
+reason = "Type hints become validation, JSON and JSON Schema, and many other packages build on it."
+
+[[jobs.alternatives]]
+package = "msgspec"
+when = "If decoding speed matters most."
+
+[[jobs]]
+id = "write-plain-classes"
+title = "Write simple classes for data"
+picks = ["dataclasses"]
+reason = "Part of Python, and enough when you trust the values."
+
+[[jobs.alternatives]]
+package = "attrs"
+when = "If you also want converters and validators."
+
+[[jobs.alternatives]]
+package = "pydantic"
+when = "If the values come from outside your program."
+
+[[jobs]]
+id = "read-settings"
+title = "Read settings and secrets"
+picks = ["pydantic-settings"]
+reason = "The app fails at startup, with a clear message, when a setting is missing or wrong."

@@ -1,0 +1,47 @@
+title = "Documents and scraping"
+description = "Get text and data out of files and websites."
+order = 100
+
+[[jobs]]
+id = "extract-pdfs-accurately"
+title = "Extract PDFs accurately"
+picks = ["marker"]
+reason = "Handles tables and equations, and leads Docling and LiteParse in its maker's own benchmark."
+
+[[jobs.alternatives]]
+package = "chandra"
+when = "If you have difficult scans or handwriting, and a GPU."
+
+[[jobs.alternatives]]
+package = "docling"
+when = "If you also convert Office files and web pages."
+
+[[jobs]]
+id = "extract-pdf-text-fast"
+title = "Extract PDF text fast"
+picks = ["liteparse"]
+reason = "Reads the text layer without a model, so expect less accuracy on complex pages."
+
+[[jobs.alternatives]]
+package = "pypdf"
+when = "If you want pure Python, or also split and merge files."
+
+[[jobs]]
+id = "crawl-websites"
+title = "Crawl websites"
+picks = ["scrapy"]
+reason = "Mature, fast and polite, with retries, throttling and export built in."
+
+[[jobs]]
+id = "scrape-pages-for-llms"
+title = "Prepare web pages for an LLM"
+picks = ["crawl4ai"]
+reason = "Open source, runs on your machine, and returns clean Markdown."
+
+[[jobs.alternatives]]
+package = "scrapling"
+when = "If you want selectors that survive changes to a site."
+
+[[jobs.alternatives]]
+package = "firecrawl"
+when = "If you would rather pay for a hosted service."

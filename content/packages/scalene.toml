@@ -1,0 +1,12 @@
+name = "Scalene"
+summary = "A line-by-line profiler for CPU, GPU and memory."
+pypi = "scalene"
+github = "plasma-umass/scalene"
+docs = "https://github.com/plasma-umass/scalene#readme"
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "example"
+reason = "It opens its report in a browser."

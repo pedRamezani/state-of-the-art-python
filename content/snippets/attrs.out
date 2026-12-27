@@ -1,0 +1,2 @@
+Booking(guest='Ada', nights=3)
+'nights' must be > 0: 0

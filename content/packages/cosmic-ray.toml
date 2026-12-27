@@ -1,0 +1,12 @@
+name = "Cosmic Ray"
+summary = "Mutation testing that works with any test command."
+pypi = "cosmic-ray"
+github = "sixty-north/cosmic-ray"
+docs = "https://cosmic-ray.readthedocs.io/en/latest/"
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Cosmic Ray starts many processes, which a browser cannot do."

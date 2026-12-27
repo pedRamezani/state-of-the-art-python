@@ -1,0 +1,13 @@
+name = "py-spy"
+summary = "A sampling profiler that attaches to a running Python process."
+pypi = "py-spy"
+github = "benfred/py-spy"
+docs = "https://github.com/benfred/py-spy#readme"
+rust = true
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs a running process, and on macOS administrator rights."

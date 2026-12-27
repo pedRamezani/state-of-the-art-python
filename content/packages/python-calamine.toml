@@ -1,0 +1,10 @@
+name = "python-calamine"
+summary = "Reads Excel and OpenDocument spreadsheets quickly."
+pypi = "python-calamine"
+github = "dimastbk/python-calamine"
+docs = "https://github.com/dimastbk/python-calamine#readme"
+rust = true
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["python-calamine", "xlsxwriter"]

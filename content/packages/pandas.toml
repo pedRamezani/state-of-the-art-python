@@ -1,0 +1,10 @@
+name = "pandas"
+summary = "The long-standing dataframe library that much of the data ecosystem builds on."
+pypi = "pandas"
+github = "pandas-dev/pandas"
+docs = "https://pandas.pydata.org/docs/"
+works_with = ["datashader", "geopandas", "matplotlib", "narwhals", "pandera", "python-calamine", "scikit-learn"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["pandas"]

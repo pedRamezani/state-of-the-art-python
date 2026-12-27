@@ -1,0 +1,11 @@
+name = "Polars"
+summary = "Dataframes with an expression API and a query optimiser."
+pypi = "polars"
+github = "pola-rs/polars"
+docs = "https://docs.pola.rs/"
+rust = true
+works_with = ["altair", "duckdb", "ibis", "marimo", "narwhals", "pandera", "xlsxwriter"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["polars"]

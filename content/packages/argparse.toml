@@ -1,0 +1,7 @@
+name = "argparse"
+summary = "The command-line parser in the standard library."
+docs = "https://docs.python.org/3/library/argparse.html"
+stdlib = true
+
+[snippet.runtime]
+kind = "browser"

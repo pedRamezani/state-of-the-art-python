@@ -1,0 +1,13 @@
+name = "ty"
+summary = "A type checker and language server from the makers of uv and Ruff."
+pypi = "ty"
+github = "astral-sh/ty"
+docs = "https://docs.astral.sh/ty/"
+rust = true
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "ty is a native command-line program."

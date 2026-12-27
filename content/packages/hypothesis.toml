@@ -1,0 +1,9 @@
+name = "Hypothesis"
+summary = "Generates test inputs and shrinks failures to the simplest case."
+pypi = "hypothesis"
+github = "HypothesisWorks/hypothesis"
+docs = "https://hypothesis.readthedocs.io/en/latest/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["hypothesis"]

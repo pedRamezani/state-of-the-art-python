@@ -1,0 +1,9 @@
+name = "XlsxWriter"
+summary = "Writes Excel files with formats, formulas and native charts."
+pypi = "xlsxwriter"
+github = "jmcnamara/XlsxWriter"
+docs = "https://xlsxwriter.readthedocs.io"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["xlsxwriter"]

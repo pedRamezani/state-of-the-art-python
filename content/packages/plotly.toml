@@ -1,0 +1,10 @@
+name = "Plotly"
+summary = "Interactive charts of many types, including 3D and maps."
+pypi = "plotly"
+github = "plotly/plotly.py"
+docs = "https://plotly.com/python/"
+works_with = ["jupyterlab", "marimo"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["plotly"]

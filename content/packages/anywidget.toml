@@ -1,0 +1,9 @@
+name = "anywidget"
+summary = "Custom notebook widgets from one Python class and a little JavaScript."
+pypi = "anywidget"
+github = "manzt/anywidget"
+docs = "https://anywidget.dev"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["anywidget"]

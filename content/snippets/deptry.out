@@ -1,0 +1,2 @@
+pyproject.toml: DEP002 'httpx' defined as a dependency but not used in the codebase
+weather.py:1:8: DEP001 'requests' imported but missing from the dependency definitions

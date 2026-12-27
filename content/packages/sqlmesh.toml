@@ -1,0 +1,12 @@
+name = "SQLMesh"
+summary = "SQL pipelines with virtual environments and column-level lineage."
+pypi = "sqlmesh"
+github = "SQLMesh/sqlmesh"
+docs = "https://sqlmesh.readthedocs.io/en/stable/"
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "SQLMesh is a command-line program."

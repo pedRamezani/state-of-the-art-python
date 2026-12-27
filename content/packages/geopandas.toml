@@ -1,0 +1,10 @@
+name = "GeoPandas"
+summary = "pandas with geometry columns, map projections and spatial joins."
+pypi = "geopandas"
+github = "geopandas/geopandas"
+docs = "https://geopandas.org/en/stable/"
+works_with = ["matplotlib"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["geopandas"]

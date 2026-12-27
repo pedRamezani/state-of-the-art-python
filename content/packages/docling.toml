@@ -1,0 +1,9 @@
+name = "Docling"
+summary = "Converts PDF, Office files, web pages and more into one document model."
+pypi = "docling"
+github = "docling-project/docling"
+docs = "https://docling-project.github.io/docling/"
+
+[snippet.runtime]
+kind = "example"
+reason = "It downloads its models on first use."

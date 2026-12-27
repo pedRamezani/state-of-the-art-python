@@ -1,0 +1,10 @@
+name = "Django"
+summary = "A complete web framework with an ORM, admin pages and authentication."
+pypi = "django"
+github = "django/django"
+docs = "https://docs.djangoproject.com/en/stable/"
+works_with = ["celery"]
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Django can only be set up once per process, so it cannot be rerun here."

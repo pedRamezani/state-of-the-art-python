@@ -1,0 +1,9 @@
+name = "SQLAlchemy"
+summary = "A typed ORM and SQL toolkit for all major databases."
+pypi = "sqlalchemy"
+github = "sqlalchemy/sqlalchemy"
+docs = "https://docs.sqlalchemy.org"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["sqlalchemy"]

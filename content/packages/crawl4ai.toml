@@ -1,0 +1,9 @@
+name = "Crawl4AI"
+summary = "Loads pages in a browser and returns clean Markdown."
+pypi = "crawl4ai"
+github = "unclecode/crawl4ai"
+docs = "https://docs.crawl4ai.com"
+
+[snippet.runtime]
+kind = "example"
+reason = "It has to download and start its own browser."

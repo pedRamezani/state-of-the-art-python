@@ -1,0 +1,10 @@
+name = "LiteParse"
+summary = "Extracts PDF text and layout quickly, without a model."
+pypi = "liteparse"
+github = "run-llama/liteparse"
+docs = "https://github.com/run-llama/liteparse#readme"
+rust = true
+
+[snippet.runtime]
+kind = "recorded"
+reason = "LiteParse is a native extension."

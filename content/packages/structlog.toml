@@ -1,0 +1,10 @@
+name = "structlog"
+summary = "Structured logging that builds up context as key and value pairs."
+pypi = "structlog"
+github = "hynek/structlog"
+docs = "https://www.structlog.org/en/stable/"
+works_with = ["logging"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["structlog"]

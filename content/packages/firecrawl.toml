@@ -1,0 +1,9 @@
+name = "Firecrawl"
+summary = "The client for a service that crawls sites and returns Markdown."
+pypi = "firecrawl-py"
+github = "firecrawl/firecrawl"
+docs = "https://docs.firecrawl.dev"
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs an API key."

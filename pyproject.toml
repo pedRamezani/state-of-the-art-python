@@ -1,0 +1,166 @@
+[project]
+name = "state-of-the-art-python"
+version = "0.0.1"
+description = "State of the art Python packages, one pick per job, with live metadata and runnable snippets."
+authors = [{ name = "Pedram Ramezani", email = "32206429+pedRamezani@users.noreply.github.com" }]
+readme = "README.md"
+keywords = ['python']
+requires-python = ">=3.11,<4.0"
+classifiers = [
+    "Intended Audience :: Developers",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+]
+
+[project.urls]
+Homepage = "https://pedRamezani.github.io/state-of-the-art-python/"
+Repository = "https://github.com/pedRamezani/state-of-the-art-python"
+Documentation = "https://pedRamezani.github.io/state-of-the-art-python/"
+
+[project.scripts]
+sota = "sota_python.cli:main"
+
+[dependency-groups]
+dev = [
+    { include-group = "snippets" },
+    "pytest>=9.2.0",
+    "pre-commit>=4.7.0",
+    "tox-uv>=1.39.0",
+    "deptry>=0.25.1",
+    "ty>=1.4.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "zensical>=0.1.6",
+    "mkdocstrings-python>=2.0.11",
+]
+
+snippets = [
+    "altair>=6.4.0",
+    "anywidget>=0.11.0",
+    "attrs>=26.1.0",
+    "duckdb>=2.0.1",
+    "fastapi>=0.168.5",
+    "fpdf2>=2.9.0",
+    "geopandas>=1.2.1",
+    "httpx2>=2.18.2",
+    "hypothesis>=6.179.0",
+    "ibis-framework[duckdb]>=12.0.0",
+    "loguru>=0.8.0",
+    "marimo>=0.26.1",
+    "matplotlib>=3.11.2",
+    "msgspec>=0.23.0",
+    "narwhals>=2.31.0",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "pandera[polars]>=0.37.1",
+    "plotly>=7.3.0",
+    "polars>=2.2.0",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.2",
+    "python-calamine>=0.11.0",
+    "rich>=15.0.0",
+    "scikit-learn>=1.9.1",
+    "sqlalchemy>=2.1.10",
+    "structlog>=26.1.0",
+    "typer>=0.30.1",
+    "xlsxwriter>=3.3.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sota_python"]
+
+[tool.ty.environment]
+python = "./.venv"
+python-version = "3.11"
+
+[tool.ty.src]
+# Snippets import packages that are too large to install here.
+exclude = ["content"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["sota_python"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+skip_empty = true
+fail_under = 95
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+fix = true
+# This folder describes packages. Its ruff.toml is an entry, not a configuration.
+extend-exclude = ["content/packages"]
+
+[tool.ruff.lint]
+select = [
+    # flake8-annotations
+    "ANN",
+    # pydocstyle
+    "D",
+    # flake8-2020
+    "YTT",
+    # flake8-bandit
+    "S",
+    # flake8-bugbear
+    "B",
+    # flake8-builtins
+    "A",
+    # flake8-comprehensions
+    "C4",
+    # flake8-debugger
+    "T10",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+    # mccabe
+    "C90",
+    # pycodestyle
+    "E", "W",
+    # pyflakes
+    "F",
+    # pygrep-hooks
+    "PGH",
+    # pyupgrade
+    "UP",
+    # ruff
+    "RUF",
+    # tryceratops
+    "TRY",
+]
+ignore = [
+    # LineTooLong
+    "E501",
+    # DoNotAssignLambda
+    "E731",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.ruff.format]
+preview = true
+
+

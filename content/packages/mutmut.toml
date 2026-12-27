@@ -1,0 +1,12 @@
+name = "mutmut"
+summary = "Changes your code in small ways and reports which changes no test notices."
+pypi = "mutmut"
+github = "boxed/mutmut"
+docs = "https://mutmut.readthedocs.io/en/latest/"
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "mutmut starts many processes, which a browser cannot do."

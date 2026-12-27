@@ -1,0 +1,14 @@
+name = "Pyrefly"
+summary = "A type checker and language server from Meta, the successor to Pyre."
+pypi = "pyrefly"
+github = "pyrefly-org/pyrefly"
+docs = "https://pyrefly.org/en/docs/"
+rust = true
+works_with = ["django", "pydantic"]
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Pyrefly is a native command-line program."

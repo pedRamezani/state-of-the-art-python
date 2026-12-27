@@ -1,0 +1,9 @@
+name = "Instructor"
+summary = "Fills a Pydantic model from an LLM, and retries when validation fails."
+pypi = "instructor"
+github = "567-labs/instructor"
+docs = "https://python.useinstructor.com/"
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs an API key for a model."

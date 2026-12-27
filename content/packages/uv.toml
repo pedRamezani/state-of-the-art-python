@@ -1,0 +1,14 @@
+name = "uv"
+summary = "A package, project and Python version manager."
+pypi = "uv"
+github = "astral-sh/uv"
+docs = "https://docs.astral.sh/uv/"
+rust = true
+works_with = ["ruff", "ty"]
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "uv is a native command-line program."

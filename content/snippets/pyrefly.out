@@ -1,0 +1,1 @@
+ERROR report.py:4:8-12: Argument `Literal['21']` is not assignable to parameter `value` with type `int` in function `double` [bad-argument-type]

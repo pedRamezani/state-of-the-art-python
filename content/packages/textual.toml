@@ -1,0 +1,10 @@
+name = "Textual"
+summary = "Full terminal apps with widgets, layouts and styles."
+pypi = "textual"
+github = "Textualize/textual"
+docs = "https://textual.textualize.io/"
+works_with = ["rich"]
+
+[snippet.runtime]
+kind = "example"
+reason = "It takes over a whole terminal."

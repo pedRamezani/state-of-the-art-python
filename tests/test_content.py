@@ -1,0 +1,87 @@
+"""Tests for loading and validating content."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from sota_python.content import ContentError, load_content
+
+
+def replace(path: Path, old: str, new: str) -> None:
+    """Replace text in a file."""
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def test_loads_valid_content(content_root: Path) -> None:
+    """Ids come from file names and snippets are attached."""
+    content = load_content(content_root)
+    assert [category.id for category in content.categories] == ["tables"]
+    assert set(content.packages) == {"alpha", "beta", "gamma"}
+    assert content.snippets["alpha"].output == "hello"
+
+
+def test_categories_are_sorted_by_order(content_root: Path) -> None:
+    """The order field wins over the file name."""
+    text = (content_root / "categories/tables.toml").read_text(encoding="utf-8")
+    first = text.replace("order = 1", "order = 0").replace('id = "transform"', 'id = "first"')
+    (content_root / "categories/zebra.toml").write_text(first, encoding="utf-8")
+    assert [category.id for category in load_content(content_root).categories] == ["zebra", "tables"]
+
+
+@pytest.mark.parametrize(
+    ("file", "old", "new", "message"),
+    [
+        ("categories/tables.toml", '"beta"', '"delta"', "unknown package 'delta'"),
+        ("categories/tables.toml", '"beta"', '"alpha"', "lists package 'alpha' 2 times"),
+        ("categories/tables.toml", 'picks = ["alpha"]', 'picks = ["beta"]', "package 'alpha' is not used"),
+        ("categories/tables.toml", "order = 1", "ordr = 1", "ordr"),
+        ("packages/alpha.toml", 'github = "example/alpha"', 'github = "alpha"', "github"),
+        ("packages/alpha.toml", 'name = "Alpha"', "name = ", "alpha.toml"),
+        ("packages/alpha.toml", 'pypi = "alpha"\ngithub = "example/alpha"', "", "pypi or github is required"),
+        ("packages/alpha.toml", "rust = true", "stdlib = true", "has no pypi or github"),
+        ("packages/alpha.toml", '["beta"]', '["alpha"]', "'alpha' cannot work with 'alpha'"),
+        ("packages/alpha.toml", '["beta"]', '["delta"]', "'alpha' cannot work with 'delta'"),
+    ],
+)
+def test_reports_invalid_content(content_root: Path, file: str, old: str, new: str, message: str) -> None:
+    """Mistakes are reported with enough detail to find them."""
+    replace(content_root / file, old, new)
+    with pytest.raises(ContentError, match=message):
+        load_content(content_root)
+
+
+def test_reports_duplicate_jobs(content_root: Path) -> None:
+    """Job ids are unique across categories."""
+    text = (content_root / "categories/tables.toml").read_text(encoding="utf-8")
+    (content_root / "categories/copy.toml").write_text(text, encoding="utf-8")
+    with pytest.raises(ContentError, match="job 'transform' is defined 2 times"):
+        load_content(content_root)
+
+
+def test_reports_missing_snippet(content_root: Path) -> None:
+    """Every package needs a snippet."""
+    (content_root / "snippets/alpha.py").unlink()
+    with pytest.raises(ContentError, match="alpha: missing snippet file"):
+        load_content(content_root)
+
+
+def test_rejects_output_for_examples(content_root: Path) -> None:
+    """Output that nobody produced is not presented as real."""
+    (content_root / "snippets/gamma.out").write_text("invented\n", encoding="utf-8")
+    with pytest.raises(ContentError, match="gamma: an example was not run"):
+        load_content(content_root)
+
+
+def test_reports_empty_directory(tmp_path: Path) -> None:
+    """A wrong path is not mistaken for an empty catalog."""
+    with pytest.raises(ContentError, match=r"no \.toml files found"):
+        load_content(tmp_path)
+
+
+def test_repository_content_is_valid() -> None:
+    """The content in this repository loads."""
+    assert load_content(Path(__file__).parents[1] / "content").packages

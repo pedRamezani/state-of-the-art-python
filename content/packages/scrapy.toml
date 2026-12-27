@@ -1,0 +1,9 @@
+name = "Scrapy"
+summary = "A crawling framework with scheduling, throttling and export built in."
+pypi = "scrapy"
+github = "scrapy/scrapy"
+docs = "https://docs.scrapy.org/en/latest/"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Scrapy opens network connections that a browser does not allow."

@@ -1,0 +1,10 @@
+name = "Narwhals"
+summary = "A thin layer that lets one function accept many kinds of dataframe."
+pypi = "narwhals"
+github = "narwhals-dev/narwhals"
+docs = "https://narwhals-dev.github.io/narwhals/"
+works_with = ["altair"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["narwhals", "pandas", "polars"]

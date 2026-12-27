@@ -1,0 +1,79 @@
+/* Hallmark · shape: directory index (own, for a catalogue) · genre: modern-minimal · theme: Cobalt (by request) · job: try · draw: 200ad5, shape and chrome swapped: the material is a catalogue, not a product tour
+ * hero: headline beside a snippet that runs · nav: plain bar · footer: links with the data date · imagery: the product · signature: run the pick on the first screen
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+@import url('./tokens.css');
+@import url('./base.css');
+
+.key {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 var(--space-lg);
+	border: var(--rule-hair) solid var(--color-rule-2);
+	border-radius: var(--radius-input);
+	background: var(--color-key-face);
+	color: var(--color-ink);
+	font: 500 var(--text-md) / 1 var(--font-display);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	box-shadow: var(--shadow-key);
+	transition: transform var(--dur-micro) var(--ease-out);
+}
+.key:hover {
+	transform: translateY(-1px);
+}
+.key:active {
+	transform: translateY(3px);
+	box-shadow: var(--shadow-key-press);
+}
+.key:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	transform: none;
+}
+.key--primary {
+	border-color: var(--color-accent-edge);
+	background: var(--color-accent);
+	color: var(--color-accent-ink);
+	box-shadow: var(--shadow-key-accent);
+}
+
+.cut {
+	border-radius: var(--radius-card);
+}
+@supports (corner-shape: bevel) {
+	.cut {
+		border-radius: var(--cut-l) 4px;
+		corner-shape: bevel round bevel round;
+	}
+}
+
+a {
+	text-decoration-color: var(--color-rule-2);
+}
+a:hover {
+	text-decoration-color: var(--color-accent);
+}
+
+.page {
+	padding-block: var(--space-2xl) var(--section-gap-s);
+}
+.page h1 {
+	font-size: var(--text-display-s);
+}
+
+.shiki {
+	--syntax-foreground: var(--color-graphite-ink);
+	--syntax-background: transparent;
+	--syntax-token-constant: var(--color-accent-2);
+	--syntax-token-string: var(--color-graphite-ink);
+	--syntax-token-string-expression: var(--color-accent-2);
+	--syntax-token-comment: var(--color-graphite-muted);
+	--syntax-token-keyword: var(--color-accent-2);
+	--syntax-token-parameter: var(--color-graphite-ink);
+	--syntax-token-function: var(--color-graphite-ink);
+	--syntax-token-punctuation: var(--color-graphite-muted);
+	--syntax-token-link: var(--color-accent-2);
+}

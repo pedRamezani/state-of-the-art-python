@@ -1,0 +1,14 @@
+-- duckdb
+SELECT
+  "t0"."city",
+  AVG("t0"."celsius") AS "average"
+FROM "readings" AS "t0"
+GROUP BY
+  1
+-- bigquery
+SELECT
+  `t0`.`city`,
+  AVG(`t0`.`celsius`) AS `average`
+FROM `readings` AS `t0`
+GROUP BY
+  1

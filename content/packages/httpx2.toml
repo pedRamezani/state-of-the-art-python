@@ -1,0 +1,9 @@
+name = "HTTPX2"
+summary = "An HTTP client for sync and async code, with HTTP/2 and WebSockets."
+pypi = "httpx2"
+github = "pydantic/httpx2"
+docs = "https://pydantic.dev/docs/httpx2/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["httpx2"]

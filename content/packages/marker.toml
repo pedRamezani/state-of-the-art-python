@@ -1,0 +1,9 @@
+name = "Marker"
+summary = "Converts PDFs and other documents to Markdown, JSON or HTML."
+pypi = "marker-pdf"
+github = "datalab-to/marker"
+docs = "https://github.com/datalab-to/marker#readme"
+
+[snippet.runtime]
+kind = "example"
+reason = "It downloads several gigabytes of models."

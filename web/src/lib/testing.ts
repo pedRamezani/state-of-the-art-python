@@ -1,0 +1,72 @@
+import type { Catalog, CatalogPackage } from './data/types';
+
+/**
+ * Create a package for tests.
+ *
+ * @param id Package slug.
+ * @returns A package with made-up numbers.
+ */
+function createPackage(id: string): CatalogPackage {
+	return {
+		id,
+		name: id.toUpperCase(),
+		summary: `Summary of ${id}.`,
+		pypi_url: `https://pypi.org/project/${id}/`,
+		github_url: `https://github.com/example/${id}`,
+		docs_url: `https://example.com/${id}`,
+		stdlib: false,
+		rust: id === 'gamma',
+		works_with: [],
+		snippet: {
+			language: 'python',
+			runtime: { kind: 'browser', requirements: [id] },
+			code: "print('hello')",
+			output: 'hello'
+		},
+		metadata: {
+			version: '1.0',
+			released_at: '2026-12-01T00:00:00Z',
+			requires_python: '>=3.11',
+			stars: 44_481,
+			fetched_at: '2026-12-27T00:00:00Z'
+		}
+	};
+}
+
+/** A small catalog in which `beta` is both a pick and an alternative. */
+export const testCatalog: Catalog = {
+	categories: [
+		{
+			id: 'tables',
+			title: 'Tables',
+			description: 'Work with tables.',
+			order: 1,
+			jobs: [
+				{
+					id: 'transform',
+					title: 'Transform tables',
+					picks: ['alpha'],
+					reason: 'It is fast.',
+					alternatives: [{ package: 'beta', when: 'You prefer SQL.' }]
+				},
+				{ id: 'query', title: 'Query files', picks: ['beta'], reason: 'SQL.', alternatives: [] }
+			]
+		},
+		{
+			id: 'web',
+			title: 'Web',
+			description: 'Talk to servers.',
+			order: 2,
+			jobs: [
+				{
+					id: 'fetch',
+					title: 'Fetch a page',
+					picks: ['gamma'],
+					reason: 'Simple.',
+					alternatives: []
+				}
+			]
+		}
+	],
+	packages: ['alpha', 'beta', 'gamma'].map(createPackage)
+};

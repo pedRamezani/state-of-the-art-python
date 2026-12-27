@@ -1,0 +1,19 @@
+title = "AI"
+description = "Build on top of language models."
+order = 110
+
+[[jobs]]
+id = "get-structured-data-from-an-llm"
+title = "Get structured data from an LLM"
+picks = ["instructor"]
+reason = "You ask for a Pydantic model and get one back, with a retry when validation fails."
+
+[[jobs.alternatives]]
+package = "pydantic-ai"
+when = "If you also need tools or agents."
+
+[[jobs]]
+id = "build-an-agent"
+title = "Build an agent"
+picks = ["pydantic-ai"]
+reason = "Typed tools and answers, works with many model providers, and can be tested without calling a model."

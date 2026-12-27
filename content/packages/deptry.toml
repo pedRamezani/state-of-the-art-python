@@ -1,0 +1,14 @@
+name = "deptry"
+summary = "Finds dependencies that are unused, missing or only installed by accident."
+pypi = "deptry"
+github = "osprey-oss/deptry"
+docs = "https://deptry.com/"
+rust = true
+works_with = ["uv"]
+
+[snippet]
+language = "shell"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "deptry is a native command-line program."

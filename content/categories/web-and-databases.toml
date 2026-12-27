@@ -1,0 +1,37 @@
+title = "Web and databases"
+description = "Serve requests, call other services and store data."
+order = 70
+
+[[jobs]]
+id = "build-an-api"
+title = "Build an API"
+picks = ["fastapi"]
+reason = "Type hints give you validation and interactive documentation."
+
+[[jobs.alternatives]]
+package = "django"
+when = "If the API belongs to a site with accounts and admin pages."
+
+[[jobs]]
+id = "build-a-website"
+title = "Build a complete website"
+picks = ["django"]
+reason = "Database models, admin pages, forms and authentication in one framework."
+
+[[jobs]]
+id = "call-an-api"
+title = "Call an API over HTTP"
+picks = ["httpx2"]
+reason = "One interface for sync and async code, with strict timeouts by default."
+
+[[jobs]]
+id = "talk-to-a-database"
+title = "Talk to a SQL database"
+picks = ["sqlalchemy"]
+reason = "Typed models when you want them, and full control over the SQL when you need it."
+
+[[jobs]]
+id = "run-background-tasks"
+title = "Run work in the background"
+picks = ["celery"]
+reason = "Proven at scale, with retries, schedules and several message brokers."

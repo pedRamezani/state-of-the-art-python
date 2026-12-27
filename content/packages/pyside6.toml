@@ -1,0 +1,8 @@
+name = "PySide6"
+summary = "The official Python bindings for Qt."
+pypi = "pyside6"
+docs = "https://doc.qt.io/qtforpython-6/"
+
+[snippet.runtime]
+kind = "example"
+reason = "It opens a desktop window."

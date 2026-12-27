@@ -1,0 +1,10 @@
+name = "pyratatui"
+summary = "Python bindings for the Ratatui terminal library."
+pypi = "pyratatui"
+github = "pyratatui/pyratatui"
+docs = "https://github.com/pyratatui/pyratatui#readme"
+rust = true
+
+[snippet.runtime]
+kind = "example"
+reason = "It takes over a whole terminal."
