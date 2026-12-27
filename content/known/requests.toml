@@ -1,5 +1,5 @@
 name = "Requests"
 job = "call-an-api"
 pick = "httpx2"
-switch = "If you need async code or HTTP/2, or want timeouts by default. Most calls look the same, but HTTPX2 does not follow redirects unless you ask."
+switch = "If you need async code or HTTP/2, or want a timeout by default. Most calls look the same, but HTTPX2 does not follow redirects unless you ask."
 stay = "If your code is synchronous and works. Requests is still maintained, but set a timeout on every call, because it has none by default."
