@@ -1,0 +1,14 @@
+// Pull request previews on Cloudflare. The live site is published by .github/workflows/deploy.yml.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "state-of-the-art-python",
+	"compatibility_date": "2026-12-27",
+	// Keeps `main` off the public internet: only previews get a URL.
+	"workers_dev": false,
+	"preview_urls": true,
+	"previews": {},
+	"assets": {
+		"directory": "./build",
+		"not_found_handling": "404-page"
+	}
+}
