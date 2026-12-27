@@ -14,5 +14,8 @@ SvelteKit 3 with Svelte 5 runes, built as a static site.
 
 - Snippets run in Pyodide inside a web worker (`web/src/lib/runner/`). `protocol.ts` defines the messages between the page and the worker.
 - Every run starts in a clean workspace, and Reset restarts the interpreter. Keep it that way: modules left in memory once made an edited test keep failing after a reset.
+- `explain.py` formats errors without Pyodide's own frames. The reader's frames and line numbers stay.
+- The version note before a run comes from the lock file of the installed `pyodide` package (`web/src/lib/server/versions.ts`), so it changes with that package. A package that is not in the lock file comes from PyPI during the run, so its version is only shown afterwards.
+- Edited code is kept in the address after `#code=`, which browsers do not send to a server. Never run code from a link before the reader presses Run.
 - Pyodide loads from a CDN and CodeMirror loads on demand. Keep both out of the initial page load.
 - Code is highlighted at build time with Shiki, and by CodeMirror while the reader edits. Keep the two looking alike.

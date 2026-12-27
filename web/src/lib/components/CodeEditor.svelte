@@ -23,11 +23,13 @@ A Python editor that looks like the highlighted snippet it replaces.
 		value: string;
 		/** Accessible name. */
 		label: string;
+		/** Whether to move the focus into the editor at once. */
+		focus: boolean;
 		/** Called for Ctrl+Enter or Cmd+Enter. */
 		onrun: () => void;
 	}
 
-	let { value = $bindable(), label, onrun }: Props = $props();
+	let { value = $bindable(), label, focus, onrun }: Props = $props();
 	let element: HTMLDivElement;
 
 	const highlighting = HighlightStyle.define([
@@ -73,7 +75,7 @@ A Python editor that looks like the highlighted snippet it replaces.
 				]
 			})
 		});
-		view.focus();
+		if (focus) view.focus();
 		return () => {
 			view.destroy();
 		};

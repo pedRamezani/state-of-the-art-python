@@ -4,6 +4,7 @@ import { findUses } from '#lib/catalog.ts';
 import { catalog, categories } from '#lib/server/catalog.ts';
 import { findFigure } from '#lib/server/figures.ts';
 import { highlight } from '#lib/server/highlight.ts';
+import { findRunVersion } from '#lib/server/versions.ts';
 
 /**
  * List every package page, so that all of them are built.
@@ -26,6 +27,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		item,
 		html: await highlight(item.snippet.code, item.snippet.language),
 		figureUrl: findFigure(item.snippet),
+		version: findRunVersion(item),
 		uses: findUses(categories, item.id),
 		companions: catalog.packages
 			.filter(({ id }) => item.works_with.includes(id))

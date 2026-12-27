@@ -64,10 +64,12 @@
 	</div>
 	{#key item.id}
 		<SnippetRunner
+			id={item.id}
 			name={item.name}
 			snippet={item.snippet}
 			html={data.html}
 			figureUrl={data.figureUrl}
+			version={data.version}
 		/>
 	{/key}
 </div>

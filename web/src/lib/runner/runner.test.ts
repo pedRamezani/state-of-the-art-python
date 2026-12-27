@@ -47,11 +47,13 @@ it('ignores a second run while busy, then reuses the worker', () => {
 	expect(runner.output).toBe('');
 });
 
-it('keeps output printed before an error', () => {
+it('keeps output printed before an error, and forgets the error in the next run', () => {
 	runner.run(REQUEST);
 	workers[0]?.emit({ type: 'output', text: '1' }, { type: 'error', message: 'ValueError' });
 	expect(runner.status).toBe('error');
-	expect(runner.output).toBe('1\nValueError');
+	expect([runner.output, runner.error]).toEqual(['1', 'ValueError']);
+	runner.run(REQUEST);
+	expect([runner.output, runner.error]).toEqual(['', '']);
 });
 
 it('discards the worker when stopped', () => {
@@ -69,7 +71,7 @@ it('recovers when the worker cannot start', () => {
 	runner.run(REQUEST);
 	workers[0]?.onerror?.(new ErrorEvent('error'));
 	expect(runner.status).toBe('error');
-	expect(runner.output).toBe('Python could not be started.');
+	expect(runner.error).toBe('Python could not be started.');
 	expect(workers[0]?.terminated).toBe(true);
 });
 

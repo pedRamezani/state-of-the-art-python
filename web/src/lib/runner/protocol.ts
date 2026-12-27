@@ -17,6 +17,16 @@ export interface RunVersions {
 	packages: Record<string, string>;
 }
 
+/** What is known about a package's version before its snippet runs. */
+export interface RunVersion {
+	/** Name of the package, as the snippet requires it. */
+	requirement: string;
+	/** Latest version, as listed on the page. */
+	listed: string;
+	/** Version that ships with Pyodide. Without one, the run takes the package from PyPI. */
+	bundled: string | undefined;
+}
+
 /** A file the code wrote. */
 export interface RunFile {
 	/** Path relative to the working directory. */
