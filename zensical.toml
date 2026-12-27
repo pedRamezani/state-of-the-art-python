@@ -8,6 +8,9 @@ edit_uri = "edit/main/docs/"
 repo_name = "pedRamezani/state-of-the-art-python"
 copyright = 'Maintained by <a href="https://pedRamezani.com">pedRamezani</a>.'
 
+# Instructions for coding agents are not part of the published docs.
+exclude_docs = "agents/"
+
 nav = [
     { "Home" = "index.md" },
     { "Adding content" = "content.md" },
