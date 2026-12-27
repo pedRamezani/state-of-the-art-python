@@ -11,7 +11,7 @@ readings = pl.DataFrame({
 
 chart = (
     alt
-    .Chart(readings, width=400, height=240)
+    .Chart(readings, width="container", height=290)
     .mark_line(point=True)
     .encode(x="month:O", y="celsius:Q", color="city:N")
     .interactive()

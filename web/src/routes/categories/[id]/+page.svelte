@@ -22,6 +22,8 @@
 
 <style>
 	h1 {
+		overflow-wrap: break-word;
+		min-width: 0;
 		margin-block: var(--space-lg) var(--space-md);
 	}
 	.lead {

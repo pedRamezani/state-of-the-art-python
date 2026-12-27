@@ -43,10 +43,20 @@ These keys are optional:
 | Key | Use it for |
 | --- | --- |
 | `works_with = ["ibis"]` | Packages it combines well with. List each pair once; both pages show it. |
-| `rust = true` | Packages whose core is written in Rust. |
+| `built_with = ["Rust"]` | Languages besides Python that do the heavy lifting. |
 | `stdlib = true` | Modules that ship with Python. Leave out `pypi` and `github`. |
 
 Leave out `pypi` if the package is not published there, and its version comes from GitHub releases. Leave out `github` if the package is developed elsewhere, so that a mirror's stars are not shown.
+
+The website shows `uv add <pypi>` and `pip install <pypi>`. Add an `[install]` table if that is not enough:
+
+```toml
+[install]
+kind = "dev"                    # or "tool" for programs used across projects
+requirement = "'scrapling[fetchers]'"
+then = "scrapling install"      # a command to run afterwards
+script = "curl ... | sh"        # for packages with their own installer
+```
 
 ## Snippets
 
@@ -55,3 +65,11 @@ Put the code in `content/snippets/<package>.py` and its expected output in `<pac
 Browser snippets are tested twice: against the latest release, and against the version Pyodide ships, which is often older. Keep lines within 64 characters so they fit on the website, and keep the output free of anything that differs between them, such as table borders.
 
 If a package cannot run in the browser, use `kind = "recorded"` with a `reason`, and paste the real output into the `.out` file. If you could not run it at all, for example because it needs an API key, use `kind = "example"` with a `reason` and no `.out` file. The site then says that it was not run. For shell commands, also set `language = "shell"` under `[snippet]` and name the file `<package>.sh`.
+
+Files that a snippet writes to its working directory appear below its output. PNG, SVG and HTML files are shown, and every file can be downloaded. To show a chart before the snippet runs, or for a recorded snippet, save the image next to the snippet and describe it:
+
+```toml
+[snippet.figure]
+file = "altair.svg"
+alt = "What the chart shows."
+```

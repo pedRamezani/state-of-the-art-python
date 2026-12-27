@@ -181,7 +181,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		margin-top: var(--space-md);
 		padding: var(--space-sm);
 		border-radius: var(--radius-input);
-		background: var(--color-paper);
+		background: var(--color-plate);
 	}
 	.output pre {
 		min-height: 2lh;

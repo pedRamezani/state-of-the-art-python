@@ -54,14 +54,14 @@ Files written by a run: charts are shown, and everything can be downloaded.
 		margin-top: var(--space-md);
 		border: 0;
 		border-radius: var(--radius-input);
-		background: var(--color-paper);
+		background: var(--color-plate);
 	}
 	img {
 		padding: var(--space-sm);
 	}
 	iframe {
 		display: block;
-		height: 26rem;
+		height: 23rem;
 	}
 	p {
 		margin-top: var(--space-md);

@@ -71,6 +71,8 @@
 	--color-graphite-glyph-2: oklch(41% 0.05 260);
 	--color-graphite-glyph-3: oklch(53% 0.1 258);
 	--color-key-face: oklch(99.4% 0.003 250);
+	/* Charts bring their own white background, so the plate behind them has to match it. */
+	--color-plate: oklch(100% 0 0);
 	--color-key-edge: oklch(80% 0.016 254);
 	--font-display: 'Familjen Grotesk', system-ui, sans-serif;
 	--font-body: 'IBM Plex Sans', system-ui, sans-serif;

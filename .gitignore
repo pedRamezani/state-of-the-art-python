@@ -4,6 +4,7 @@ docs/source
 node_modules/
 /web/.svelte-kit/
 /web/build/
+.hallmark/
 /web/coverage/
 /web/test-results/
 /web/playwright-report/
