@@ -23,6 +23,27 @@ for (const path of [
 	});
 }
 
+for (const path of ['/', '/packages/altair/', '/packages/uv/', '/categories/dataframes/']) {
+	test(`${path} is accessible in dark mode`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await page.goto(path);
+		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	});
+}
+
+test('a chosen mode survives a reload', async ({ page }) => {
+	const background = (): Promise<string> =>
+		page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+	await page.goto('/');
+	const light = await background();
+	await page.getByRole('button', { name: 'Dark mode' }).click();
+	const dark = await background();
+	expect(dark).not.toBe(light);
+	await page.reload();
+	expect(await background()).toBe(dark);
+	await expect(page.getByRole('button', { name: 'Dark mode', pressed: true })).toBeVisible();
+});
+
 test('filters are kept in the address', async ({ page }) => {
 	await page.goto('/?q=sql');
 	await expect(page.getByLabel('Search jobs and packages')).toHaveValue('sql');

@@ -7,6 +7,7 @@
 	import '@fontsource/jetbrains-mono/400.css';
 	import '#lib/styles/app.css';
 	import { resolve } from '$app/paths';
+	import ModeToggle from '#lib/components/ModeToggle.svelte';
 	import { formatDate } from '#lib/format.ts';
 	import { DOCS_URL, REPOSITORY_URL, SITE_NAME } from '#lib/site.ts';
 
@@ -21,6 +22,7 @@
 		<nav aria-label="Main">
 			<a rel="external" href={DOCS_URL}>Docs</a>
 			<a rel="external" href={REPOSITORY_URL}>GitHub</a>
+			<ModeToggle />
 		</nav>
 	</div>
 </header>
@@ -59,6 +61,7 @@
 	}
 	nav {
 		display: flex;
+		align-items: center;
 		gap: var(--space-lg);
 	}
 	nav a,

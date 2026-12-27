@@ -4,6 +4,15 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<script>
+			// Runs before the first paint, so that the page never flashes the wrong mode.
+			try {
+				const mode = localStorage.getItem('mode');
+				if (mode === 'light' || mode === 'dark') document.documentElement.dataset.mode = mode;
+			} catch {
+				// Storage is blocked, so the page follows the system.
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body>

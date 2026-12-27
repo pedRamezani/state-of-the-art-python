@@ -1,6 +1,6 @@
 /* Hallmark · shape: directory index (own, for a catalogue) · genre: modern-minimal · theme: Cobalt (by request) · job: try · draw: 200ad5, shape and chrome swapped: the material is a catalogue, not a product tour
  * hero: headline beside a snippet that runs · nav: plain bar · footer: links with the data date · imagery: the product · signature: run the pick on the first screen
- * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+ * modes: light+dark · axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · waive 49b · category names are real phrases, two lines at most at 320px · shortening them would hide what they contain */
 @import url('./tokens.css');
 @import url('./base.css');
