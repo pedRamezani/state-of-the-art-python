@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveCategories } from '../catalog';
 import { FakeWorker } from '../runner/fake-worker';
+import { restoreInstallers } from '../installer.svelte';
 import { testCatalog } from '../testing';
 import type { Snippet } from '../data/types';
 import { EditorView } from '@codemirror/view';
@@ -69,6 +71,17 @@ describe('InstallCommand', () => {
 		{ label: 'uv', command: 'uv add alpha' },
 		{ label: 'pip', command: 'pip install alpha' }
 	];
+	const ownInstallers = ['macOS and Linux', 'Windows', 'pip'].map((label) => ({
+		label,
+		command: `${label} command`
+	}));
+	const pressed = (): string | null =>
+		screen.getByRole('button', { pressed: true }).textContent.trim();
+
+	beforeEach(() => {
+		localStorage.clear();
+		restoreInstallers();
+	});
 
 	it('copies the chosen command', async () => {
 		const writeText = vi.fn(() => Promise.resolve());
@@ -87,6 +100,44 @@ describe('InstallCommand', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
 		expect(await screen.findByText(/Copying is blocked/)).toBeVisible();
 		vi.unstubAllGlobals();
+	});
+
+	it('applies the choice to packages that offer it, and keeps it on those that do not', async () => {
+		const first = render(InstallCommand, { commands });
+		await fireEvent.click(screen.getByRole('button', { name: 'pip' }));
+		first.unmount();
+
+		const second = render(InstallCommand, { commands: ownInstallers });
+		expect(pressed()).toBe('pip');
+		await fireEvent.click(screen.getByRole('button', { name: 'Windows' }));
+		expect(pressed()).toBe('Windows');
+		second.unmount();
+
+		render(InstallCommand, { commands });
+		expect(pressed()).toBe('pip');
+		expect(localStorage.getItem('installers')).toBe('["Windows","pip"]');
+	});
+
+	it('recommends the first command when the stored choice is damaged', async () => {
+		localStorage.setItem('installers', '{');
+		render(InstallCommand, { commands });
+		await tick();
+		expect(pressed()).toBe('uv');
+	});
+
+	it('still switches when storage is blocked', async () => {
+		const blocked = (): never => {
+			throw new Error('blocked');
+		};
+		vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+		vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+		const first = render(InstallCommand, { commands });
+		await fireEvent.click(screen.getByRole('button', { name: 'pip' }));
+		expect(pressed()).toBe('pip');
+		first.unmount();
+		render(InstallCommand, { commands });
+		expect(pressed()).toBe('pip');
+		vi.restoreAllMocks();
 	});
 
 	it('shows nothing for the standard library', () => {
