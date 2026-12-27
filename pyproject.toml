@@ -162,5 +162,3 @@ convention = "google"
 
 [tool.ruff.format]
 preview = true
-
-

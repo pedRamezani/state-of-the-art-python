@@ -1,5 +1,5 @@
 [project]
-site_name = "state-of-the-art-python"
+site_name = "State of the Art Python"
 repo_url = "https://github.com/pedRamezani/state-of-the-art-python"
 site_url = "https://pedRamezani.github.io/state-of-the-art-python/docs"
 site_description = "State of the art Python packages, one pick per job, with live metadata and runnable snippets."
@@ -19,6 +19,8 @@ paths = ["src"]
 
 [project.theme]
 language = "en"
+logo = "assets/mark.svg"
+favicon = "assets/mark.svg"
 features = [
     "announce.dismiss",
     "content.code.annotate",

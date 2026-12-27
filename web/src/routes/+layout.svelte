@@ -7,9 +7,10 @@
 	import '@fontsource/jetbrains-mono/400.css';
 	import '#lib/styles/app.css';
 	import { resolve } from '$app/paths';
+	import Logo from '#lib/components/Logo.svelte';
 	import ModeToggle from '#lib/components/ModeToggle.svelte';
 	import { formatDate } from '#lib/format.ts';
-	import { DOCS_URL, REPOSITORY_URL, SITE_NAME } from '#lib/site.ts';
+	import { DOCS_URL, REPOSITORY_URL } from '#lib/site.ts';
 
 	let { data, children }: LayoutProps = $props();
 </script>
@@ -18,7 +19,7 @@
 
 <header>
 	<div class="container bar">
-		<a class="wordmark" href={resolve('/')}>{SITE_NAME}</a>
+		<a class="wordmark" href={resolve('/')}><Logo /></a>
 		<nav aria-label="Main">
 			<a rel="external" href={DOCS_URL}>Docs</a>
 			<a rel="external" href={REPOSITORY_URL}>GitHub</a>
@@ -55,6 +56,8 @@
 		border-bottom: var(--rule-hair) solid var(--color-rule);
 	}
 	.wordmark {
+		gap: var(--space-sm);
+		padding-block: var(--space-xs);
 		font: 600 var(--text-lg) / 1 var(--font-display);
 		letter-spacing: var(--tracking-display);
 		text-decoration: none;

@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # Nothing is published until this repository variable is set.
+    if: vars.PUBLISH_SITE == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
