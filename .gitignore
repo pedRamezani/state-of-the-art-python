@@ -4,6 +4,7 @@ docs/source
 node_modules/
 /web/.svelte-kit/
 /web/build/
+/web/coverage/
 /web/test-results/
 /web/playwright-report/
 /web/src/lib/data/
@@ -218,7 +219,3 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
-
-# Website test reports
-web/coverage/
-web/test-results/

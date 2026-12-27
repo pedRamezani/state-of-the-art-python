@@ -4,6 +4,7 @@ pypi = "numba"
 github = "numba/numba"
 docs = "https://numba.readthedocs.io/en/stable/"
 works_with = ["datashader"]
+built_with = ["C", "C++"]
 
 [snippet.runtime]
 kind = "recorded"

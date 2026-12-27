@@ -4,6 +4,12 @@
 @import url('./tokens.css');
 @import url('./base.css');
 
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+}
+
 .key {
 	display: inline-flex;
 	align-items: center;

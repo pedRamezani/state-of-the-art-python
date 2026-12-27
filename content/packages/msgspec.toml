@@ -3,6 +3,7 @@ summary = "Fast JSON, MessagePack, YAML and TOML with validation built in."
 pypi = "msgspec"
 github = "msgspec/msgspec"
 docs = "https://msgspec.dev"
+built_with = ["C"]
 
 [snippet.runtime]
 kind = "browser"

@@ -3,8 +3,11 @@ summary = "Finds dependencies that are unused, missing or only installed by acci
 pypi = "deptry"
 github = "osprey-oss/deptry"
 docs = "https://deptry.com/"
-rust = true
+built_with = ["Rust"]
 works_with = ["uv"]
+
+[install]
+kind = "dev"
 
 [snippet]
 language = "shell"

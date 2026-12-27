@@ -4,6 +4,9 @@ pypi = "selenium"
 github = "SeleniumHQ/selenium"
 docs = "https://www.selenium.dev/documentation/"
 
+[install]
+kind = "dev"
+
 [snippet.runtime]
 kind = "example"
 reason = "It has to start its own browser."

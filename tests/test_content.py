@@ -42,7 +42,7 @@ def test_categories_are_sorted_by_order(content_root: Path) -> None:
         ("packages/alpha.toml", 'github = "example/alpha"', 'github = "alpha"', "github"),
         ("packages/alpha.toml", 'name = "Alpha"', "name = ", "alpha.toml"),
         ("packages/alpha.toml", 'pypi = "alpha"\ngithub = "example/alpha"', "", "pypi or github is required"),
-        ("packages/alpha.toml", "rust = true", "stdlib = true", "has no pypi or github"),
+        ("packages/alpha.toml", 'built_with = ["Rust"]', "stdlib = true", "has no pypi or github"),
         ("packages/alpha.toml", '["beta"]', '["alpha"]', "'alpha' cannot work with 'alpha'"),
         ("packages/alpha.toml", '["beta"]', '["delta"]', "'alpha' cannot work with 'delta'"),
     ],
@@ -73,6 +73,20 @@ def test_rejects_output_for_examples(content_root: Path) -> None:
     """Output that nobody produced is not presented as real."""
     (content_root / "snippets/gamma.out").write_text("invented\n", encoding="utf-8")
     with pytest.raises(ContentError, match="gamma: an example was not run"):
+        load_content(content_root)
+
+
+def test_reports_figure_problems(content_root: Path) -> None:
+    """A figure has to exist, and an example cannot have one."""
+    (content_root / "snippets/alpha.svg").unlink()
+    with pytest.raises(ContentError, match=r"alpha: missing figure alpha\.svg"):
+        load_content(content_root)
+    replace(
+        content_root / "packages/gamma.toml",
+        "[snippet.runtime]",
+        '[snippet.figure]\nfile = "a.svg"\nalt = "A"\n\n[snippet.runtime]',
+    )
+    with pytest.raises(ContentError, match="cannot have a figure"):
         load_content(content_root)
 
 

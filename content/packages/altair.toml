@@ -4,6 +4,11 @@ pypi = "altair"
 github = "vega/altair"
 docs = "https://altair-viz.github.io"
 works_with = ["jupyterlab", "marimo"]
+built_with = ["TypeScript"]
+
+[snippet.figure]
+file = "altair.svg"
+alt = "Line chart of temperatures over three months, with one coloured line each for Oslo and Lisbon."
 
 [snippet.runtime]
 kind = "browser"

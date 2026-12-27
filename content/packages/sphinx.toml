@@ -4,6 +4,9 @@ pypi = "sphinx"
 github = "sphinx-doc/sphinx"
 docs = "https://www.sphinx-doc.org/en/master/"
 
+[install]
+kind = "dev"
+
 [snippet]
 language = "shell"
 

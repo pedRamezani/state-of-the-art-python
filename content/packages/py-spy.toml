@@ -3,7 +3,10 @@ summary = "A sampling profiler that attaches to a running Python process."
 pypi = "py-spy"
 github = "benfred/py-spy"
 docs = "https://github.com/benfred/py-spy#readme"
-rust = true
+built_with = ["Rust"]
+
+[install]
+kind = "tool"
 
 [snippet]
 language = "shell"

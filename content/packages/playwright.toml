@@ -3,6 +3,11 @@ summary = "Drives Chromium, Firefox and WebKit, and waits until elements are rea
 pypi = "playwright"
 github = "microsoft/playwright-python"
 docs = "https://playwright.dev/python/docs/intro"
+built_with = ["TypeScript"]
+
+[install]
+kind = "dev"
+then = "playwright install"
 
 [snippet.runtime]
 kind = "example"

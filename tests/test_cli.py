@@ -39,10 +39,25 @@ def test_export_writes_catalog_and_schema(content_root: Path, tmp_path: Path) ->
     assert [package["id"] for package in catalog["packages"]] == ["alpha", "beta", "gamma"]
     alpha, beta, gamma = catalog["packages"]
     assert alpha["metadata"] is None
-    assert alpha["rust"]
+    assert alpha["built_with"] == ["Rust"]
+    assert alpha["snippet"]["figure"] == {"file": "alpha.svg", "alt": "A line."}
+    assert (output / "figures/alpha.svg").exists()
+    assert [item["command"] for item in alpha["install"]] == ["uv add alpha", "pip install alpha"]
+    assert beta["install"][0]["command"] == "uv add --dev 'beta[all]'\nuv run beta setup"
+    assert gamma["install"] == []
     assert (alpha["works_with"], beta["works_with"]) == (["beta"], ["alpha"])
     assert (gamma["pypi_url"], gamma["github_url"], gamma["snippet"]["output"]) == (None, None, None)
     assert json.loads((output / "catalog.schema.json").read_text(encoding="utf-8"))["title"] == "Catalog"
+
+
+def test_export_prefers_a_packages_own_installer(content_root: Path, tmp_path: Path) -> None:
+    """An installer script replaces uv as the recommended way."""
+    path = content_root / "packages/alpha.toml"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("[snippet.runtime]", '[install]\nscript = "get alpha"\n\n[snippet.runtime]'), "utf-8")
+    assert cli.main(["--content", str(content_root), "export", "--output", str(tmp_path / "out")]) == 0
+    catalog = json.loads((tmp_path / "out/catalog.json").read_text(encoding="utf-8"))
+    assert [item["label"] for item in catalog["packages"][0]["install"]] == ["Installer", "pip"]
 
 
 def test_refresh_fails_when_everything_fails(

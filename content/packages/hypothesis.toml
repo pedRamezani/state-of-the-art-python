@@ -4,6 +4,9 @@ pypi = "hypothesis"
 github = "HypothesisWorks/hypothesis"
 docs = "https://hypothesis.readthedocs.io/en/latest/"
 
+[install]
+kind = "dev"
+
 [snippet.runtime]
 kind = "browser"
 requirements = ["hypothesis"]

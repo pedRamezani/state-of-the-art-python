@@ -5,6 +5,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import type { Snippet } from '../data/types';
+	import RunFiles from './RunFiles.svelte';
 	import { PythonRunner, type RunStatus, type WorkerLike } from '../runner/runner.svelte';
 
 	/** Component properties. */
@@ -15,6 +16,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		snippet: Snippet;
 		/** The snippet's code as highlighted, escaped HTML. */
 		html: string;
+		/** Address of the image the snippet produced earlier. */
+		figureUrl?: string | undefined;
 		/** Creates the background worker. Tests replace it. */
 		createWorker?: () => WorkerLike;
 	}
@@ -28,7 +31,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		return new Worker(new URL('../runner/worker.ts', import.meta.url), { type: 'module' });
 	}
 
-	let { name, snippet, html, createWorker = startWorker }: Props = $props();
+	let { name, snippet, html, figureUrl, createWorker = startWorker }: Props = $props();
 
 	const runner = new PythonRunner(() => createWorker());
 	let draft = $state<string>();
@@ -60,6 +63,12 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		runner.run({ code: draft ?? snippet.code, requirements: [...runtime.requirements] });
 	}
 
+	/** Show the original snippet again and forget earlier runs. */
+	function reset(): void {
+		draft = undefined;
+		runner.reset();
+	}
+
 	onDestroy(() => {
 		runner.dispose();
 	});
@@ -70,13 +79,12 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by Shiki at build time -->
 		<div class="code">{@html html}</div>
 	{:else}
-		<textarea
-			bind:value={draft}
-			aria-label="Edit the {name} snippet"
-			rows={draft.split('\n').length + 1}
-			spellcheck="false"
-			autocapitalize="off"
-			autocomplete="off"></textarea>
+		{#await import('./CodeEditor.svelte')}
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by Shiki at build time -->
+			<div class="code">{@html html}</div>
+		{:then { default: CodeEditor }}
+			<CodeEditor bind:value={draft} label="Edit the {name} snippet" onrun={run} />
+		{/await}
 	{/if}
 
 	{#if runtime.kind === 'browser'}
@@ -97,7 +105,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 			{#if draft === undefined}
 				<button type="button" class="key" onclick={() => (draft = snippet.code)}>Edit</button>
 			{:else}
-				<button type="button" class="key" onclick={() => (draft = undefined)}>Reset</button>
+				<button type="button" class="key" onclick={reset}>Reset</button>
 			{/if}
 			<p role="status">{message}</p>
 		</div>
@@ -112,6 +120,12 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<pre tabindex="0" aria-label="Output">{output}</pre>
 		{/if}
+		{#if figureUrl && snippet.figure && (showsExpected || runtime.kind !== 'browser')}
+			<img src={figureUrl} alt={snippet.figure.alt} />
+		{/if}
+		{#if runner.files.length > 0}
+			<RunFiles files={runner.files} />
+		{/if}
 	</div>
 </section>
 
@@ -123,7 +137,6 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		overflow: hidden;
 	}
 	.code :global(pre),
-	textarea,
 	.output pre {
 		margin: 0;
 		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
@@ -143,17 +156,6 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.panel .key:focus-visible {
 		outline-offset: 2px;
 	}
-	textarea {
-		display: block;
-		width: 100%;
-		padding: var(--space-lg);
-		border: 0;
-		resize: vertical;
-		white-space: pre;
-		background: var(--color-graphite);
-		color: inherit;
-		caret-color: var(--color-accent-2);
-	}
 	.controls {
 		display: flex;
 		flex-wrap: wrap;
@@ -170,12 +172,19 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		padding: var(--space-md) var(--space-lg) var(--space-lg);
 		background: var(--color-graphite-2);
 	}
-	.output p {
+	.output > p {
 		font-size: var(--text-sm);
 		color: var(--color-graphite-muted);
 	}
+	.output img {
+		width: 100%;
+		margin-top: var(--space-md);
+		padding: var(--space-sm);
+		border-radius: var(--radius-input);
+		background: var(--color-paper);
+	}
 	.output pre {
-		min-height: 3lh;
+		min-height: 2lh;
 		margin-top: var(--space-xs);
 		overflow-x: auto;
 	}

@@ -15,13 +15,18 @@ function createPackage(id: string): CatalogPackage {
 		github_url: `https://github.com/example/${id}`,
 		docs_url: `https://example.com/${id}`,
 		stdlib: false,
-		rust: id === 'gamma',
+		built_with: id === 'gamma' ? ['Rust'] : [],
+		install: [
+			{ label: 'uv', command: `uv add ${id}` },
+			{ label: 'pip', command: `pip install ${id}` }
+		],
 		works_with: [],
 		snippet: {
 			language: 'python',
 			runtime: { kind: 'browser', requirements: [id] },
 			code: "print('hello')",
-			output: 'hello'
+			output: 'hello',
+			figure: null
 		},
 		metadata: {
 			version: '1.0',

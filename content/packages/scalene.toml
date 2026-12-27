@@ -3,6 +3,10 @@ summary = "A line-by-line profiler for CPU, GPU and memory."
 pypi = "scalene"
 github = "plasma-umass/scalene"
 docs = "https://github.com/plasma-umass/scalene#readme"
+built_with = ["C++"]
+
+[install]
+kind = "dev"
 
 [snippet]
 language = "shell"

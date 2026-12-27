@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import { resolve } from '$app/paths';
+	import InstallCommand from '#lib/components/InstallCommand.svelte';
 	import PackageMeta from '#lib/components/PackageMeta.svelte';
 	import SnippetRunner from '#lib/components/SnippetRunner.svelte';
 	import { SITE_NAME } from '#lib/site.ts';
@@ -28,6 +29,7 @@
 				<li><a class="key" rel="external" href={item.pypi_url}>PyPI</a></li>
 			{/if}
 		</ul>
+		<InstallCommand commands={item.install} />
 		<PackageMeta {item} />
 		{#if item.metadata?.requires_python}
 			<p class="python">Needs Python {item.metadata.requires_python}</p>
@@ -61,7 +63,12 @@
 		{/if}
 	</div>
 	{#key item.id}
-		<SnippetRunner name={item.name} snippet={item.snippet} html={data.html} />
+		<SnippetRunner
+			name={item.name}
+			snippet={item.snippet}
+			html={data.html}
+			figureUrl={data.figureUrl}
+		/>
 	{/key}
 </div>
 

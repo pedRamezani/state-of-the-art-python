@@ -4,6 +4,9 @@ pypi = "mypy"
 github = "python/mypy"
 docs = "https://mypy.readthedocs.io/en/stable/"
 
+[install]
+kind = "dev"
+
 [snippet]
 language = "shell"
 

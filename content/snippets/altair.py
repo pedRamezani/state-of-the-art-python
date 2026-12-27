@@ -4,18 +4,18 @@ import altair as alt
 import polars as pl
 
 readings = pl.DataFrame({
-    "month": [1, 2, 1, 2],
-    "celsius": [4, 8, 19, 23],
-    "city": ["Oslo", "Oslo", "Lisbon", "Lisbon"],
+    "month": [1, 2, 3, 1, 2, 3],
+    "celsius": [4, 8, 11, 15, 19, 23],
+    "city": ["Oslo"] * 3 + ["Lisbon"] * 3,
 })
 
 chart = (
     alt
-    .Chart(readings)
+    .Chart(readings, width=400, height=240)
     .mark_line(point=True)
     .encode(x="month:O", y="celsius:Q", color="city:N")
     .interactive()
 )
+chart.save("cities.html")
 
-for channel, spec in chart.to_dict()["encoding"].items():
-    print(channel, spec)
+print("Drag or scroll inside the chart to move it.")

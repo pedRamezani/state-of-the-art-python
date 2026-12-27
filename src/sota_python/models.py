@@ -107,16 +107,70 @@ class ExampleRuntime(StrictModel):
 Runtime = Annotated[BrowserRuntime | RecordedRuntime | ExampleRuntime, Field(discriminator="kind")]
 
 
+class Figure(StrictModel):
+    """An image that a snippet produced, stored next to the snippet.
+
+    Attributes:
+        file: File name in ``content/snippets``.
+        alt: What the image shows, for readers who cannot see it.
+    """
+
+    file: str = Field(pattern=r"^[a-z0-9-]+\.(?:png|svg)$")
+    alt: str = Field(min_length=1)
+
+
 class SnippetSpec(StrictModel):
     """How a package's snippet is written and run.
 
     Attributes:
         language: Syntax used for highlighting.
         runtime: Where the snippet runs.
+        figure: Image to show with the output.
     """
 
     language: Literal["python", "shell"] = "python"
     runtime: Runtime
+    figure: Figure | None = None
+
+    @model_validator(mode="after")
+    def _check_figure(self) -> Self:
+        """Reject images for examples, because an example was not run."""
+        if self.figure and self.runtime.kind == "example":
+            message = "an example was not run, so it cannot have a figure"
+            raise ValueError(message)
+        return self
+
+
+class InstallSpec(StrictModel):
+    """How a package is installed, when it differs from a plain dependency.
+
+    Attributes:
+        kind: ``dev`` for packages only needed while developing, ``tool`` for programs used across projects.
+        requirement: What to install, the PyPI name by default. May list extras and several packages.
+        script: Installer command for packages with their own installer.
+        then: Command to run after installing, such as downloading a browser.
+    """
+
+    kind: Literal["dependency", "dev", "tool"] = "dependency"
+    requirement: str | None = Field(default=None, min_length=1)
+    script: str | None = Field(default=None, min_length=1)
+    then: str | None = Field(default=None, min_length=1)
+
+
+class InstallCommand(StrictModel):
+    """One way to install a package.
+
+    Attributes:
+        label: Name of the installer.
+        command: Command to paste into a terminal, possibly several lines.
+    """
+
+    label: str
+    command: str
+
+
+Language = Literal["C", "C++", "Cython", "JavaScript", "Rust", "Scala", "TypeScript"]
+"""Languages that packages are built with, besides Python."""
 
 
 class PackageSpec(StrictModel):
@@ -130,7 +184,8 @@ class PackageSpec(StrictModel):
         github: Repository on GitHub, omitted if it is developed elsewhere.
         docs: Link to the documentation.
         stdlib: Whether the package ships with Python.
-        rust: Whether its core is written in Rust.
+        built_with: Languages besides Python that do the heavy lifting.
+        install: How to install it.
         works_with: Slugs of packages it combines well with. One direction is enough.
         snippet: How the snippet runs.
     """
@@ -142,7 +197,8 @@ class PackageSpec(StrictModel):
     github: Repo | None = None
     docs: HttpUrl
     stdlib: bool = False
-    rust: bool = False
+    built_with: tuple[Language, ...] = ()
+    install: InstallSpec = InstallSpec()
     works_with: tuple[Slug, ...] = ()
     snippet: SnippetSpec
 
@@ -190,12 +246,14 @@ class Snippet(StrictModel):
         runtime: Where the snippet runs.
         code: Source code.
         output: Expected output, or ``None`` if the snippet was not run.
+        figure: Image the snippet produced.
     """
 
     language: Literal["python", "shell"]
     runtime: Runtime
     code: str
     output: str | None
+    figure: Figure | None = None
 
 
 class CatalogPackage(StrictModel):
@@ -209,7 +267,8 @@ class CatalogPackage(StrictModel):
         github_url: Link to GitHub, if the package is developed there.
         docs_url: Link to the documentation.
         stdlib: Whether the package ships with Python.
-        rust: Whether its core is written in Rust.
+        built_with: Languages besides Python that do the heavy lifting.
+        install: Ways to install it, the recommended one first. Empty for the standard library.
         works_with: Slugs of packages it combines well with, in both directions.
         snippet: The snippet and its expected output.
         metadata: Public numbers, or ``None`` if they were never fetched.
@@ -222,7 +281,8 @@ class CatalogPackage(StrictModel):
     github_url: str | None
     docs_url: str
     stdlib: bool
-    rust: bool
+    built_with: tuple[Language, ...]
+    install: tuple[InstallCommand, ...]
     works_with: tuple[Slug, ...]
     snippet: Snippet
     metadata: Metadata | None

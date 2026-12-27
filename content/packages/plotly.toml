@@ -4,7 +4,12 @@ pypi = "plotly"
 github = "plotly/plotly.py"
 docs = "https://plotly.com/python/"
 works_with = ["jupyterlab", "marimo"]
+built_with = ["JavaScript"]
+
+[snippet.figure]
+file = "plotly.png"
+alt = "A blue 3D surface with a peak in the middle and a dip on either side."
 
 [snippet.runtime]
 kind = "browser"
-requirements = ["plotly"]
+requirements = ["plotly", "numpy"]

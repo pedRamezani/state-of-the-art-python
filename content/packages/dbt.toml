@@ -5,6 +5,9 @@ github = "dbt-labs/dbt"
 docs = "https://docs.getdbt.com/docs/introduction"
 works_with = ["dagster", "prefect"]
 
+[install]
+requirement = "dbt-core dbt-duckdb"
+
 [snippet]
 language = "shell"
 

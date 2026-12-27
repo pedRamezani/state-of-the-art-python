@@ -1,4 +1,4 @@
-import type { RunEvent, RunRequest, RunStage, RunVersions } from './protocol';
+import type { RunEvent, RunFile, RunRequest, RunStage, RunVersions } from './protocol';
 
 /** The part of a web worker the runner needs. */
 export interface WorkerLike {
@@ -23,6 +23,8 @@ export class PythonRunner {
 	output = $state('');
 	/** Versions used by the last successful run. */
 	versions = $state<RunVersions>();
+	/** Files written by the last successful run. */
+	files = $state.raw<RunFile[]>([]);
 
 	#worker: WorkerLike | undefined;
 	readonly #createWorker: () => WorkerLike;
@@ -47,9 +49,8 @@ export class PythonRunner {
 	 */
 	run(request: RunRequest): void {
 		if (this.busy) return;
+		this.#clear();
 		this.status = 'loading';
-		this.output = '';
-		this.versions = undefined;
 		this.#worker ??= this.#start();
 		this.#worker.postMessage(request);
 	}
@@ -61,10 +62,24 @@ export class PythonRunner {
 		this.status = 'stopped';
 	}
 
+	/** Forget everything, including the interpreter, so that the next run starts fresh. */
+	reset(): void {
+		this.dispose();
+		this.#clear();
+		this.status = 'idle';
+	}
+
 	/** Free the worker. */
 	dispose(): void {
 		this.#worker?.terminate();
 		this.#worker = undefined;
+	}
+
+	/** Remove the results of the last run. */
+	#clear(): void {
+		this.output = '';
+		this.versions = undefined;
+		this.files = [];
 	}
 
 	/**
@@ -100,6 +115,7 @@ export class PythonRunner {
 			case 'done':
 				this.status = 'done';
 				this.versions = event.versions;
+				this.files = event.files;
 				break;
 			case 'error':
 				this.status = 'error';

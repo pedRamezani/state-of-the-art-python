@@ -17,9 +17,17 @@ export interface RunVersions {
 	packages: Record<string, string>;
 }
 
+/** A file the code wrote. */
+export interface RunFile {
+	/** Path relative to the working directory. */
+	name: string;
+	/** Contents. */
+	data: Uint8Array<ArrayBuffer>;
+}
+
 /** Messages sent by the worker. */
 export type RunEvent =
 	| { type: 'stage'; stage: RunStage }
 	| { type: 'output'; text: string }
-	| { type: 'done'; versions: RunVersions }
+	| { type: 'done'; versions: RunVersions; files: RunFile[] }
 	| { type: 'error'; message: string };

@@ -4,6 +4,7 @@ pypi = "numpy"
 github = "numpy/numpy"
 docs = "https://numpy.org/doc/stable/"
 works_with = ["datashader", "matplotlib", "numba", "pytorch", "scikit-learn"]
+built_with = ["C"]
 
 [snippet.runtime]
 kind = "browser"

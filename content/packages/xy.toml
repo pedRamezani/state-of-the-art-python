@@ -3,8 +3,12 @@ summary = "Interactive charts for very large datasets, from the makers of Reflex
 pypi = "xy"
 github = "reflex-dev/xy"
 docs = "https://github.com/reflex-dev/xy#readme"
-rust = true
+built_with = ["Rust"]
 works_with = ["marimo", "numpy"]
+
+[snippet.figure]
+file = "xy.png"
+alt = "The path of a random walk drawn as an interactive chart with axes."
 
 [snippet.runtime]
 kind = "recorded"

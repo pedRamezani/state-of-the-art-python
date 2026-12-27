@@ -5,6 +5,9 @@ github = "ibis-project/ibis"
 docs = "https://ibis-project.org"
 works_with = ["pyspark"]
 
+[install]
+requirement = "'ibis-framework[duckdb]'"
+
 [snippet.runtime]
 kind = "browser"
 requirements = ["ibis-framework[duckdb]"]

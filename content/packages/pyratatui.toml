@@ -3,7 +3,7 @@ summary = "Python bindings for the Ratatui terminal library."
 pypi = "pyratatui"
 github = "pyratatui/pyratatui"
 docs = "https://github.com/pyratatui/pyratatui#readme"
-rust = true
+built_with = ["Rust"]
 
 [snippet.runtime]
 kind = "example"

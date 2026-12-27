@@ -4,6 +4,10 @@ pypi = "scrapling"
 github = "D4Vinci/Scrapling"
 docs = "https://scrapling.readthedocs.io/en/latest/"
 
+[install]
+requirement = "'scrapling[fetchers]'"
+then = "scrapling install"
+
 [snippet.runtime]
 kind = "recorded"
 reason = "Scrapling needs a compiled package that has no build for the browser."

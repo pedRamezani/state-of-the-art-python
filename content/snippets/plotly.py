@@ -1,13 +1,15 @@
-"""Build a 3D surface and save it as a web page."""
+"""Build a 3D surface that can be turned with the mouse."""
 
-from pathlib import Path
-
+import numpy as np
 import plotly.graph_objects as go
 
-heights = [[0, 1, 0], [1, 3, 1], [0, 1, 0]]
+x, y = np.meshgrid(
+    np.linspace(-3, 3, 50), np.linspace(-3, 3, 50)
+)
+heights = np.exp(-(x**2 + y**2) / 3) * np.cos(2 * x)
 
-figure = go.Figure(go.Surface(z=heights))
-figure.update_layout(title="A small hill")
-figure.write_html("hill.html", include_plotlyjs="cdn")
+figure = go.Figure(go.Surface(z=heights, colorscale="Blues"))
+figure.update_layout(margin={"l": 0, "r": 0, "t": 0, "b": 0})
+figure.write_html("surface.html", include_plotlyjs="cdn")
 
-print("Saved:", Path("hill.html").exists())
+print("Drag the surface to turn it.")

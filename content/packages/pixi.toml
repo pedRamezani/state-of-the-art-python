@@ -2,7 +2,10 @@ name = "pixi"
 summary = "A project manager for conda-forge packages that also installs from PyPI."
 github = "prefix-dev/pixi"
 docs = "https://pixi.prefix.dev/latest/"
-rust = true
+built_with = ["Rust"]
+
+[install]
+script = "curl -fsSL https://pixi.sh/install.sh | sh"
 
 [snippet]
 language = "shell"

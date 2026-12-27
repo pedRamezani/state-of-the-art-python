@@ -4,6 +4,10 @@ pypi = "jupyterlab"
 github = "jupyterlab/jupyterlab"
 docs = "https://jupyterlab.readthedocs.io/en/stable/"
 works_with = ["anywidget"]
+built_with = ["TypeScript"]
+
+[install]
+kind = "dev"
 
 [snippet]
 language = "shell"

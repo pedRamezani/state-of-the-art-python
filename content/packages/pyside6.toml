@@ -2,6 +2,7 @@ name = "PySide6"
 summary = "The official Python bindings for Qt."
 pypi = "pyside6"
 docs = "https://doc.qt.io/qtforpython-6/"
+built_with = ["C++"]
 
 [snippet.runtime]
 kind = "example"

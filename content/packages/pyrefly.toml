@@ -3,8 +3,11 @@ summary = "A type checker and language server from Meta, the successor to Pyre."
 pypi = "pyrefly"
 github = "pyrefly-org/pyrefly"
 docs = "https://pyrefly.org/en/docs/"
-rust = true
+built_with = ["Rust"]
 works_with = ["django", "pydantic"]
+
+[install]
+kind = "dev"
 
 [snippet]
 language = "shell"

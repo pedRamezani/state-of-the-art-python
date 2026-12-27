@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import type { EntryGenerator, PageServerLoad } from './$types';
 import { findUses } from '#lib/catalog.ts';
 import { catalog, categories } from '#lib/server/catalog.ts';
+import { findFigure } from '#lib/server/figures.ts';
 import { highlight } from '#lib/server/highlight.ts';
 
 /**
@@ -24,6 +25,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	return {
 		item,
 		html: await highlight(item.snippet.code, item.snippet.language),
+		figureUrl: findFigure(item.snippet),
 		uses: findUses(categories, item.id),
 		companions: catalog.packages
 			.filter(({ id }) => item.works_with.includes(id))

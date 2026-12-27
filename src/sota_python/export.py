@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import shutil
+from collections.abc import Iterable
 from pathlib import Path
 
 from sota_python.content import Content
-from sota_python.models import Catalog, CatalogPackage, Snapshot
+from sota_python.models import Catalog, CatalogPackage, InstallCommand, PackageSpec, Snapshot
 
 
 def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
@@ -28,7 +30,8 @@ def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
             github_url=f"https://github.com/{package.github}" if package.github else None,
             docs_url=str(package.docs),
             stdlib=package.stdlib,
-            rust=package.rust,
+            built_with=package.built_with,
+            install=_list_install_commands(package),
             works_with=_find_companions(content, package.id),
             snippet=content.snippets[package.id],
             metadata=snapshot.packages.get(package.id),
@@ -45,14 +48,37 @@ def _find_companions(content: Content, package_id: str) -> tuple[str, ...]:
     return tuple(sorted(declared))
 
 
-def write_catalog(directory: Path, catalog: Catalog) -> None:
+def _list_install_commands(package: PackageSpec) -> tuple[InstallCommand, ...]:
+    """Write out the ways to install a package, the recommended one first."""
+    install = package.install
+    commands: list[InstallCommand] = []
+    if install.script:
+        commands.append(InstallCommand(label="Installer", command=install.script))
+    if package.pypi:
+        requirement = install.requirement or package.pypi
+        after = f"\n{install.then}" if install.then else ""
+        after_uv = f"\nuv run {install.then}" if install.then else ""
+        verb = {"dependency": "uv add", "dev": "uv add --dev", "tool": "uv tool install"}[install.kind]
+        if not install.script:
+            commands.append(InstallCommand(label="uv", command=f"{verb} {requirement}{after_uv}"))
+        commands.append(InstallCommand(label="pip", command=f"pip install {requirement}{after}"))
+    return tuple(commands)
+
+
+def write_catalog(directory: Path, catalog: Catalog, figures: Iterable[Path] = ()) -> None:
     """Write ``catalog.json`` and the JSON Schema the website's types are generated from.
 
     Args:
         directory: Output directory, created if needed.
         catalog: The catalog to write.
+        figures: Images to copy into ``figures``. Images from earlier exports are removed.
     """
     directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "figures"
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir()
+    for figure in figures:
+        shutil.copy(figure, target)
     schema = Catalog.model_json_schema(mode="serialization")
     (directory / "catalog.json").write_text(catalog.model_dump_json(indent=2) + "\n", encoding="utf-8")
     (directory / "catalog.schema.json").write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8")

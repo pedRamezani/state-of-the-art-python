@@ -3,7 +3,7 @@ summary = "Extracts PDF text and layout quickly, without a model."
 pypi = "liteparse"
 github = "run-llama/liteparse"
 docs = "https://github.com/run-llama/liteparse#readme"
-rust = true
+built_with = ["Rust"]
 
 [snippet.runtime]
 kind = "recorded"

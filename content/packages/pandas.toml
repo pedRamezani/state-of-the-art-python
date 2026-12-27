@@ -4,6 +4,7 @@ pypi = "pandas"
 github = "pandas-dev/pandas"
 docs = "https://pandas.pydata.org/docs/"
 works_with = ["datashader", "geopandas", "matplotlib", "narwhals", "pandera", "python-calamine", "scikit-learn"]
+built_with = ["Cython", "C"]
 
 [snippet.runtime]
 kind = "browser"

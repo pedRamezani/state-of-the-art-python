@@ -67,6 +67,9 @@
 		align-items: center;
 		min-height: 44px;
 	}
+	main {
+		flex: 1;
+	}
 	main:focus {
 		outline: none;
 	}

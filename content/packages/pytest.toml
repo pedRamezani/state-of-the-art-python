@@ -5,6 +5,9 @@ github = "pytest-dev/pytest"
 docs = "https://docs.pytest.org/en/stable/"
 works_with = ["hypothesis", "mutmut", "playwright"]
 
+[install]
+kind = "dev"
+
 [snippet.runtime]
 kind = "browser"
 requirements = ["pytest"]

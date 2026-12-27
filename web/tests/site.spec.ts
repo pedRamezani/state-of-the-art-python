@@ -34,20 +34,74 @@ test('filters are kept in the address', async ({ page }) => {
 	await expect(page).toHaveURL('/?category=dataframes');
 });
 
+test('the footer reaches the bottom of a tall screen', async ({ page }) => {
+	await page.setViewportSize({ width: 1600, height: 2000 });
+	await page.goto('/packages/uv/');
+	const box = await page.getByRole('contentinfo').boundingBox();
+	expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(2000, 0);
+});
+
+test('an edited snippet runs the new code, and a reset restores the original', async ({ page }) => {
+	const output = page.getByLabel('Output');
+	const original = await page
+		.goto('/packages/pytest/')
+		.then(() => page.locator('.code').innerText());
+	await page.getByRole('button', { name: 'Edit' }).click();
+	const editor = page.getByRole('textbox');
+	await expect(page.locator('.cm-docstring').first()).toBeVisible();
+
+	await editor.fill(original.replace('"hello-world"', '"broken"'));
+	await page.getByRole('button', { name: 'Run' }).click();
+	await expect(output).toContainText('TESTS_FAILED', { timeout: 60_000 });
+
+	await editor.fill(original);
+	await page.getByRole('button', { name: 'Run' }).click();
+	await expect(output).toContainText('Result: OK');
+
+	await page.getByRole('button', { name: 'Reset' }).click();
+	await expect(page.getByText('Expected output')).toBeVisible();
+	await page.getByRole('button', { name: 'Run' }).click();
+	await expect(page.getByText('Ran in your browser')).toBeVisible({
+		timeout: 60_000
+	});
+	await expect(output).toContainText('Result: OK');
+});
+
+test('files written by a snippet can be downloaded', async ({ page }) => {
+	await page.goto('/packages/xlsxwriter/');
+	await page.getByRole('button', { name: 'Run' }).click();
+	const link = page.getByRole('link', { name: 'Download readings.xlsx' });
+	const download = page.waitForEvent('download');
+	await link.click({ timeout: 60_000 });
+	expect((await download).suggestedFilename()).toBe('readings.xlsx');
+});
+
+for (const [id, selector] of [
+	['altair', 'canvas, svg.marks'],
+	['plotly', '.gl-container canvas']
+] as const) {
+	test(`the ${id} chart is interactive after a run`, async ({ page }) => {
+		await page.goto(`/packages/${id}/`);
+		await page.getByRole('button', { name: 'Run' }).click();
+		const chart = page.frameLocator('iframe').locator(selector).first();
+		await expect(chart).toBeVisible({ timeout: 60_000 });
+	});
+}
+
 test('a running snippet can be stopped', async ({ page }) => {
 	await page.goto('/packages/polars/');
 	await page.getByRole('button', { name: 'Edit' }).click();
 	await page.getByRole('textbox').fill('while True: pass');
 	await page.getByRole('button', { name: 'Run' }).click();
 	await page.getByRole('button', { name: 'Stop' }).click();
-	await expect(page.getByRole('status')).toHaveText('Stopped.');
+	await expect(page.getByText('Stopped.')).toBeVisible();
 });
 
 for (const item of browserPackages) {
 	test(`the ${item.name} snippet runs in the browser`, async ({ page }) => {
 		await page.goto(`/packages/${item.id}/`);
 		await page.getByRole('button', { name: 'Run' }).click();
-		await expect(page.getByRole('status')).toContainText('Ran in your browser', {
+		await expect(page.getByText('Ran in your browser')).toBeVisible({
 			timeout: 50_000
 		});
 		expect((await page.getByLabel('Output').innerText()).trimEnd()).toBe(item.snippet.output);

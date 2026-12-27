@@ -4,6 +4,9 @@ pypi = "mutmut"
 github = "boxed/mutmut"
 docs = "https://mutmut.readthedocs.io/en/latest/"
 
+[install]
+kind = "dev"
+
 [snippet]
 language = "shell"
 

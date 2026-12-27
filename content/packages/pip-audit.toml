@@ -4,6 +4,9 @@ pypi = "pip-audit"
 github = "pypa/pip-audit"
 docs = "https://github.com/pypa/pip-audit#readme"
 
+[install]
+kind = "dev"
+
 [snippet]
 language = "shell"
 

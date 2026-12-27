@@ -4,6 +4,7 @@ import type { RunRequest } from './protocol';
 import { PythonRunner } from './runner.svelte';
 
 const REQUEST: RunRequest = { code: 'print(1)', requirements: ['alpha'] };
+const FILES = [{ name: 'a.txt', data: new Uint8Array([97]) }];
 const VERSIONS = { python: '3.14.0', packages: { alpha: '1.0' } };
 
 let workers: FakeWorker[];
@@ -29,9 +30,10 @@ it('reports progress, output and versions', () => {
 	workers[0]?.emit({ type: 'stage', stage: 'running' }, { type: 'output', text: '1' });
 	workers[0]?.emit({ type: 'output', text: '2\n' });
 	expect(runner.status).toBe('running');
-	workers[0]?.emit({ type: 'done', versions: VERSIONS });
+	workers[0]?.emit({ type: 'done', versions: VERSIONS, files: FILES });
 	expect(runner.output).toBe('12\n');
 	expect(runner.versions).toEqual(VERSIONS);
+	expect(runner.files).toEqual(FILES);
 	expect(runner.busy).toBe(false);
 });
 
@@ -39,7 +41,7 @@ it('ignores a second run while busy, then reuses the worker', () => {
 	runner.run(REQUEST);
 	runner.run(REQUEST);
 	expect(workers[0]?.requests).toHaveLength(1);
-	workers[0]?.emit({ type: 'done', versions: VERSIONS });
+	workers[0]?.emit({ type: 'done', versions: VERSIONS, files: FILES });
 	runner.run(REQUEST);
 	expect(workers).toHaveLength(1);
 	expect(runner.output).toBe('');
@@ -69,4 +71,14 @@ it('recovers when the worker cannot start', () => {
 	expect(runner.status).toBe('error');
 	expect(runner.output).toBe('Python could not be started.');
 	expect(workers[0]?.terminated).toBe(true);
+});
+
+it('starts over after a reset', () => {
+	runner.run(REQUEST);
+	workers[0]?.emit({ type: 'done', versions: VERSIONS, files: FILES });
+	runner.reset();
+	expect(workers[0]?.terminated).toBe(true);
+	expect([runner.status, runner.output, runner.files]).toEqual(['idle', '', []]);
+	runner.run(REQUEST);
+	expect(workers).toHaveLength(2);
 });

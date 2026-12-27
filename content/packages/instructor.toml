@@ -4,6 +4,9 @@ pypi = "instructor"
 github = "567-labs/instructor"
 docs = "https://python.useinstructor.com/"
 
+[install]
+requirement = "'instructor[anthropic]'"
+
 [snippet.runtime]
 kind = "example"
 reason = "It needs an API key for a model."

@@ -3,8 +3,11 @@ summary = "A package, project and Python version manager."
 pypi = "uv"
 github = "astral-sh/uv"
 docs = "https://docs.astral.sh/uv/"
-rust = true
+built_with = ["Rust"]
 works_with = ["ruff", "ty"]
+
+[install]
+script = "curl -LsSf https://astral.sh/uv/install.sh | sh"
 
 [snippet]
 language = "shell"

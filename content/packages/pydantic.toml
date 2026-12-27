@@ -3,7 +3,7 @@ summary = "Validates and converts data using type hints."
 pypi = "pydantic"
 github = "pydantic/pydantic"
 docs = "https://pydantic.dev/docs/validation/latest/get-started/"
-rust = true
+built_with = ["Rust"]
 works_with = ["fastapi", "instructor", "pydantic-ai", "pydantic-settings"]
 
 [snippet.runtime]

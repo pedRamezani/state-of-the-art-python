@@ -3,7 +3,10 @@ summary = "A linter and formatter that replaces Flake8, isort, pyupgrade and Bla
 pypi = "ruff"
 github = "astral-sh/ruff"
 docs = "https://docs.astral.sh/ruff/"
-rust = true
+built_with = ["Rust"]
+
+[install]
+kind = "dev"
 
 [snippet]
 language = "shell"

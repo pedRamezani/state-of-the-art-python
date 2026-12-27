@@ -3,7 +3,10 @@ summary = "A documentation site generator by the makers of Material for MkDocs."
 pypi = "zensical"
 github = "zensical/zensical"
 docs = "https://zensical.org/docs/"
-rust = true
+built_with = ["Rust"]
+
+[install]
+kind = "dev"
 
 [snippet]
 language = "shell"

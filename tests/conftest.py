@@ -32,12 +32,16 @@ summary = "Does tables."
 pypi = "alpha"
 github = "example/alpha"
 docs = "https://example.com/alpha"
-rust = true
+built_with = ["Rust"]
 works_with = ["beta"]
 
 [snippet.runtime]
 kind = "browser"
 requirements = ["alpha"]
+
+[snippet.figure]
+file = "alpha.svg"
+alt = "A line."
 """
 
 BETA = """
@@ -46,6 +50,11 @@ summary = "Does shells."
 pypi = "beta"
 github = "example/beta"
 docs = "https://example.com/beta"
+
+[install]
+kind = "dev"
+requirement = "'beta[all]'"
+then = "beta setup"
 
 [snippet]
 language = "shell"
@@ -78,6 +87,7 @@ def content_root(tmp_path: Path) -> Path:
         "packages/gamma.toml": GAMMA,
         "snippets/alpha.py": "print('hello')\n",
         "snippets/alpha.out": "hello\n",
+        "snippets/alpha.svg": "<svg/>\n",
         "snippets/beta.sh": "beta --version\n",
         "snippets/beta.out": "beta 1.0\n",
         "snippets/gamma.py": "import gamma\n",

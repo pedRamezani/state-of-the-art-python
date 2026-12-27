@@ -3,6 +3,7 @@ summary = "Dataframes and SQL that run across a cluster."
 pypi = "pyspark"
 github = "apache/spark"
 docs = "https://spark.apache.org/docs/latest/api/python/"
+built_with = ["Scala"]
 
 [snippet.runtime]
 kind = "example"

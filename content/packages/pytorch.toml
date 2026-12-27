@@ -3,6 +3,7 @@ summary = "Tensors, automatic differentiation and neural networks on CPU and GPU
 pypi = "torch"
 github = "pytorch/pytorch"
 docs = "https://docs.pytorch.org/docs/stable/"
+built_with = ["C++"]
 
 [snippet.runtime]
 kind = "recorded"

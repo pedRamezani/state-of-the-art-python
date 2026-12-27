@@ -30,11 +30,13 @@ class Content:
         categories: Categories in display order.
         packages: Packages by slug.
         snippets: Snippets by package slug.
+        figures: Paths of the images that snippets refer to.
     """
 
     categories: tuple[Category, ...]
     packages: dict[str, PackageSpec]
     snippets: dict[str, Snippet]
+    figures: tuple[Path, ...] = ()
 
 
 def load_content(root: Path) -> Content:
@@ -55,7 +57,8 @@ def load_content(root: Path) -> Content:
     if problems:
         raise ContentError("\n".join(problems))
     snippets = {item.id: _load_snippet(root / "snippets", item) for item in packages.values()}
-    return Content(categories=tuple(categories), packages=packages, snippets=snippets)
+    figures = tuple(root / "snippets" / item.figure.file for item in snippets.values() if item.figure)
+    return Content(categories=tuple(categories), packages=packages, snippets=snippets, figures=figures)
 
 
 def _load_models(directory: Path, model: type[ModelT]) -> list[ModelT]:
@@ -87,11 +90,16 @@ def _load_snippet(directory: Path, package: PackageSpec) -> Snippet:
     except FileNotFoundError as error:
         message = f"{package.id}: missing snippet file {error.filename}"
         raise ContentError(message) from error
+    figure = package.snippet.figure
+    if figure and not (directory / figure.file).is_file():
+        message = f"{package.id}: missing figure {figure.file}"
+        raise ContentError(message)
     return Snippet(
         language=package.snippet.language,
         runtime=package.snippet.runtime,
         code=code.rstrip("\n"),
         output=output,
+        figure=figure,
     )
 
 

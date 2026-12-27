@@ -3,7 +3,10 @@ summary = "A type checker and language server from the makers of uv and Ruff."
 pypi = "ty"
 github = "astral-sh/ty"
 docs = "https://docs.astral.sh/ty/"
-rust = true
+built_with = ["Rust"]
+
+[install]
+kind = "dev"
 
 [snippet]
 language = "shell"

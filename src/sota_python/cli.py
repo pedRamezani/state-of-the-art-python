@@ -35,7 +35,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _check(content)
     if arguments.command == "refresh":
         return _refresh(content, arguments.snapshot)
-    write_catalog(arguments.output, build_catalog(content, read_snapshot(arguments.snapshot)))
+    write_catalog(arguments.output, build_catalog(content, read_snapshot(arguments.snapshot)), content.figures)
     return 0
 
 

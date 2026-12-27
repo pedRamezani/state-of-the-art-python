@@ -4,6 +4,9 @@ pypi = "celery"
 github = "celery/celery"
 docs = "https://docs.celeryq.dev/en/stable/"
 
+[install]
+requirement = "'celery[redis]'"
+
 [snippet.runtime]
 kind = "example"
 reason = "It needs a Redis or RabbitMQ server and a worker process."

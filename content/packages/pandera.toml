@@ -5,6 +5,9 @@ github = "unionai-oss/pandera"
 docs = "https://pandera.readthedocs.io/en/stable/"
 works_with = ["pyspark"]
 
+[install]
+requirement = "'pandera[polars]'"
+
 [snippet.runtime]
 kind = "browser"
 requirements = ["pandera[polars]", "polars"]

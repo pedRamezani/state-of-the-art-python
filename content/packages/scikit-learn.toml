@@ -3,6 +3,7 @@ summary = "Classical machine learning behind one consistent interface."
 pypi = "scikit-learn"
 github = "scikit-learn/scikit-learn"
 docs = "https://scikit-learn.org/stable/"
+built_with = ["Cython", "C++"]
 
 [snippet.runtime]
 kind = "browser"

@@ -137,7 +137,7 @@ export function filterCategories(
 	const describe = (item: PackageSummary): string[] => [
 		item.name,
 		item.summary,
-		item.rust ? 'Rust' : '',
+		...item.built_with,
 		item.stdlib ? 'standard library' : ''
 	];
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);

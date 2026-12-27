@@ -33,10 +33,10 @@ Latest version, release date, stars and origin of a package in one line.
 				<dd>{formatStars(item.metadata.stars)}</dd>
 			</div>
 		{/if}
-		{#if item.rust}
+		{#if item.built_with.length > 0}
 			<div>
 				<dt>Built with</dt>
-				<dd>Rust</dd>
+				<dd>{item.built_with.join(', ')}</dd>
 			</div>
 		{/if}
 	</dl>

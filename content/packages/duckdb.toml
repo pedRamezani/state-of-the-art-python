@@ -4,6 +4,7 @@ pypi = "duckdb"
 github = "duckdb/duckdb"
 docs = "https://duckdb.org/docs/stable/clients/python/overview"
 works_with = ["dbt", "ibis", "marimo", "pandas", "sqlmesh"]
+built_with = ["C++"]
 
 [snippet.runtime]
 kind = "browser"

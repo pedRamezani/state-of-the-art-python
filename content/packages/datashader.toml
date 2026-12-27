@@ -4,6 +4,10 @@ pypi = "datashader"
 github = "holoviz/datashader"
 docs = "https://datashader.org"
 
+[snippet.figure]
+file = "datashader.png"
+alt = "The path of a random walk, darker where it crosses the same area more often."
+
 [snippet.runtime]
 kind = "recorded"
 reason = "Datashader needs Numba, which cannot run in a browser."
