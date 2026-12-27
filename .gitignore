@@ -3,6 +3,7 @@ docs/source
 # Website
 node_modules/
 /web/.svelte-kit/
+/web/.wrangler/
 /web/build/
 .hallmark/
 /web/coverage/
