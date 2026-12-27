@@ -22,6 +22,12 @@ when = "If this situation applies to you."
 
 If there is no clear winner, list two picks and use `reason` for the question that decides between them.
 
+The search looks at titles, package names, summaries and reasons. If readers would use another word, add it above the alternatives. Keywords are not shown:
+
+```toml
+keywords = ["venv", "virtualenv"]
+```
+
 ## Packages
 
 Describe the package in `content/packages/<package>.toml`. The file name is its id.
@@ -57,6 +63,25 @@ requirement = "'scrapling[fetchers]'"
 then = "scrapling install"      # a command to run afterwards
 script = "curl ... | sh"        # for packages with their own installer
 ```
+
+## Well-known packages that are not in the catalog
+
+Some readers search for the package they already use. If it is not a pick or an alternative, describe it in `content/known/<package>.toml`, and the search answers with your comparison and the closest job:
+
+```toml
+name = "Requests"
+job = "call-an-api"
+pick = "httpx2"
+switch = "If this makes the pick the better choice."
+stay = "If this makes staying the better choice."
+```
+
+`pick` has to be one of the job's picks. These keys are optional:
+
+| Key | Use it for |
+| --- | --- |
+| `aliases = ["bs4"]` | Other names people search for. |
+| `note = "..."` | Anything else worth knowing. Say so here if no job really fits. |
 
 ## Snippets
 

@@ -6,6 +6,7 @@ const browserPackages = catalog.packages.filter((item) => item.snippet.runtime.k
 
 for (const path of [
 	'/',
+	'/?q=beautifulsoup',
 	'/packages/polars/',
 	'/packages/uv/',
 	'/packages/celery/',
@@ -23,7 +24,13 @@ for (const path of [
 	});
 }
 
-for (const path of ['/', '/packages/altair/', '/packages/uv/', '/categories/dataframes/']) {
+for (const path of [
+	'/',
+	'/?q=beautifulsoup',
+	'/packages/altair/',
+	'/packages/uv/',
+	'/categories/dataframes/'
+]) {
 	test(`${path} is accessible in dark mode`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark' });
 		await page.goto(path);
@@ -53,6 +60,29 @@ test('filters are kept in the address', async ({ page }) => {
 	await expect(page).toHaveURL('/');
 	await page.getByLabel('Category').selectOption('dataframes');
 	await expect(page).toHaveURL('/?category=dataframes');
+});
+
+test('a search lists the best match first and compares a known package with the pick', async ({
+	page
+}) => {
+	await page.goto('/?q=chart');
+	await expect(page.locator('#jobs h3').first()).toHaveText('Draw charts for print');
+	await page.getByLabel('Search jobs and packages').fill('requests');
+	const comparison = page.getByRole('article');
+	await expect(comparison.getByRole('heading', { name: 'Stay with Requests' })).toBeVisible();
+	await comparison.getByRole('link', { name: 'HTTPX2' }).click();
+	await expect(page).toHaveURL('/packages/httpx2/');
+});
+
+test('an empty search offers other categories and a way to request a job', async ({ page }) => {
+	await page.goto('/?q=postgres&category=testing');
+	await expect(page.getByRole('link', { name: 'Request it on GitHub' })).toHaveAttribute(
+		'href',
+		/issues\/new\?title=Missing%20job%3A%20postgres$/
+	);
+	await page.getByRole('button', { name: 'Search all categories' }).click();
+	await expect(page).toHaveURL('/?q=postgres');
+	await expect(page.getByRole('heading', { name: 'Talk to a SQL database' })).toBeVisible();
 });
 
 test('the footer reaches the bottom of a tall screen', async ({ page }) => {

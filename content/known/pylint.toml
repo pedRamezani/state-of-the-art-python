@@ -1,0 +1,5 @@
+name = "Pylint"
+job = "lint-and-format"
+pick = "ruff"
+switch = "If you want one faster tool that also formats code and fixes many problems for you."
+stay = "If you wrote your own checkers, or need checks that infer types, such as wrong arguments in a call. A type checker covers some of those."

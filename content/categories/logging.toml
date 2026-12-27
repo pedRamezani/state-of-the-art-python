@@ -5,6 +5,7 @@ order = 90
 [[jobs]]
 id = "log-from-an-app"
 title = "Log from an app"
+keywords = ["logger"]
 picks = ["structlog", "loguru"]
 reason = "Will machines or people read the logs? structlog is made for searchable events, and Loguru for readable lines with little setup."
 

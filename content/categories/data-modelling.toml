@@ -5,6 +5,7 @@ order = 30
 [[jobs]]
 id = "validate-data"
 title = "Validate data from outside"
+keywords = ["schema"]
 picks = ["pydantic"]
 reason = "Type hints become validation, JSON and JSON Schema, and many other packages build on it."
 
@@ -29,5 +30,6 @@ when = "If the values come from outside your program."
 [[jobs]]
 id = "read-settings"
 title = "Read settings and secrets"
+keywords = ["configuration", "config", "dotenv", "env"]
 picks = ["pydantic-settings"]
 reason = "The app fails at startup, with a clear message, when a setting is missing or wrong."

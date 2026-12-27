@@ -5,6 +5,7 @@ order = 10
 [[jobs]]
 id = "manage-a-project"
 title = "Manage dependencies and Python versions"
+keywords = ["venv", "virtualenv", "pip", "pyenv", "install"]
 picks = ["uv"]
 reason = "One fast tool for Python versions, virtual environments, lock files and scripts."
 
@@ -21,12 +22,14 @@ reason = "Uses conda-forge like conda does, and adds lock files, tasks and PyPI 
 [[jobs]]
 id = "lint-and-format"
 title = "Lint and format code"
+keywords = ["style"]
 picks = ["ruff"]
 reason = "One fast tool instead of a separate linter, import sorter and formatter."
 
 [[jobs]]
 id = "check-types"
 title = "Check types"
+keywords = ["typing"]
 picks = ["ty", "pyrefly"]
 reason = "Do you already use uv and Ruff, or do you want built-in support for Django and Pydantic? The first points to ty, the second to Pyrefly."
 
@@ -37,6 +40,7 @@ when = "If you depend on one of its plugins."
 [[jobs]]
 id = "write-documentation"
 title = "Write documentation"
+keywords = ["docs"]
 picks = ["zensical"]
 reason = "The successor to Material for MkDocs by the same team, and it reads existing MkDocs projects. It is still before version 1.0."
 
@@ -59,5 +63,6 @@ reason = "Maintained by the Python Packaging Authority, and names the version th
 [[jobs]]
 id = "profile-slow-code"
 title = "Find out why code is slow"
+keywords = ["profiler", "performance"]
 picks = ["py-spy", "scalene"]
 reason = "Is the program already running, or can you start it yourself? Attach py-spy to a running process, and use Scalene for detail on every line."

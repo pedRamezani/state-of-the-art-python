@@ -1,0 +1,5 @@
+name = "TensorFlow"
+job = "train-neural-networks"
+pick = "pytorch"
+switch = "If you are starting a new project, want to build on published models, or need a GPU on Windows without WSL."
+stay = "If you have TensorFlow models in production. Code written for Keras 3 can also run on PyTorch or JAX later."

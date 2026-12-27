@@ -1,0 +1,6 @@
+name = "Flask"
+job = "build-an-api"
+pick = "fastapi"
+switch = "If you are building an API and want validation, interactive documentation and async code without add-ons."
+stay = "If your app mainly renders pages, or already relies on Flask extensions."
+note = "For a site with accounts and admin pages, look at Django instead."

@@ -38,7 +38,7 @@ def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
         )
         for package in sorted(content.packages.values(), key=lambda item: item.id)
     )
-    return Catalog(categories=content.categories, packages=packages)
+    return Catalog(categories=content.categories, packages=packages, known=content.known)
 
 
 def _find_companions(content: Content, package_id: str) -> tuple[str, ...]:

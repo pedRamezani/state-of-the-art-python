@@ -6,6 +6,7 @@ import { testCatalog } from '../testing';
 import type { Snippet } from '../data/types';
 import { EditorView } from '@codemirror/view';
 import InstallCommand from './InstallCommand.svelte';
+import KnownPackage from './KnownPackage.svelte';
 import JobList from './JobList.svelte';
 import PackageMeta from './PackageMeta.svelte';
 import ReleaseField from './ReleaseField.svelte';
@@ -28,6 +29,19 @@ const FILES = ['data/a.xlsx', 'b.svg', 'c.html'].map((name) => ({
 	data: new Uint8Array([97])
 }));
 const html = '<pre>highlighted</pre>';
+
+describe('KnownPackage', () => {
+	it('says when to switch, when to stay and what does not fit', () => {
+		const known = testCatalog.known[0];
+		const pick = resolveCategories(testCatalog)[1]?.jobs[0]?.picks[0];
+		if (!known || !pick) throw new Error('The test catalog has no known package.');
+		render(KnownPackage, { known, pick });
+		expect(screen.getByRole('link', { name: 'GAMMA' })).toHaveAttribute('href', '/packages/gamma');
+		for (const text of ['If you want speed.', 'If it works.', 'Not a perfect fit.']) {
+			expect(screen.getByText(text)).toBeVisible();
+		}
+	});
+});
 
 describe('JobList', () => {
 	it('links picks and alternatives, and hides empty alternatives', () => {
