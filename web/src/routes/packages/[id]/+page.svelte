@@ -43,8 +43,13 @@
 						{use.job.title}
 					</a>
 					<p>
-						{#if !use.isPick}An alternative.{:else if use.job.picks.length > 1}One of two picks.{:else}Our
-							pick.{/if}
+						{#if !use.isPick}
+							An alternative to
+							{#each use.job.picks as pick, index (pick.id)}
+								{index > 0 ? ' or ' : ''}<a href={resolve('/packages/[id]', { id: pick.id })}>
+									{pick.name}
+								</a>{/each}.
+						{:else if use.job.picks.length > 1}One of two picks.{:else}Our pick.{/if}
 						{use.reason}
 					</p>
 				</li>
