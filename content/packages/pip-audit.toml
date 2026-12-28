@@ -4,6 +4,10 @@ pypi = "pip-audit"
 github = "pypa/pip-audit"
 docs = "https://github.com/pypa/pip-audit#readme"
 
+[license]
+name = "Apache-2.0"
+url = "https://github.com/pypa/pip-audit/blob/main/LICENSE"
+
 [install]
 kind = "dev"
 

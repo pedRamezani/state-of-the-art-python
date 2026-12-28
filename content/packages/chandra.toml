@@ -4,6 +4,10 @@ pypi = "chandra-ocr"
 github = "datalab-to/chandra"
 docs = "https://github.com/datalab-to/chandra#readme"
 
+[license]
+note = "The model weights have their own licence: no use by competitors of the maker, and no commercial use by companies with over $2M in revenue or funding."
+url = "https://github.com/datalab-to/chandra/blob/master/MODEL_LICENSE"
+
 [snippet.runtime]
 kind = "example"
 reason = "It downloads a large model and works best on a GPU."

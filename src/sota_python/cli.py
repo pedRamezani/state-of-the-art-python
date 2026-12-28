@@ -7,6 +7,7 @@ import os
 import sys
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from sota_python.content import Content, ContentError, load_content
@@ -14,6 +15,9 @@ from sota_python.export import build_catalog, write_catalog
 from sota_python.metadata import create_client, read_snapshot, refresh, write_snapshot
 from sota_python.models import Snippet
 from sota_python.snippets import SnippetError, check_snippet
+
+REVIEW_INTERVAL = timedelta(days=365)
+"""How long a review counts as current."""
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -53,7 +57,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _check(content: Content) -> int:
-    """Run every snippet and report the ones that fail."""
+    """Run every snippet and report the ones that fail. Old reviews are only listed, so time alone breaks no build."""
 
     def find_problem(snippet: Snippet) -> str | None:
         try:
@@ -61,6 +65,11 @@ def _check(content: Content) -> int:
         except SnippetError as error:
             return str(error)
         return None
+
+    oldest = datetime.now(UTC).date() - REVIEW_INTERVAL
+    for job in (job for category in content.categories for job in category.jobs):
+        if job.reviewed < oldest:
+            print(f"{job.id}: last reviewed on {job.reviewed}, please check it again", file=sys.stderr)
 
     package_ids = sorted(content.snippets)
     with ThreadPoolExecutor(max_workers=4) as executor:
@@ -77,6 +86,10 @@ def _refresh(content: Content, snapshot_path: Path) -> int:
         result = refresh(client, content.packages.values(), read_snapshot(snapshot_path))
     for package_id, message in result.failures.items():
         print(f"{package_id}: kept the last known numbers: {message}", file=sys.stderr)
+    for package_id, metadata in result.snapshot.packages.items():
+        reviewed = content.packages[package_id].license
+        if not metadata.license and not (reviewed and reviewed.name):
+            print(f"{package_id}: PyPI does not state a clear license, add one to its content file", file=sys.stderr)
     write_snapshot(snapshot_path, result.snapshot)
     refreshed = sum(not package.stdlib for package in content.packages.values())
     return int(len(result.failures) == refreshed)

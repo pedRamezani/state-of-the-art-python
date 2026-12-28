@@ -4,6 +4,10 @@ pypi = "sqlmesh"
 github = "SQLMesh/sqlmesh"
 docs = "https://sqlmesh.readthedocs.io/en/stable/"
 
+[license]
+name = "Apache-2.0"
+url = "https://github.com/SQLMesh/sqlmesh/blob/main/LICENSE"
+
 [snippet]
 language = "shell"
 

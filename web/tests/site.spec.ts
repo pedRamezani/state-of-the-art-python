@@ -10,6 +10,8 @@ for (const path of [
 	'/packages/polars/',
 	'/packages/uv/',
 	'/packages/celery/',
+	'/packages/marker/',
+	'/packages/pytorch/',
 	'/packages/logging/',
 	'/categories/dataframes/'
 ]) {
@@ -93,6 +95,13 @@ test('an alternative names and links the picks', async ({ page }) => {
 	await expect(use).toContainText('An alternative to ty or Pyrefly. If you');
 	await use.getByRole('link', { name: 'Pyrefly' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Pyrefly' })).toBeVisible();
+});
+
+test('a package page shows its license terms and when each use was reviewed', async ({ page }) => {
+	await page.goto('/packages/marker/');
+	await expect(page.getByText('Apache-2.0', { exact: true })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Read the terms' })).toBeVisible();
+	await expect(page.getByText(/^Reviewed \d+ \w+ \d{4}$/)).toBeVisible();
 });
 
 test('filters are kept in the address', async ({ page }) => {

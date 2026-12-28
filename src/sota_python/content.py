@@ -6,6 +6,7 @@ import tomllib
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TypeVar
 
@@ -111,14 +112,18 @@ def _load_snippet(directory: Path, package: PackageSpec) -> Snippet:
 
 
 def _find_job_problems(categories: list[Category], packages: dict[str, PackageSpec]) -> Iterator[str]:
-    """Yield a message for every broken reference, duplicate or unused package."""
+    """Yield a message for every broken reference, duplicate, unused package or review in the future."""
     jobs = [job for category in categories for job in category.jobs]
     for job_id, count in Counter(job.id for job in jobs).items():
         if count > 1:
             yield f"job '{job_id}' is defined {count} times"
 
     used: set[str] = set()
+    # One day of slack, because the author may be ahead of UTC.
+    latest = datetime.now(UTC).date() + timedelta(days=1)
     for job in jobs:
+        if job.reviewed > latest:
+            yield f"job '{job.id}' was reviewed in the future, on {job.reviewed}"
         references = [*job.picks, *(alternative.package for alternative in job.alternatives)]
         used.update(references)
         for package_id, count in Counter(references).items():

@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from sota_python.content import Content
-from sota_python.models import Catalog, CatalogPackage, InstallCommand, PackageSpec, Snapshot
+from sota_python.models import Catalog, CatalogPackage, InstallCommand, License, Metadata, PackageSpec, Snapshot
 
 
 def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
@@ -32,6 +32,7 @@ def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
             stdlib=package.stdlib,
             built_with=package.built_with,
             install=_list_install_commands(package),
+            license=_describe_license(package, snapshot.packages.get(package.id)),
             works_with=_find_companions(content, package.id),
             snippet=content.snippets[package.id],
             metadata=snapshot.packages.get(package.id),
@@ -46,6 +47,19 @@ def _find_companions(content: Content, package_id: str) -> tuple[str, ...]:
     declared = set(content.packages[package_id].works_with)
     declared.update(item.id for item in content.packages.values() if package_id in item.works_with)
     return tuple(sorted(declared))
+
+
+def _describe_license(package: PackageSpec, metadata: Metadata | None) -> License | None:
+    """Combine the reviewed license details with the declared license. The reviewed name wins."""
+    if package.stdlib:
+        return None
+    reviewed = package.license
+    declared = metadata.license if metadata else None
+    return License(
+        name=reviewed.name if reviewed and reviewed.name else declared,
+        note=reviewed.note if reviewed else None,
+        url=str(reviewed.url) if reviewed else None,
+    )
 
 
 def _list_install_commands(package: PackageSpec) -> tuple[InstallCommand, ...]:

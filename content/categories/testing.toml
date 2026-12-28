@@ -8,6 +8,7 @@ title = "Test code"
 keywords = ["unit tests"]
 picks = ["pytest"]
 reason = "Short tests, readable failures and a plugin for almost everything."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "unittest"
@@ -18,12 +19,14 @@ id = "find-edge-cases"
 title = "Find edge cases"
 picks = ["hypothesis"]
 reason = "You describe valid input, and it searches for the simplest one that fails."
+reviewed = 2026-12-27
 
 [[jobs]]
 id = "test-the-tests"
 title = "Check that tests catch bugs"
 picks = ["mutmut"]
 reason = "Shows which changes to your code go unnoticed. That is useful for reviewing tests written by an agent."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "cosmic-ray"
@@ -35,6 +38,7 @@ title = "Test in a browser"
 keywords = ["e2e", "end-to-end"]
 picks = ["playwright"]
 reason = "Waits until elements are ready, which prevents many flaky tests."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "selenium"

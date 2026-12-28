@@ -5,6 +5,11 @@ github = "pytorch/pytorch"
 docs = "https://docs.pytorch.org/docs/stable/"
 built_with = ["C++"]
 
+[license]
+name = "BSD-3-Clause"
+note = "Bundled parts have further licences."
+url = "https://github.com/pytorch/pytorch/blob/main/pyproject.toml"
+
 [snippet.runtime]
 kind = "recorded"
 reason = "PyTorch has no build for the browser."

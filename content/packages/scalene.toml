@@ -5,6 +5,10 @@ github = "plasma-umass/scalene"
 docs = "https://github.com/plasma-umass/scalene#readme"
 built_with = ["C++"]
 
+[license]
+name = "Apache-2.0"
+url = "https://github.com/plasma-umass/scalene/blob/master/LICENSE"
+
 [install]
 kind = "dev"
 

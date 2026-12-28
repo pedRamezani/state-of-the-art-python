@@ -6,6 +6,10 @@ docs = "https://matplotlib.org/stable/"
 works_with = ["marimo"]
 built_with = ["C++"]
 
+[license]
+name = "Matplotlib licence, based on PSF"
+url = "https://matplotlib.org/stable/project/license.html"
+
 [snippet.figure]
 file = "matplotlib.svg"
 alt = "Line chart of monthly temperatures: Lisbon stays warmer than Oslo from January to June."
