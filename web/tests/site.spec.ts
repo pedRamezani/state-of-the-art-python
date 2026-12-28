@@ -65,7 +65,7 @@ test('a chosen installer survives a reload and applies to every package', async 
 	await page.goto('/packages/uv/');
 	await expect(chosen).toHaveText('pip');
 	await choose('Windows');
-	await expect(page.getByLabel('Command')).toContainText('install.ps1');
+	await expect(page.getByLabel('Command', { exact: true })).toContainText('install.ps1');
 	await page.reload();
 	await expect(chosen).toHaveText('Windows');
 	await page.goto('/packages/polars/');
@@ -76,7 +76,7 @@ test('a long command can be read with the keyboard', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 800 });
 	await page.goto('/packages/pixi/');
 	await page.getByRole('button', { name: 'Windows' }).click();
-	const command = page.getByLabel('Command');
+	const command = page.getByLabel('Command', { exact: true });
 	const hidden = (): Promise<number> =>
 		command.evaluate((element) =>
 			Math.round(element.scrollWidth - element.clientWidth - element.scrollLeft)
@@ -162,6 +162,70 @@ test('an edited snippet runs the new code, and a reset restores the original', a
 	await expect(output).toContainText('Result: OK');
 });
 
+test('an error shows the reader where it happened, and fits a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.goto('/packages/polars/');
+	await page.getByRole('button', { name: 'Edit' }).click();
+	const editor = page.getByRole('textbox');
+	const error = page.getByLabel('Error');
+
+	await editor.fill(
+		'import polars as pl\nprint("before")\ntry:\n    1 / 0\nexcept ZeroDivisionError:\n' +
+			'    pl.DataFrame({"a": [1]}).filter(pl.col("nope") > 1)'
+	);
+	await page.getByRole('button', { name: 'Run' }).click();
+	await expect(error).toContainText('ColumnNotFoundError', { timeout: 60_000 });
+	await expect(error).toContainText('File "snippet.py", line 4, in <module>');
+	await expect(error).toContainText('File "snippet.py", line 6, in <module>');
+	await expect(error).not.toContainText('_pyodide');
+	await expect(page.getByLabel('Output')).toHaveText('before\n');
+	const overflow = await error.evaluate((element) => element.scrollWidth - element.clientWidth);
+	expect(overflow).toBe(0);
+	// axe does not see that the editor inside its scroller takes the focus, so check that by keyboard.
+	await page.getByRole('button', { name: 'Run' }).focus();
+	await page.keyboard.press('Shift+Tab');
+	await expect(editor).toBeFocused();
+	const axe = new AxeBuilder({ page }).disableRules('scrollable-region-focusable');
+	expect((await axe.analyze()).violations).toEqual([]);
+
+	await editor.fill('x = = 1');
+	await editor.press('ControlOrMeta+Enter');
+	await expect(error).toHaveText(
+		'  File "snippet.py", line 1\n    x = = 1\n        ^\nSyntaxError: invalid syntax'
+	);
+});
+
+for (const path of ['/', '/packages/polars/']) {
+	test(`edits on ${path} survive a reload and can be shared, but never run alone`, async ({
+		page,
+		context
+	}) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+		const workers: string[] = [];
+		page.on('worker', (worker) => workers.push(worker.url()));
+		await page.goto(path);
+		await page.getByRole('button', { name: 'Edit' }).click();
+		await page.getByRole('textbox').fill('print("shared")');
+		await expect(page).toHaveURL(/#code=/);
+		await page.reload();
+		await expect(page.getByRole('textbox')).toHaveText('print("shared")');
+
+		await page.getByRole('button', { name: 'Share' }).click();
+		await expect(page.getByText('Link to your code copied')).toBeVisible();
+		const link = await page.evaluate(() => navigator.clipboard.readText());
+		await page.goto('/packages/uv/');
+		await page.goto(link);
+		await expect(page).toHaveURL(/\/packages\/polars\/#code=/);
+		await expect(page.getByRole('textbox')).toHaveText('print("shared")');
+		await expect(page.getByText('This code came with the link.')).toBeVisible();
+		await expect(page.getByText('Expected output of the original code')).toBeVisible();
+		expect(workers).toEqual([]);
+
+		await page.getByRole('button', { name: 'Reset' }).click();
+		await expect(page).toHaveURL(/\/packages\/polars\/$/);
+	});
+}
+
 test('files written by a snippet can be downloaded', async ({ page }) => {
 	await page.goto('/packages/xlsxwriter/');
 	await page.getByRole('button', { name: 'Run' }).click();
@@ -183,6 +247,66 @@ for (const [id, selector] of [
 	});
 }
 
+for (const [device, options] of [
+	['desktop', { viewport: { width: 1280, height: 900 } }],
+	['phone', { viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true }]
+] as const) {
+	test(`the buttons on a ${device} stay in place while editing and running`, async ({
+		browser,
+		baseURL
+	}) => {
+		const page = await browser.newPage({ ...options, ...(baseURL ? { baseURL } : {}) });
+		await page.goto('/packages/polars/');
+		await page.evaluate(() => document.fonts.ready);
+		const panel = page.getByRole('region', { name: 'Polars snippet' });
+		const measure = async (): Promise<number[][]> => {
+			// Buttons rise by a pixel under the pointer, which is not what this test is about.
+			await page.mouse.move(0, 0);
+			return panel.evaluate(async (element) => {
+				// The cursor of the editor blinks forever, so only wait for transitions.
+				const moving = element
+					.getAnimations({ subtree: true })
+					.filter((item) => item instanceof CSSTransition);
+				await Promise.all(moving.map((item) => item.finished));
+				const origin = element.getBoundingClientRect();
+				const selector = '.controls button.key, .controls .marimo, .faces > :not(.off)';
+				return [...element.querySelectorAll(selector)].map((item) => {
+					const { x, y, width, height } = item.getBoundingClientRect();
+					const top = y - origin.y;
+					// Labels differ in width and are centered, so only their line has to stay the same.
+					return (item.matches('.faces > *') ? [top] : [x - origin.x, top, width, height]).map(
+						Math.round
+					);
+				});
+			});
+		};
+		const idle = await measure();
+		expect(idle).toHaveLength(5);
+
+		await panel.getByRole('button', { name: 'Edit' }).click();
+		await expect(panel.getByRole('textbox')).toBeVisible();
+		expect(await measure()).toEqual(idle);
+		await panel.getByRole('button', { name: 'Run' }).click();
+		await expect(panel.getByRole('button', { name: 'Stop' })).toBeVisible();
+		expect(await measure()).toEqual(idle);
+		await panel.getByRole('button', { name: 'Stop' }).click();
+		await expect(page.getByText('Stopped.')).toBeVisible();
+		expect(await measure()).toEqual(idle);
+		await page.close();
+	});
+}
+
+test('the shortcut runs the code before it is edited, but not from the search', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByLabel('Search jobs and packages').press('ControlOrMeta+Enter');
+	await expect(page.getByText('Expected output')).toBeVisible();
+	await page.getByRole('heading', { level: 1 }).click();
+	await page.keyboard.press('ControlOrMeta+Enter');
+	await expect(page.getByText('Ran in your browser')).toBeVisible({ timeout: 60_000 });
+});
+
 test('a running snippet can be stopped', async ({ page }) => {
 	await page.goto('/packages/polars/');
 	await page.getByRole('button', { name: 'Edit' }).click();
@@ -195,10 +319,14 @@ test('a running snippet can be stopped', async ({ page }) => {
 for (const item of browserPackages) {
 	test(`the ${item.name} snippet runs in the browser`, async ({ page }) => {
 		await page.goto(`/packages/${item.id}/`);
+		const promises = await page.getByText(/^Run uses /).allInnerTexts();
 		await page.getByRole('button', { name: 'Run' }).click();
 		await expect(page.getByText('Ran in your browser')).toBeVisible({
 			timeout: 50_000
 		});
+		for (const promise of promises) {
+			await expect(page.getByText(promise.replace('uses', 'used'))).toBeVisible();
+		}
 		expect((await page.getByLabel('Output').innerText()).trimEnd()).toBe(item.snippet.output);
 	});
 }

@@ -12,6 +12,9 @@
 			} catch {
 				// Storage is blocked, so the page follows the system.
 			}
+			// Shortcuts are shown with the Command key on these.
+			if (/Mac|iP(hone|[oa]d)/.test(navigator.platform))
+				document.documentElement.dataset.apple = '';
 		</script>
 		%sveltekit.head%
 	</head>

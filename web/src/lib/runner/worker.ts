@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { loadPyodide, version, type PyodideAPI } from 'pyodide';
+import explain from './explain.py?raw';
 import prepare from './prepare.py?raw';
 import type { RunEvent, RunFile, RunRequest, RunVersions } from './protocol';
 
@@ -117,8 +118,25 @@ json.dumps({"python": platform.python_version(), "packages": {name: version(name
 	});
 }
 
+/**
+ * Describe an error the way Python does.
+ *
+ * @param error What was thrown while running.
+ * @returns The traceback without Pyodide's own frames, or the message of an error outside Python.
+ */
+async function describe(error: unknown): Promise<string> {
+	const message = error instanceof Error ? error.message : String(error);
+	try {
+		const pyodide = await getRuntime();
+		if (!(error instanceof pyodide.ffi.PythonError)) return message;
+		return pyodide.runPython(explain, { globals: pyodide.toPy({}) as never }) as string;
+	} catch {
+		return message;
+	}
+}
+
 self.addEventListener('message', (event: MessageEvent<RunRequest>) => {
-	run(event.data).catch((error: unknown) => {
-		send({ type: 'error', message: error instanceof Error ? error.message : String(error) });
+	run(event.data).catch(async (error: unknown) => {
+		send({ type: 'error', message: await describe(error) });
 	});
 });

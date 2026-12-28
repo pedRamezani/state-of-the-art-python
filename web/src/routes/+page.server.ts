@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { catalog, categories } from '#lib/server/catalog.ts';
 import { highlight } from '#lib/server/highlight.ts';
+import { findRunVersion } from '#lib/server/versions.ts';
 
 /** The package whose snippet runs on the first screen. */
 const FEATURED = 'polars';
@@ -20,8 +21,10 @@ export const load: PageServerLoad = async () => {
 			item.metadata ? [item.metadata.released_at] : []
 		),
 		featured: {
+			id: featured.id,
 			name: featured.name,
 			snippet: featured.snippet,
+			version: findRunVersion(featured),
 			html: await highlight(featured.snippet.code, featured.snippet.language)
 		}
 	};

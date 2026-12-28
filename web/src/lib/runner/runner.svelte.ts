@@ -19,8 +19,10 @@ export type RunStatus = 'idle' | RunStage | 'done' | 'error' | 'stopped';
 export class PythonRunner {
 	/** Current status. */
 	status = $state<RunStatus>('idle');
-	/** Printed text and error messages. */
+	/** Printed text. */
 	output = $state('');
+	/** Why the last run failed. */
+	error = $state('');
 	/** Versions used by the last successful run. */
 	versions = $state<RunVersions>();
 	/** Files written by the last successful run. */
@@ -78,6 +80,7 @@ export class PythonRunner {
 	/** Remove the results of the last run. */
 	#clear(): void {
 		this.output = '';
+		this.error = '';
 		this.versions = undefined;
 		this.files = [];
 	}
@@ -119,8 +122,7 @@ export class PythonRunner {
 				break;
 			case 'error':
 				this.status = 'error';
-				if (this.output && !this.output.endsWith('\n')) this.output += '\n';
-				this.output += event.message;
+				this.error = event.message;
 				break;
 		}
 	}

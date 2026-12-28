@@ -3,21 +3,37 @@
 A snippet that can be edited and run in the browser, shown with its recorded output, or shown as an example.
 -->
 <script lang="ts">
-	import { onDestroy } from 'svelte';
-	import type { Snippet } from '../data/types';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
+	import CommandIcon from '~icons/lucide/command';
+	import EnterIcon from '~icons/lucide/corner-down-left';
+	import ExternalIcon from '~icons/lucide/external-link';
+	import ShareIcon from '~icons/lucide/share-2';
+	import { resolve } from '$app/paths';
+	import type { Snippet as CodeSnippet } from '../data/types';
+	import marimoShield from '../assets/marimo-shield.svg?no-inline';
+	import { isRunShortcut } from '../keyboard';
+	import { createMarimoUrl } from '../marimo';
+	import type { RunVersion } from '../runner/protocol';
+	import { isCodeFragment, readFragment, writeFragment } from '../share';
+	import CopyButton from './CopyButton.svelte';
 	import RunFiles from './RunFiles.svelte';
+	import VersionNote from './VersionNote.svelte';
 	import { PythonRunner, type RunStatus, type WorkerLike } from '../runner/runner.svelte';
 
 	/** Component properties. */
 	interface Props {
+		/** Package slug, used in links to the code. */
+		id: string;
 		/** Package name, used in labels. */
 		name: string;
 		/** The snippet. */
-		snippet: Snippet;
+		snippet: CodeSnippet;
 		/** The snippet's code as highlighted, escaped HTML. */
 		html: string;
 		/** Address of the image the snippet produced earlier. */
 		figureUrl?: string | undefined;
+		/** What is known about the package's version before a run. */
+		version?: RunVersion | undefined;
 		/** Creates the background worker. Tests replace it. */
 		createWorker?: () => WorkerLike;
 	}
@@ -31,94 +47,238 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		return new Worker(new URL('../runner/worker.ts', import.meta.url), { type: 'module' });
 	}
 
-	let { name, snippet, html, figureUrl, createWorker = startWorker }: Props = $props();
+	let { id, name, snippet, html, figureUrl, version, createWorker = startWorker }: Props = $props();
 
 	const runner = new PythonRunner(() => createWorker());
 	let draft = $state<string>();
+	/** Whether the draft came from the address, in which case the page must not take the focus. */
+	let linked = $state(false);
+	/** Counts the links opened, because the editor only reads its text when it is created. */
+	let opened = $state(0);
+	/** What the reader should know about a link they opened. */
+	let notice = $state('');
+	let runButton = $state<HTMLButtonElement>();
+	const code = $derived(draft ?? snippet.code);
+	const edited = $derived(code !== snippet.code);
 	const runtime = $derived(snippet.runtime);
 
-	const messages: Record<RunStatus, string> = {
-		idle: '',
+	const messages: Record<Exclude<RunStatus, 'idle' | 'done'>, string> = {
 		loading: 'Loading Python. The first run takes a few seconds.',
 		installing: 'Installing packages.',
 		running: 'Running.',
-		done: '',
 		error: 'The code stopped with an error.',
 		stopped: 'Stopped.'
 	};
 
-	const message = $derived.by(() => {
-		if (runner.status !== 'done' || !runner.versions) return messages[runner.status];
-		const { python } = runner.versions;
-		const packages = Object.entries(runner.versions.packages).map(([id, used]) => `${id} ${used}`);
-		return `Ran in your browser with ${[...packages, `Python ${python}`].join(', ')}.`;
-	});
 	const showsExpected = $derived(runner.status === 'idle');
+	const heading = $derived.by(() => {
+		if (runtime.kind === 'recorded') return `Recorded output. ${runtime.reason}`;
+		if (runtime.kind === 'example') return `Not run. ${runtime.reason}`;
+		if (runner.status === 'idle') {
+			return `Expected output${edited ? ' of the original code' : ''}`;
+		}
+		if (runner.status !== 'done') return messages[runner.status];
+		const used = Object.entries(runner.versions?.packages ?? {}).map((item) => item.join(' '));
+		const python = `Python ${runner.versions?.python ?? ''}`;
+		return `Ran in your browser with ${[...used, python].join(', ')}.`;
+	});
 	const isExample = $derived(runtime.kind === 'example');
 	const output = $derived(showsExpected ? snippet.output : runner.output);
 
 	/** Run the code as currently edited. */
 	function run(): void {
 		if (runtime.kind !== 'browser') return;
-		runner.run({ code: draft ?? snippet.code, requirements: [...runtime.requirements] });
+		runner.run({ code, requirements: [...runtime.requirements] });
+	}
+
+	/** Open the editor. */
+	function edit(): void {
+		linked = false;
+		draft = snippet.code;
 	}
 
 	/** Show the original snippet again and forget earlier runs. */
 	function reset(): void {
 		draft = undefined;
+		notice = '';
 		runner.reset();
+		updateAddress();
 	}
+
+	/**
+	 * Create a link to the package page that also opens the edited code.
+	 *
+	 * @returns The address, or `undefined` if the code is too long for one.
+	 */
+	function createLink(): string | undefined {
+		const fragment = edited ? writeFragment(code) : '';
+		const { href } = new URL(resolve('/packages/[id]', { id }), location.href);
+		return fragment === undefined ? undefined : href + fragment;
+	}
+
+	/** Keep edited code in the address, so that it survives a reload. */
+	function updateAddress(): void {
+		const fragment = edited ? writeFragment(code) : undefined;
+		if (!fragment && !isCodeFragment(location.hash)) return;
+		history.replaceState(history.state, '', fragment ?? location.pathname + location.search);
+	}
+
+	/** Show the code from the address, without running it. */
+	function openLink(): void {
+		if (runtime.kind !== 'browser') return;
+		const shared = readFragment(location.hash);
+		if (shared === undefined) return;
+		runner.reset();
+		linked = true;
+		opened += 1;
+		draft = shared ?? undefined;
+		notice =
+			shared === null
+				? 'The code in this link is damaged or too long. This is the original.'
+				: 'This code came with the link. Check it before you run it.';
+	}
+
+	/**
+	 * Run the code with the shortcut that the Run button shows, as long as the button is in view.
+	 *
+	 * @param event The key press. The editor handles its own.
+	 */
+	function onkeydown(event: KeyboardEvent): void {
+		if (!runButton || !isRunShortcut(event)) return;
+		const { top, bottom } = runButton.getBoundingClientRect();
+		if (bottom < 0 || top > innerHeight) return;
+		event.preventDefault();
+		run();
+	}
+
+	onMount(openLink);
+
+	$effect(() => {
+		if (draft === undefined) return;
+		// Browsers limit how often a page may change its address.
+		const timer = setTimeout(updateAddress, 400);
+		return () => {
+			clearTimeout(timer);
+		};
+	});
 
 	onDestroy(() => {
 		runner.dispose();
 	});
 </script>
 
-<section class="panel cut" aria-label="{name} snippet">
-	{#if draft === undefined}
+<svelte:window onhashchange={openLink} {onkeydown} />
+
+{#snippet preview()}
+	{#if edited}
+		<div class="code"><pre>{code}</pre></div>
+	{:else}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by Shiki at build time -->
 		<div class="code">{@html html}</div>
+	{/if}
+{/snippet}
+
+{#snippet runFace()}
+	Run
+	<!-- Both are in the page, because it is built without knowing the reader's system. -->
+	<kbd aria-hidden="true">
+		<span class="apple"><CommandIcon /></span><span class="other">Ctrl</span><EnterIcon />
+	</kbd>
+{/snippet}
+
+{#snippet editFace()}Edit{/snippet}
+
+<!-- Both labels take up space, so that the button keeps its size when the other one shows. -->
+{#snippet faces(first: Snippet, second: string, showSecond: boolean)}
+	<span class="faces">
+		<span class={{ off: showSecond }} aria-hidden={showSecond}>{@render first()}</span>
+		<span class={{ off: !showSecond }} aria-hidden={!showSecond}>{second}</span>
+	</span>
+{/snippet}
+
+<section class="panel cut" aria-label="{name} snippet">
+	<div class="bar">
+		{#if runtime.kind === 'browser'}
+			<CopyButton
+				label="Share"
+				text={createLink}
+				done={edited ? 'Link to your code copied' : 'Link copied'}
+				problem="This code is too long for a link."
+			>
+				{#snippet icon()}<ShareIcon aria-hidden="true" />{/snippet}
+			</CopyButton>
+		{/if}
+		<CopyButton label="Copy code" text={() => code} />
+	</div>
+	{#if draft === undefined}
+		{@render preview()}
 	{:else}
 		{#await import('./CodeEditor.svelte')}
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by Shiki at build time -->
-			<div class="code">{@html html}</div>
+			{@render preview()}
 		{:then { default: CodeEditor }}
-			<CodeEditor bind:value={draft} label="Edit the {name} snippet" onrun={run} />
+			{#key opened}
+				<CodeEditor
+					bind:value={draft}
+					label="Edit the {name} snippet"
+					focus={!linked}
+					onrun={run}
+				/>
+			{/key}
 		{/await}
 	{/if}
 
 	{#if runtime.kind === 'browser'}
 		<div class="controls">
-			{#if runner.busy}
-				<button
-					type="button"
-					class="key"
-					onclick={() => {
-						runner.stop();
-					}}
-				>
-					Stop
-				</button>
-			{:else}
-				<button type="button" class="key key--primary" onclick={run}>Run</button>
+			<button
+				type="button"
+				class={['key', !runner.busy && 'key--primary']}
+				bind:this={runButton}
+				onclick={() => {
+					if (runner.busy) runner.stop();
+					else run();
+				}}
+			>
+				{@render faces(runFace, 'Stop', runner.busy)}
+			</button>
+			<button
+				type="button"
+				class="key"
+				onclick={() => {
+					if (draft === undefined) edit();
+					else reset();
+				}}
+			>
+				{@render faces(editFace, 'Reset', draft !== undefined)}
+			</button>
+			<a
+				class="marimo"
+				rel="external noreferrer"
+				href={createMarimoUrl(code, runtime.requirements)}
+				title="Opens marimo.app"
+			>
+				<img src={marimoShield} alt="open in marimo" width="169" height="28" />
+				<ExternalIcon aria-hidden="true" />
+				<span class="visually-hidden">, on marimo.app, another site, which runs this code</span>
+			</a>
+			{#if version}
+				<div class="version">
+					<VersionNote {name} {version} used={runner.versions?.packages[version.requirement]} />
+				</div>
 			{/if}
-			{#if draft === undefined}
-				<button type="button" class="key" onclick={() => (draft = snippet.code)}>Edit</button>
-			{:else}
-				<button type="button" class="key" onclick={reset}>Reset</button>
-			{/if}
-			<p role="status">{message}</p>
 		</div>
 	{/if}
 
 	<div class="output">
-		<p>
-			{#if runtime.kind === 'recorded'}Recorded output. {runtime.reason}{:else if runtime.kind === 'example'}Not
-				run. {runtime.reason}{:else if showsExpected}Expected output{:else}Output{/if}
+		<p role={runtime.kind === 'browser' ? 'status' : undefined}>
+			{#if notice && showsExpected}<span class="notice">{notice}</span>{/if}
+			{heading}
 		</p>
-		{#if !isExample}
+		{#if !isExample && !(runner.error && !output)}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<pre tabindex="0" aria-label="Output">{output}</pre>
+			<pre class="slim-scroll" tabindex="0" aria-label="Output">{output}</pre>
+		{/if}
+		{#if runner.error}
+			<pre class="error" aria-label="Error">{runner.error}</pre>
 		{/if}
 		{#if figureUrl && snippet.figure && (showsExpected || runtime.kind !== 'browser')}
 			<img src={figureUrl} alt={snippet.figure.alt} />
@@ -131,6 +291,9 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 
 <style>
 	.panel {
+		/* The panel is dark in both modes, and its output is lighter than its code. */
+		--color-scroll: color-mix(in oklab, var(--color-graphite-muted) 80%, transparent);
+		container-type: inline-size;
 		min-width: 0;
 		background: var(--color-graphite);
 		color: var(--color-graphite-ink);
@@ -146,14 +309,16 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		font: inherit;
 	}
 	.code :global(pre) {
-		padding: var(--space-lg);
+		padding: var(--space-xs) var(--space-lg) var(--space-lg);
 		overflow-x: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-scroll) transparent;
 	}
 	.panel :focus-visible {
 		outline-color: var(--color-accent-2);
 		outline-offset: -2px;
 	}
-	.panel .key:focus-visible {
+	.panel :is(.key, .marimo):focus-visible {
 		outline-offset: 2px;
 	}
 	.controls {
@@ -163,10 +328,65 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		gap: var(--space-sm);
 		padding: 0 var(--space-lg) var(--space-lg);
 	}
-	.controls p {
-		flex: 1 1 14rem;
-		font-size: var(--text-sm);
+	.version {
+		flex-basis: 100%;
+	}
+	.faces {
+		display: grid;
+		justify-items: center;
+	}
+	.faces > span {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+		grid-area: 1 / 1;
+	}
+	.off {
+		visibility: hidden;
+	}
+	kbd {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3xs);
+		padding: var(--space-2xs);
+		border: var(--rule-hair) solid color-mix(in oklab, currentColor 45%, transparent);
+		border-radius: var(--radius-input);
+		font: 400 var(--text-xs) / 1 var(--font-outlier);
+	}
+	kbd span {
+		display: inline-flex;
+	}
+	.apple,
+	:global([data-apple]) .other {
+		display: none;
+	}
+	:global([data-apple]) .apple {
+		display: inline-flex;
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding: var(--space-2xs) var(--space-sm) 0 var(--space-lg);
+		color: var(--color-graphite-ink);
+	}
+	.marimo {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xs);
+		min-height: 44px;
+		margin-left: auto;
+		border-radius: var(--radius-input);
 		color: var(--color-graphite-muted);
+	}
+	.marimo:hover {
+		color: var(--color-graphite-ink);
+	}
+	/* The link gets its own line here, below Run. */
+	@container (max-width: 31rem) {
+		.marimo {
+			margin-left: 0;
+		}
 	}
 	.output {
 		padding: var(--space-md) var(--space-lg) var(--space-lg);
@@ -175,6 +395,11 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.output > p {
 		font-size: var(--text-sm);
 		color: var(--color-graphite-muted);
+	}
+	.notice {
+		display: block;
+		margin-bottom: var(--space-xs);
+		color: var(--color-graphite-ink);
 	}
 	.output img {
 		width: 100%;
@@ -186,6 +411,14 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.output pre {
 		min-height: 2lh;
 		margin-top: var(--space-xs);
-		overflow-x: auto;
+	}
+	.output .error {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	@media (hover: none) {
+		kbd {
+			display: none;
+		}
 	}
 </style>

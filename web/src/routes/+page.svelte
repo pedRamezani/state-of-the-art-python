@@ -73,9 +73,11 @@
 		<a class="key" href="#jobs">Browse the jobs</a>
 	</div>
 	<SnippetRunner
+		id={data.featured.id}
 		name={data.featured.name}
 		snippet={data.featured.snippet}
 		html={data.featured.html}
+		version={data.featured.version}
 	/>
 </div>
 

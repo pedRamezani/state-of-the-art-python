@@ -5,6 +5,7 @@ Commands that install a package, with a choice of installer and a copy button.
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { InstallCommand } from '../data/types';
+	import CopyButton from './CopyButton.svelte';
 	import { chooseInstaller, findInstaller, restoreInstallers } from '../installer.svelte';
 
 	/** Component properties. */
@@ -14,21 +15,10 @@ Commands that install a package, with a choice of installer and a copy button.
 	}
 
 	let { commands }: Props = $props();
-	let status = $state('');
 	const current = $derived(findInstaller(commands));
 
 	// The page is built without the reader's choice, so it is applied once the page is running.
 	onMount(restoreInstallers);
-
-	/** Copy the visible command. */
-	async function copy(): Promise<void> {
-		try {
-			await navigator.clipboard.writeText(current?.command ?? '');
-			status = 'Copied.';
-		} catch {
-			status = 'Copying is blocked. Select the text instead.';
-		}
-	}
 </script>
 
 {#if current}
@@ -40,7 +30,6 @@ Commands that install a package, with a choice of installer and a copy button.
 					aria-pressed={label === current.label}
 					onclick={() => {
 						chooseInstaller(label);
-						status = '';
 					}}
 				>
 					{label}
@@ -50,9 +39,8 @@ Commands that install a package, with a choice of installer and a copy button.
 		<div class="command cut">
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<pre class="slim-scroll" tabindex="0" aria-label="Command">{current.command}</pre>
-			<button type="button" class="key" onclick={copy}>Copy</button>
+			<CopyButton label="Copy command" text={() => current.command} />
 		</div>
-		<p role="status">{status}</p>
 	</section>
 {/if}
 
@@ -100,10 +88,5 @@ Commands that install a package, with a choice of installer and a copy button.
 	pre {
 		margin: 0;
 		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
-	}
-	p {
-		min-height: 1lh;
-		font-size: var(--text-sm);
-		color: var(--color-ink-2);
 	}
 </style>

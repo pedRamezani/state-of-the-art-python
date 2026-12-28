@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveCategories } from '../catalog';
-import { FakeWorker } from '../runner/fake-worker';
 import { restoreInstallers } from '../installer.svelte';
+import { FakeWorker } from '../runner/fake-worker';
+import { readFragment, writeFragment } from '../share';
 import { testCatalog } from '../testing';
 import type { Snippet } from '../data/types';
 import { EditorView } from '@codemirror/view';
@@ -102,16 +103,16 @@ describe('InstallCommand', () => {
 		vi.stubGlobal('navigator', { clipboard: { writeText } });
 		render(InstallCommand, { commands });
 		await fireEvent.click(screen.getByRole('button', { name: 'pip' }));
-		await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Copy command' }));
 		expect(writeText).toHaveBeenCalledWith('pip install alpha');
-		expect(await screen.findByText('Copied.')).toBeVisible();
+		expect(await screen.findByText('Copied')).toBeVisible();
 		vi.unstubAllGlobals();
 	});
 
 	it('says so when copying is blocked', async () => {
 		vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(new Error()) } });
 		render(InstallCommand, { commands });
-		await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Copy command' }));
 		expect(await screen.findByText(/Copying is blocked/)).toBeVisible();
 		vi.unstubAllGlobals();
 	});
@@ -168,9 +169,21 @@ describe('ReleaseField', () => {
 });
 
 describe('SnippetRunner', () => {
+	afterEach(() => {
+		delete document.documentElement.dataset.apple;
+		history.replaceState(null, '', '/');
+		vi.unstubAllGlobals();
+	});
+
 	it('runs edited code and names the versions', async () => {
 		const worker = new FakeWorker();
-		render(SnippetRunner, { name: 'Alpha', snippet, html, createWorker: () => worker });
+		render(SnippetRunner, {
+			id: 'alpha',
+			name: 'Alpha',
+			snippet,
+			html,
+			createWorker: () => worker
+		});
 		expect(screen.getByText('Expected output')).toBeVisible();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
@@ -190,7 +203,7 @@ describe('SnippetRunner', () => {
 			'download',
 			'a.xlsx'
 		);
-		expect(screen.getByRole('img')).toHaveAttribute('alt', 'Chart in b.svg');
+		expect(screen.getByRole('img', { name: 'Chart in b.svg' })).toBeVisible();
 		expect(screen.getByTitle('Chart in c.html')).toHaveAttribute('sandbox', 'allow-scripts');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
@@ -201,11 +214,17 @@ describe('SnippetRunner', () => {
 
 	it('can be stopped', async () => {
 		const worker = new FakeWorker();
-		render(SnippetRunner, { name: 'Alpha', snippet, html, createWorker: () => worker });
+		render(SnippetRunner, {
+			id: 'alpha',
+			name: 'Alpha',
+			snippet,
+			html,
+			createWorker: () => worker
+		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
 		expect(worker.terminated).toBe(true);
-		expect(screen.getByRole('status')).toHaveTextContent('Stopped.');
+		expect(screen.getByText('Stopped.')).toBeVisible();
 	});
 
 	it('shows recorded output without a run button', () => {
@@ -213,15 +232,18 @@ describe('SnippetRunner', () => {
 			...snippet,
 			runtime: { kind: 'recorded', reason: 'It is a native program.' }
 		};
-		render(SnippetRunner, { name: 'Alpha', snippet: recorded, html });
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet: recorded, html });
 		expect(screen.getByText(/Recorded output. It is a native program./)).toBeVisible();
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
+		expect(screen.queryByRole('link', { name: /Open in marimo/ })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Copy code' })).toBeVisible();
 	});
 
 	it('shows the recorded chart until the code runs', async () => {
 		const chart: Snippet = { ...snippet, figure: { file: 'a.svg', alt: 'A line.' } };
 		const createWorker = (): FakeWorker => new FakeWorker();
 		render(SnippetRunner, {
+			id: 'alpha',
 			name: 'Alpha',
 			snippet: chart,
 			html,
@@ -230,7 +252,7 @@ describe('SnippetRunner', () => {
 		});
 		expect(screen.getByRole('img', { name: 'A line.' })).toBeVisible();
 		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
-		expect(screen.queryByRole('img')).toBeNull();
+		expect(screen.queryByRole('img', { name: 'A line.' })).toBeNull();
 	});
 
 	it('does not claim output for an example', () => {
@@ -239,9 +261,150 @@ describe('SnippetRunner', () => {
 			runtime: { kind: 'example', reason: 'It needs a cluster.' },
 			output: null
 		};
-		render(SnippetRunner, { name: 'Alpha', snippet: example, html });
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet: example, html });
 		expect(screen.getByText('Not run. It needs a cluster.')).toBeVisible();
 		expect(screen.queryByLabelText('Output')).toBeNull();
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
+	});
+
+	it('links the version that runs, before and after the run, and explains it', async () => {
+		const worker = new FakeWorker();
+		const version = {
+			requirement: 'alpha',
+			listed: '2.0',
+			bundled: '1.0',
+			pyodide: '314.0.0',
+			project: 'https://pypi.org/project/alpha/'
+		};
+		const props = { id: 'alpha', name: 'Alpha', snippet, html, createWorker: () => worker };
+		const { rerender } = render(SnippetRunner, { ...props, version });
+		expect(screen.getByRole('link', { name: 'Alpha 1.0' })).toHaveAttribute(
+			'href',
+			'https://pypi.org/project/alpha/1.0/'
+		);
+		const reason = screen.getByText(/This version comes with/);
+		expect(reason).not.toBeVisible();
+		await fireEvent.click(screen.getByRole('button', { name: 'Why?', expanded: false }));
+		expect(reason).toBeVisible();
+		expect(screen.getByRole('link', { name: 'See all packages in Pyodide' })).toHaveAttribute(
+			'href',
+			'https://pyodide.org/en/314.0.0/usage/packages-in-pyodide.html'
+		);
+
+		await rerender({ version: { ...version, bundled: undefined } });
+		expect(screen.queryByRole('button', { name: 'Why?' })).toBeNull();
+		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
+		const versions = { python: '3.14.0', packages: { alpha: '1.5' } };
+		worker.emit({ type: 'done', versions, files: [] });
+		expect(await screen.findByRole('link', { name: 'Alpha 1.5' })).toBeVisible();
+		expect(screen.getByText(/took the newest version from PyPI/)).toBeInTheDocument();
+
+		await rerender({ version: { ...version, listed: '1.5' } });
+		expect(screen.queryByRole('link', { name: 'Alpha 1.5' })).toBeNull();
+	});
+
+	it('runs with the shortcut before the code is edited', async () => {
+		const worker = new FakeWorker();
+		render(SnippetRunner, {
+			id: 'alpha',
+			name: 'Alpha',
+			snippet,
+			html,
+			createWorker: () => worker
+		});
+		await fireEvent.keyDown(document.body, { key: 'Enter' });
+		expect(worker.requests).toHaveLength(0);
+		await fireEvent.keyDown(document.body, { key: 'Enter', ctrlKey: true });
+		expect(worker.requests).toHaveLength(1);
+		expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible();
+	});
+
+	it('links the code to marimo, and says that it is another site', () => {
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html });
+		const link = screen.getByRole('link', {
+			name: /^open in marimo\s*, on marimo\.app, another site, which runs this code$/
+		});
+		expect(link).toHaveAttribute('href', expect.stringMatching(/^https:\/\/marimo\.app\/#code\//));
+	});
+
+	it('leaves the shortcut alone when the Run button is out of view', async () => {
+		const createWorker = vi.fn(() => new FakeWorker());
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html, createWorker });
+		const button = screen.getByRole('button', { name: 'Run' });
+		vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -500, 80, 44));
+		await fireEvent.keyDown(document.body, { key: 'Enter', ctrlKey: true });
+		expect(createWorker).not.toHaveBeenCalled();
+	});
+
+	it('shows an error apart from the output', async () => {
+		const worker = new FakeWorker();
+		render(SnippetRunner, {
+			id: 'alpha',
+			name: 'Alpha',
+			snippet,
+			html,
+			createWorker: () => worker
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
+		worker.emit({ type: 'output', text: '1\n' }, { type: 'error', message: 'ValueError: no' });
+		expect(await screen.findByLabelText('Error')).toHaveTextContent('ValueError: no');
+		expect(screen.getByLabelText('Output')).toHaveTextContent('1');
+		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
+		worker.emit({ type: 'error', message: 'ValueError: no' });
+		expect(await screen.findByLabelText('Error')).toBeVisible();
+		expect(screen.queryByLabelText('Output')).toBeNull();
+	});
+
+	it('opens shared code without running it, and shares it again', async () => {
+		const writeText = vi.fn(() => Promise.resolve());
+		document.documentElement.dataset.apple = '';
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
+		history.replaceState(null, '', `/${writeFragment('print(3)') ?? ''}`);
+		const createWorker = vi.fn(() => new FakeWorker());
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html, createWorker });
+		const editor = await screen.findByRole('textbox');
+		expect(editor).toHaveTextContent('print(3)');
+		expect(editor).not.toHaveFocus();
+		expect(screen.getByText(/came with the link/)).toBeVisible();
+		expect(editor).toHaveAttribute('aria-description', expect.stringContaining('Command+Enter'));
+		expect(screen.getByText(/Expected output of the original code/)).toBeVisible();
+		expect(createWorker).not.toHaveBeenCalled();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+		expect(writeText).toHaveBeenLastCalledWith('print(3)');
+		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+		expect(await screen.findByText('Link to your code copied')).toBeVisible();
+		expect(writeText).toHaveBeenLastCalledWith(
+			`${location.origin}/packages/alpha${writeFragment('print(3)') ?? ''}`
+		);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+		expect(location.hash).toBe('');
+	});
+
+	it('shows the original when a link is damaged', () => {
+		history.replaceState(null, '', '/#code=broken');
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html });
+		expect(screen.getByText(/damaged or too long/)).toBeVisible();
+		expect(screen.queryByRole('textbox')).toBeNull();
+	});
+
+	it('keeps edits in the address, unless they are too long for it', async () => {
+		vi.stubGlobal('navigator', { clipboard: {} });
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html });
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+		const editor = EditorView.findFromDOM(await screen.findByRole('textbox'));
+		editor?.dispatch({ changes: { from: 0, insert: '# mine\n' } });
+		await vi.waitFor(() => {
+			expect(readFragment(location.hash)).toBe(`# mine\n${snippet.code}`);
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+		expect(await screen.findByText(/Copying is blocked/)).toBeVisible();
+		editor?.dispatch({ changes: { from: 0, insert: '#'.repeat(50_000) } });
+		await vi.waitFor(() => {
+			expect(location.hash).toBe('');
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+		expect(await screen.findByText(/too long for a link/)).toBeVisible();
 	});
 });
