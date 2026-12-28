@@ -136,8 +136,8 @@ for (const path of ['/', '/packages/polars/']) {
 		await page.reload();
 		await expect(page.getByRole('textbox')).toHaveText('print("shared")');
 
-		await page.getByRole('button', { name: 'Copy link' }).click();
-		await expect(page.getByText('Link copied.')).toBeVisible();
+		await page.getByRole('button', { name: 'Share' }).click();
+		await expect(page.getByText('Copied a link to your code')).toBeVisible();
 		const link = await page.evaluate(() => navigator.clipboard.readText());
 		await page.goto('/packages/uv/');
 		await page.goto(link);

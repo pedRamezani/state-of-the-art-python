@@ -25,6 +25,10 @@ export interface RunVersion {
 	listed: string;
 	/** Version that ships with Pyodide. Without one, the run takes the package from PyPI. */
 	bundled: string | undefined;
+	/** Version of Pyodide. */
+	pyodide: string;
+	/** The package's page on PyPI. The page of a version is one level below. */
+	project: string;
 }
 
 /** A file the code wrote. */

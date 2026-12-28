@@ -158,7 +158,7 @@ describe('SnippetRunner', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
 		expect(worker.terminated).toBe(true);
-		expect(screen.getByRole('status')).toHaveTextContent('Stopped.');
+		expect(screen.getByText('Stopped.')).toBeVisible();
 	});
 
 	it('shows recorded output without a run button', () => {
@@ -169,7 +169,7 @@ describe('SnippetRunner', () => {
 		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet: recorded, html });
 		expect(screen.getByText(/Recorded output. It is a native program./)).toBeVisible();
 		expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
-		expect(screen.queryByRole('link', { name: 'Open in marimo' })).toBeNull();
+		expect(screen.queryByRole('link', { name: /Open in marimo/ })).toBeNull();
 		expect(screen.getByRole('button', { name: 'Copy code' })).toBeVisible();
 	});
 
@@ -201,22 +201,40 @@ describe('SnippetRunner', () => {
 		expect(screen.queryByRole('button', { name: 'Run' })).toBeNull();
 	});
 
-	it('says which version runs, before and after the run', async () => {
+	it('links the version that runs, before and after the run, and explains it', async () => {
 		const worker = new FakeWorker();
-		const version = { requirement: 'alpha', listed: '2.0', bundled: '1.0' };
+		const version = {
+			requirement: 'alpha',
+			listed: '2.0',
+			bundled: '1.0',
+			pyodide: '314.0.0',
+			project: 'https://pypi.org/project/alpha/'
+		};
 		const props = { id: 'alpha', name: 'Alpha', snippet, html, createWorker: () => worker };
 		const { rerender } = render(SnippetRunner, { ...props, version });
-		expect(screen.getByText(/^Run uses Alpha 1.0, not 2.0, because .* Pyodide/)).toBeVisible();
+		expect(screen.getByRole('link', { name: 'Alpha 1.0' })).toHaveAttribute(
+			'href',
+			'https://pypi.org/project/alpha/1.0/'
+		);
+		const reason = screen.getByText(/It is the version that comes with/);
+		expect(reason).not.toBeVisible();
+		await fireEvent.click(screen.getByRole('button', { name: 'Why?', expanded: false }));
+		expect(reason).toBeVisible();
+		expect(screen.getByRole('link', { name: 'the packages that do' })).toHaveAttribute(
+			'href',
+			'https://pyodide.org/en/314.0.0/usage/packages-in-pyodide.html'
+		);
 
 		await rerender({ version: { ...version, bundled: undefined } });
-		expect(screen.queryByText(/not 2.0/)).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Why?' })).toBeNull();
 		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
 		const versions = { python: '3.14.0', packages: { alpha: '1.5' } };
 		worker.emit({ type: 'done', versions, files: [] });
-		expect(await screen.findByText(/^Run used Alpha 1.5, not 2.0, .* PyPI/)).toBeVisible();
+		expect(await screen.findByRole('link', { name: 'Alpha 1.5' })).toBeVisible();
+		expect(screen.getByText(/took the newest version from PyPI/)).toBeInTheDocument();
 
 		await rerender({ version: { ...version, listed: '1.5' } });
-		expect(screen.queryByText(/^Run used/)).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Alpha 1.5' })).toBeNull();
 	});
 
 	it('shows an error apart from the output', async () => {
@@ -248,14 +266,14 @@ describe('SnippetRunner', () => {
 		expect(editor).toHaveTextContent('print(3)');
 		expect(editor).not.toHaveFocus();
 		expect(screen.getByText(/came with the link/)).toBeVisible();
-		expect(screen.getByText('Cmd+Enter runs the code.')).toBeInTheDocument();
+		expect(editor).toHaveAttribute('aria-description', expect.stringContaining('Command+Enter'));
 		expect(screen.getByText('Expected output of the original code')).toBeVisible();
 		expect(createWorker).not.toHaveBeenCalled();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
 		expect(writeText).toHaveBeenLastCalledWith('print(3)');
-		await fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
-		expect(await screen.findByText(/^Link copied/)).toBeVisible();
+		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+		expect(await screen.findByText('Copied a link to your code')).toBeVisible();
 		expect(writeText).toHaveBeenLastCalledWith(
 			`${location.origin}/packages/alpha${writeFragment('print(3)') ?? ''}`
 		);
@@ -280,14 +298,14 @@ describe('SnippetRunner', () => {
 		await vi.waitFor(() => {
 			expect(readFragment(location.hash)).toBe(`# mine\n${snippet.code}`);
 		});
-		expect(screen.getByText('Ctrl+Enter runs the code.')).toBeInTheDocument();
-		await fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+		expect(screen.getByText('Ctrl')).toBeInTheDocument();
+		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
 		expect(await screen.findByText(/Copying is blocked/)).toBeVisible();
 		editor?.dispatch({ changes: { from: 0, insert: '#'.repeat(50_000) } });
 		await vi.waitFor(() => {
 			expect(location.hash).toBe('');
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
 		expect(await screen.findByText(/too long for a link/)).toBeVisible();
 	});
 });

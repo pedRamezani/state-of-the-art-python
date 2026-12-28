@@ -1,3 +1,4 @@
+import manifest from 'pyodide/package.json';
 import lock from 'pyodide/pyodide-lock.json';
 import { expect, it } from 'vitest';
 import type { CatalogPackage } from '../data/types';
@@ -26,7 +27,9 @@ it('reads the version that ships with Pyodide', () => {
 	expect(findRunVersion(createItem('Polars', ['numpy', 'polars']))).toEqual({
 		requirement: 'polars',
 		listed: '1.0',
-		bundled: lock.packages.polars.version
+		bundled: lock.packages.polars.version,
+		pyodide: manifest.version,
+		project: 'https://pypi.org/project/Polars/'
 	});
 });
 
@@ -34,7 +37,9 @@ it('claims no version for packages from PyPI', () => {
 	expect(findRunVersion(createItem('not-in-pyodide', ['not_in.pyodide[extra]']))).toEqual({
 		requirement: 'not_in.pyodide',
 		listed: '1.0',
-		bundled: undefined
+		bundled: undefined,
+		pyodide: manifest.version,
+		project: 'https://pypi.org/project/not-in-pyodide/'
 	});
 });
 

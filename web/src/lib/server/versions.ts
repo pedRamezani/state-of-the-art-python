@@ -1,3 +1,4 @@
+import { version as pyodide } from 'pyodide/package.json';
 import lock from 'pyodide/pyodide-lock.json';
 import type { CatalogPackage } from '#lib/data/types.ts';
 import type { RunVersion } from '#lib/runner/protocol.ts';
@@ -26,8 +27,8 @@ function normalize(name: string): string {
  */
 export function findRunVersion(item: CatalogPackage): RunVersion | undefined {
 	const { runtime } = item.snippet;
-	const project = item.pypi_url?.split('/').at(-2);
-	if (runtime.kind !== 'browser' || !item.metadata || !project) return undefined;
+	if (runtime.kind !== 'browser' || !item.metadata || !item.pypi_url) return undefined;
+	const project = item.pypi_url.split('/').at(-2) ?? '';
 	const requirement = runtime.requirements
 		.map((text) => /^([\w.-]+)(?:\[[^\]]*\])?$/.exec(text)?.[1])
 		.find((name) => name && normalize(name) === normalize(project));
@@ -35,6 +36,8 @@ export function findRunVersion(item: CatalogPackage): RunVersion | undefined {
 	return {
 		requirement,
 		listed: item.metadata.version,
-		bundled: bundled[normalize(requirement)]?.version
+		bundled: bundled[normalize(requirement)]?.version,
+		pyodide,
+		project: item.pypi_url
 	};
 }

@@ -16,6 +16,7 @@ A Python editor that looks like the highlighted snippet it replaces.
 	import { drawSelection, EditorView, keymap } from '@codemirror/view';
 	import { tags } from '@lezer/highlight';
 	import { docstrings } from '../docstrings';
+	import { isMac } from '../keyboard';
 
 	/** Component properties. */
 	interface Props {
@@ -55,7 +56,7 @@ A Python editor that looks like the highlighted snippet it replaces.
 					docstrings,
 					EditorView.contentAttributes.of({
 						'aria-label': label,
-						'aria-description': 'Tab indents. Press Escape, then Tab, to leave the editor.'
+						'aria-description': `${isMac() ? 'Command' : 'Control'}+Enter runs the code. Tab indents. Press Escape, then Tab, to leave the editor.`
 					}),
 					EditorView.updateListener.of((update) => {
 						if (update.docChanged) value = update.state.doc.toString();
@@ -93,7 +94,7 @@ A Python editor that looks like the highlighted snippet it replaces.
 		outline-offset: -2px;
 	}
 	.editor :global(.cm-scroller) {
-		padding: var(--space-lg);
+		padding: var(--space-xs) var(--space-lg) var(--space-lg);
 		overflow-x: auto;
 		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
 	}

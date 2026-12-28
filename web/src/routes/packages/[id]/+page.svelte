@@ -1,5 +1,8 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import DocsIcon from '~icons/lucide/book-open';
+	import GithubIcon from '~icons/simple-icons/github';
+	import PypiIcon from '~icons/simple-icons/pypi';
 	import { resolve } from '$app/paths';
 	import InstallCommand from '#lib/components/InstallCommand.svelte';
 	import PackageMeta from '#lib/components/PackageMeta.svelte';
@@ -21,12 +24,22 @@
 		<h1>{item.name}</h1>
 		<p class="lead">{item.summary}</p>
 		<ul class="links">
-			<li><a class="key" rel="external" href={item.docs_url}>Docs</a></li>
+			<li>
+				<a rel="external" href={item.docs_url}><DocsIcon aria-hidden="true" /><span>Docs</span></a>
+			</li>
 			{#if item.github_url}
-				<li><a class="key" rel="external" href={item.github_url}>GitHub</a></li>
+				<li>
+					<a rel="external" href={item.github_url}>
+						<GithubIcon aria-hidden="true" /><span>GitHub</span>
+					</a>
+				</li>
 			{/if}
 			{#if item.pypi_url}
-				<li><a class="key" rel="external" href={item.pypi_url}>PyPI</a></li>
+				<li>
+					<a rel="external" href={item.pypi_url}>
+						<PypiIcon aria-hidden="true" /><span>PyPI</span>
+					</a>
+				</li>
 			{/if}
 		</ul>
 		<InstallCommand commands={item.install} />
@@ -98,7 +111,24 @@
 	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-sm);
+		gap: 0 var(--space-lg);
+	}
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xs);
+		min-height: 44px;
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.links span {
+		text-decoration: underline;
+		text-decoration-color: var(--color-rule-2);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.16em;
+	}
+	.links a:hover span {
+		text-decoration-color: var(--color-accent);
 	}
 	.python {
 		font-size: var(--text-sm);

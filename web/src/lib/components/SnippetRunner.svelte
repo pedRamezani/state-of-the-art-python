@@ -4,12 +4,19 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 -->
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import CommandIcon from '~icons/lucide/command';
+	import EnterIcon from '~icons/lucide/corner-down-left';
+	import ExternalIcon from '~icons/lucide/external-link';
+	import ShareIcon from '~icons/lucide/share-2';
 	import { resolve } from '$app/paths';
 	import type { Snippet } from '../data/types';
+	import { isMac } from '../keyboard';
 	import { createMarimoUrl } from '../marimo';
 	import type { RunVersion } from '../runner/protocol';
 	import { isCodeFragment, readFragment, writeFragment } from '../share';
+	import CopyButton from './CopyButton.svelte';
 	import RunFiles from './RunFiles.svelte';
+	import VersionNote from './VersionNote.svelte';
 	import { PythonRunner, type RunStatus, type WorkerLike } from '../runner/runner.svelte';
 
 	/** Component properties. */
@@ -70,24 +77,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		const packages = Object.entries(runner.versions.packages).map(([id, used]) => `${id} ${used}`);
 		return `Ran in your browser with ${[...packages, `Python ${python}`].join(', ')}.`;
 	});
-	const versionNote = $derived.by(() => {
-		if (!version) return undefined;
-		const { requirement, listed, bundled } = version;
-		const used = runner.versions?.packages[requirement];
-		const reason = bundled
-			? 'because it comes with Pyodide, the Python in your browser'
-			: 'because it was the newest on PyPI that runs in your browser';
-		const shown = used ?? bundled ?? listed;
-		if (shown === listed) return undefined;
-		return `Run ${used ? 'used' : 'uses'} ${name} ${shown}, not ${listed}, ${reason}.`;
-	});
 	const showsExpected = $derived(runner.status === 'idle');
-	/** The editor uses the same test to choose between the two keys. */
-	const shortcut = $derived(
-		draft !== undefined && /Mac|iP(hone|[oa]d)/.test(navigator.platform)
-			? 'Cmd+Enter'
-			: 'Ctrl+Enter'
-	);
 	const isExample = $derived(runtime.kind === 'example');
 	const output = $derived(showsExpected ? snippet.output : runner.output);
 
@@ -122,29 +112,14 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	}
 
 	/**
-	 * Copy text to the clipboard and say so.
+	 * Create a link to the package page that also opens the edited code.
 	 *
-	 * @param text The text.
-	 * @param success Message to show afterwards.
+	 * @returns The address, or `undefined` if the code is too long for one.
 	 */
-	async function copy(text: string, success: string): Promise<void> {
-		try {
-			await navigator.clipboard.writeText(text);
-			notify(success);
-		} catch {
-			notify('Copying is blocked by the browser.');
-		}
-	}
-
-	/** Copy a link to the package page that opens the edited code. */
-	async function copyLink(): Promise<void> {
-		const fragment = writeFragment(code);
-		if (!fragment) {
-			notify('This code is too long for a link.');
-			return;
-		}
+	function createLink(): string | undefined {
+		const fragment = edited ? writeFragment(code) : '';
 		const { href } = new URL(resolve('/packages/[id]', { id }), location.href);
-		await copy(href + fragment, 'Link copied. It contains your code.');
+		return fragment === undefined ? undefined : href + fragment;
 	}
 
 	/** Keep edited code in the address, so that it survives a reload. */
@@ -198,6 +173,30 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 {/snippet}
 
 <section class="panel cut" aria-label="{name} snippet">
+	<div class="bar">
+		{#if runtime.kind === 'browser'}
+			<a
+				class="marimo"
+				rel="external noreferrer"
+				href={createMarimoUrl(code, runtime.requirements)}
+			>
+				<span>
+					Open in marimo.app
+					<ExternalIcon aria-hidden="true" />
+				</span>
+				<span class="visually-hidden">, another site, which runs this code</span>
+			</a>
+			<CopyButton
+				label="Share"
+				text={createLink}
+				done={edited ? 'Link to your code copied' : 'Link copied'}
+				problem="This code is too long for a link."
+			>
+				{#snippet icon()}<ShareIcon aria-hidden="true" />{/snippet}
+			</CopyButton>
+		{/if}
+		<CopyButton label="Copy code" text={() => code} />
+	</div>
 	{#if draft === undefined}
 		{@render preview()}
 	{:else}
@@ -215,51 +214,37 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		{/await}
 	{/if}
 
-	<div class="controls">
-		{#if runtime.kind === 'browser'}
-			{#if runner.busy}
-				<button
-					type="button"
-					class="key"
-					onclick={() => {
-						runner.stop();
-					}}
-				>
-					Stop
-				</button>
-			{:else}
-				<button type="button" class="key key--primary" onclick={run}>Run</button>
-			{/if}
+	{#if runtime.kind === 'browser'}
+		<div class="controls">
+			<button
+				type="button"
+				class={['key run', draft !== undefined && 'editing', !runner.busy && 'key--primary']}
+				onclick={() => {
+					if (runner.busy) runner.stop();
+					else run();
+				}}
+			>
+				{runner.busy ? 'Stop' : 'Run'}
+				{#if draft !== undefined && !runner.busy}
+					<!-- The shortcut only works in the editor, which describes it to screen readers. -->
+					<kbd aria-hidden="true">
+						{#if isMac()}<CommandIcon />{:else}Ctrl{/if}<EnterIcon />
+					</kbd>
+				{/if}
+			</button>
 			{#if draft === undefined}
 				<button type="button" class="key" onclick={edit}>Edit</button>
 			{:else}
 				<button type="button" class="key" onclick={reset}>Reset</button>
 			{/if}
-		{/if}
-		<div class="more">
-			<button type="button" onclick={() => copy(code, 'Code copied.')}>Copy code</button>
-			{#if edited}
-				<button type="button" onclick={copyLink}>Copy link</button>
-			{/if}
-			{#if runtime.kind === 'browser'}
-				<a rel="external noreferrer" href={createMarimoUrl(code, runtime.requirements)}>
-					Open in marimo
-				</a>
-			{/if}
-		</div>
-		<div class="notes">
 			<p role="status">{message}</p>
-			{#if draft !== undefined}
-				<p class="shortcut">{shortcut} runs the code.</p>
-			{/if}
-			{#if versionNote}
-				<p>{versionNote}</p>
-			{/if}
-			{#if runtime.kind === 'browser'}
-				<p>Open in marimo passes this code to another site, marimo.app, and runs it there.</p>
+			{#if version}
+				<div class="version">
+					<VersionNote {name} {version} used={runner.versions?.packages[version.requirement]} />
+				</div>
 			{/if}
 		</div>
-	</div>
+	{/if}
 
 	<div class="output">
 		<p>
@@ -300,7 +285,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		font: inherit;
 	}
 	.code :global(pre) {
-		padding: var(--space-lg);
+		padding: var(--space-xs) var(--space-lg) var(--space-lg);
 		overflow-x: auto;
 	}
 	.panel :focus-visible {
@@ -317,41 +302,65 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		gap: var(--space-sm);
 		padding: 0 var(--space-lg) var(--space-lg);
 	}
-	.notes {
-		display: grid;
-		flex-basis: 100%;
-		gap: var(--space-2xs);
+	.controls p {
+		flex: 1 1 14rem;
 		font-size: var(--text-sm);
 		color: var(--color-graphite-muted);
 	}
-	.notes p {
-		max-width: none;
+	.controls p:empty {
+		flex: none;
 	}
-	.notes p:empty {
-		margin-bottom: calc(-1 * var(--space-2xs));
+	.version {
+		flex-basis: 100%;
 	}
-	.more {
+	.run {
+		gap: var(--space-xs);
+		min-width: 5.5rem;
+	}
+	/* Wide enough for the shortcut, so that nothing moves when Run becomes Stop. */
+	.editing {
+		min-width: 9rem;
+	}
+	kbd {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3xs);
+		padding: var(--space-2xs);
+		border: var(--rule-hair) solid color-mix(in oklab, currentColor 45%, transparent);
+		border-radius: var(--radius-input);
+		font: 400 var(--text-xs) / 1 var(--font-outlier);
+	}
+	.bar {
 		display: flex;
-		flex-wrap: wrap;
-		column-gap: var(--space-md);
+		align-items: center;
+		justify-content: flex-end;
+		padding: var(--space-2xs) var(--space-sm) 0 var(--space-lg);
+		color: var(--color-graphite-ink);
 	}
-	.more > * {
+	.marimo {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--color-accent-2);
+		margin-right: auto;
+		border-radius: var(--radius-input);
+		color: var(--color-marimo);
 		font: 500 var(--text-sm) / 1 var(--font-display);
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.16em;
+		text-decoration: none;
 		white-space: nowrap;
-		cursor: pointer;
 	}
-	.more > :hover {
-		color: var(--color-graphite-ink);
+	.marimo > span:first-child {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xs);
+		padding: var(--space-xs) var(--space-sm);
+		border: var(--rule-hair) solid color-mix(in oklab, currentColor 45%, transparent);
+		border-radius: var(--radius-input);
+	}
+	.marimo:hover {
+		color: var(--color-marimo-hover);
+	}
+	.marimo:hover > span:first-child {
+		border-color: currentColor;
 	}
 	.output {
 		padding: var(--space-md) var(--space-lg) var(--space-lg);
@@ -378,7 +387,10 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		overflow-wrap: anywhere;
 	}
 	@media (hover: none) {
-		.shortcut {
+		.editing {
+			min-width: 5.5rem;
+		}
+		kbd {
 			display: none;
 		}
 	}

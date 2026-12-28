@@ -1,6 +1,7 @@
 import process from 'node:process';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import Icons from 'unplugin-icons/vite';
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -15,7 +16,8 @@ function readBasePath(): '' | `/${string}` {
 
 export default defineConfig({
 	plugins: [
-		sveltekit({ adapter: adapter({ fallback: '404.html' }), paths: { base: readBasePath() } })
+		sveltekit({ adapter: adapter({ fallback: '404.html' }), paths: { base: readBasePath() } }),
+		Icons({ compiler: 'svelte' })
 	],
 	worker: { format: 'es' },
 	...(process.env.VITEST ? { resolve: { conditions: ['browser'] } } : {}),
