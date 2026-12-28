@@ -58,7 +58,7 @@ test('a chosen installer survives a reload and applies to every package', async 
 	await page.goto('/packages/uv/');
 	await expect(chosen).toHaveText('pip');
 	await choose('Windows');
-	await expect(page.getByLabel('Command')).toContainText('install.ps1');
+	await expect(page.getByLabel('Command', { exact: true })).toContainText('install.ps1');
 	await page.reload();
 	await expect(chosen).toHaveText('Windows');
 	await page.goto('/packages/polars/');
@@ -69,7 +69,7 @@ test('a long command can be read with the keyboard', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 800 });
 	await page.goto('/packages/pixi/');
 	await page.getByRole('button', { name: 'Windows' }).click();
-	const command = page.getByLabel('Command');
+	const command = page.getByLabel('Command', { exact: true });
 	const hidden = (): Promise<number> =>
 		command.evaluate((element) =>
 			Math.round(element.scrollWidth - element.clientWidth - element.scrollLeft)
