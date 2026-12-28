@@ -44,7 +44,7 @@ Compares a well-known package that is not in the catalog with our pick.
 		margin-top: var(--space-xs);
 		color: var(--color-ink-2);
 	}
-	@media (max-width: 60rem) {
+	@container (width < 45rem) {
 		article {
 			grid-template-columns: minmax(0, 1fr);
 			padding: var(--space-md);

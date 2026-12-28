@@ -33,6 +33,8 @@ export interface Comparison {
 export interface SearchResult {
 	/** Matching jobs, best match first. */
 	jobs: ResolvedJob[];
+	/** How many jobs match in each category, by its slug, whichever category is searched. */
+	counts: Record<string, number>;
 	/** Comparisons for well-known packages named in the query. */
 	comparisons: Comparison[];
 	/** Whether a word was only found by allowing for a typo. */
@@ -210,22 +212,29 @@ export function searchJobs(
 	const matchers = (meaningful.length > 0 ? meaningful : typed).map((word) =>
 		createMatcher(word, entries)
 	);
-	const ranked = entries
-		.filter((entry) => !categoryId || entry.categoryId === categoryId)
+	const scored = entries
 		.map((entry) => {
 			const scores = matchers.map((matcher) => matcher.score(entry));
 			return {
 				job: entry.job,
+				categoryId: entry.categoryId,
 				isMatch: scores.every((score) => score > 0),
 				isClose: scores.some((score) => score >= WEIGHT.keyword),
 				score: scores.reduce((sum, score) => sum + score, 0)
 			};
 		})
 		.sort((a, b) => b.score - a.score);
+	const ranked = scored.filter((item) => !categoryId || item.categoryId === categoryId);
 
 	const jobs = ranked.filter((item) => item.isMatch).map((item) => item.job);
 	return {
 		jobs,
+		counts: Object.fromEntries(
+			categories.map(({ id }) => [
+				id,
+				scored.filter((item) => item.isMatch && item.categoryId === id).length
+			])
+		),
 		comparisons: known.flatMap((item) => {
 			const names = split(listNames(item).join(' '));
 			const pick = jobs

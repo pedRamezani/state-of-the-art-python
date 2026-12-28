@@ -115,14 +115,84 @@ test('filters are kept in the address', async ({ page }) => {
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
-	test('a category link opens the page of the category', async ({ page }) => {
-		await page.goto('/');
-		await page
-			.getByRole('navigation', { name: 'Categories' })
-			.getByRole('link', { name: 'Testing' })
-			.click();
-		await expect(page).toHaveURL('/categories/testing/');
-	});
+	for (const width of [1280, 375]) {
+		test(`a category link opens the page of the category at ${width} px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto('/');
+			if (width === 375) await page.getByRole('button', { name: /^Category:/ }).click();
+			await page
+				.getByRole('navigation', { name: 'Categories' })
+				.getByRole('link', { name: 'Testing' })
+				.click();
+			await expect(page).toHaveURL('/categories/testing/');
+		});
+	}
+});
+
+test('each category shows how many of its jobs match', async ({ page }) => {
+	await page.goto('/');
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	const jobs = catalog.categories.map((category) => category.jobs.length);
+	const total = jobs.reduce((sum, count) => sum + count, 0);
+	await expect(categories.getByRole('link').first()).toHaveAccessibleName(
+		`All categories ${total} jobs`
+	);
+	await page.getByLabel('Search jobs and packages').fill('charts');
+	const matches = await page.locator('#jobs h3').count();
+	expect(matches).toBeLessThan(total);
+	await expect(categories.getByRole('link').first()).toHaveAccessibleName(
+		`All categories ${matches} jobs`
+	);
+	await expect(categories.getByRole('link', { name: 'Logging' })).toHaveAccessibleName(
+		'Logging 0 jobs'
+	);
+});
+
+test('a category picked far down the page shows the start of its jobs', async ({ page }) => {
+	await page.goto('/');
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	await page.locator('#jobs h3').nth(20).scrollIntoViewIfNeeded();
+	const link = categories.getByRole('link', { name: 'Testing' });
+	await expect(link).toBeInViewport();
+	const before = await link.boundingBox();
+	await link.click();
+	await expect(page.locator('#jobs h2.category')).toHaveText('Testing');
+	await expect(page.locator('#jobs h2.category')).toBeInViewport({ ratio: 1 });
+	await expect(page.getByLabel('Search jobs and packages')).toBeInViewport({ ratio: 1 });
+	expect(await link.boundingBox()).toEqual(before);
+	const position = await page.evaluate(() => scrollY);
+	await page.getByLabel('Search jobs and packages').click();
+	await page.keyboard.type('t');
+	expect(await page.evaluate(() => scrollY)).toBe(position);
+});
+
+test('a phone shows the categories behind one button', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	await page.goto('/');
+	const button = page.getByRole('button', { name: /^Category:/ });
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	await expect(button).toHaveAccessibleName('Category: All categories');
+	await expect(categories).toBeHidden();
+	await button.focus();
+	const box = await button.boundingBox();
+
+	await page.keyboard.press('Enter');
+	await expect(categories).toBeVisible();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	await page.keyboard.press('Escape');
+	await expect(categories).toBeHidden();
+	await expect(button).toBeFocused();
+
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('Tab');
+	await expect(categories.getByRole('link').first()).toBeFocused();
+	await categories.getByRole('link', { name: 'Science and machine learning' }).click();
+	await expect(categories).toBeHidden();
+	await expect(page).toHaveURL('/?category=science');
+	await expect(button).toHaveAccessibleName('Category: Science and machine learning');
+	await expect(button).toBeFocused();
+	expect(await button.boundingBox()).toEqual(box);
+	await expect(page.locator('#jobs h2.category')).toBeInViewport();
 });
 
 for (const [device, height] of [
