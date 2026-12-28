@@ -44,6 +44,7 @@
 			{/if}
 		</ul>
 		<InstallCommand commands={item.install} />
+		{#if item.install_note}<p>{item.install_note}</p>{/if}
 		<PackageMeta {item} withLicense />
 		{#if item.metadata?.requires_python}
 			<p class="python">Needs Python {item.metadata.requires_python}</p>

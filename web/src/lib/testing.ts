@@ -20,6 +20,7 @@ function createPackage(id: string): CatalogPackage {
 			{ label: 'uv', command: `uv add ${id}` },
 			{ label: 'pip', command: `pip install ${id}` }
 		],
+		install_note: null,
 		license: { name: 'MIT', note: null, url: null },
 		works_with: [],
 		snippet: {
@@ -99,6 +100,20 @@ export const testCatalog: Catalog = {
 			switch: 'If you want speed.',
 			stay: 'If it works.',
 			note: 'Not a perfect fit.'
+		}
+	],
+	stacks: [
+		{
+			id: 'table-app',
+			title: 'Table app',
+			description: 'An app for tables.',
+			groups: [
+				{
+					kind: 'dependency',
+					packages: [{ package: 'alpha', purpose: 'Reads the tables.' }],
+					command: 'uv add alpha'
+				}
+			]
 		}
 	]
 };

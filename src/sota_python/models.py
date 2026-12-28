@@ -145,6 +145,10 @@ class SnippetSpec(StrictModel):
         return self
 
 
+InstallKind = Literal["dependency", "dev", "tool"]
+"""Whether a project needs a package to run, only while developing, or not at all."""
+
+
 class InstallSpec(StrictModel):
     """How a package is installed, when it differs from a plain dependency.
 
@@ -154,13 +158,15 @@ class InstallSpec(StrictModel):
         script: Installer command for packages with their own installer. For macOS and Linux if there is a Windows one.
         script_windows: Installer command for Windows, if it differs.
         then: Command to run after installing, such as downloading a browser.
+        note: What else one system needs, such as a system library on macOS.
     """
 
-    kind: Literal["dependency", "dev", "tool"] = "dependency"
+    kind: InstallKind = "dependency"
     requirement: str | None = Field(default=None, min_length=1)
     script: str | None = Field(default=None, min_length=1)
     script_windows: str | None = Field(default=None, min_length=1)
     then: str | None = Field(default=None, min_length=1)
+    note: str | None = Field(default=None, min_length=1)
 
 
 class LicenseSpec(StrictModel):
@@ -282,6 +288,36 @@ class KnownPackage(StrictModel):
     note: str | None = Field(default=None, min_length=1)
 
 
+class StackItem(StrictModel):
+    """A package in a stack.
+
+    Attributes:
+        package: Slug of the package.
+        purpose: What it is for in this kind of project.
+    """
+
+    package: Slug
+    purpose: str = Field(min_length=1)
+
+
+class Stack(StrictModel):
+    """The packages that nearly every project of one kind needs, as written in ``content/stacks``.
+
+    Attributes:
+        id: Slug taken from the file name.
+        title: The kind of project.
+        description: One sentence about what the reader ends up with.
+        order: Position in lists, lowest first.
+        packages: The packages, the most important first.
+    """
+
+    id: Slug
+    title: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+    order: int = Field(ge=0)
+    packages: tuple[StackItem, ...] = Field(min_length=1)
+
+
 class Metadata(StrictModel):
     """Public numbers for one package.
 
@@ -341,6 +377,7 @@ class CatalogPackage(StrictModel):
         stdlib: Whether the package ships with Python.
         built_with: Languages besides Python that do the heavy lifting.
         install: Ways to install it, the recommended one first. Empty for the standard library.
+        install_note: What else one system needs to install it.
         license: Its license, or ``None`` for the standard library.
         works_with: Slugs of packages it combines well with, in both directions.
         snippet: The snippet and its expected output.
@@ -356,10 +393,41 @@ class CatalogPackage(StrictModel):
     stdlib: bool
     built_with: tuple[Language, ...]
     install: tuple[InstallCommand, ...]
+    install_note: str | None
     license: License | None
     works_with: tuple[Slug, ...]
     snippet: Snippet
     metadata: Metadata | None
+
+
+class StackGroup(StrictModel):
+    """The packages of a stack that one command installs.
+
+    Attributes:
+        kind: How they are installed.
+        packages: The packages and what they are for.
+        command: Command to paste into a terminal, possibly several lines.
+    """
+
+    kind: InstallKind
+    packages: tuple[StackItem, ...]
+    command: str
+
+
+class CatalogStack(StrictModel):
+    """A stack with its commands, ready for the website.
+
+    Attributes:
+        id: Stack slug.
+        title: The kind of project.
+        description: One sentence about what the reader ends up with.
+        groups: Its packages by the way they are installed.
+    """
+
+    id: Slug
+    title: str
+    description: str
+    groups: tuple[StackGroup, ...]
 
 
 class Catalog(StrictModel):
@@ -368,3 +436,4 @@ class Catalog(StrictModel):
     categories: tuple[Category, ...]
     packages: tuple[CatalogPackage, ...]
     known: tuple[KnownPackage, ...]
+    stacks: tuple[CatalogStack, ...]

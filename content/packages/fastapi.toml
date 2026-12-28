@@ -5,6 +5,9 @@ github = "fastapi/fastapi"
 docs = "https://fastapi.tiangolo.com/"
 works_with = ["celery", "httpx2", "sqlalchemy"]
 
+[install]
+requirement = "'fastapi[standard]'"
+
 [snippet.runtime]
 kind = "browser"
 requirements = ["fastapi"]

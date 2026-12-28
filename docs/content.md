@@ -68,6 +68,7 @@ requirement = "'scrapling[fetchers]'"
 then = "scrapling install"      # a command to run afterwards
 script = "curl ... | sh"        # for packages with their own installer
 script_windows = "irm ... | iex" # if Windows needs another command
+note = "On macOS, ..."          # what else one system needs, such as a system library
 ```
 
 ### Licenses
@@ -101,6 +102,24 @@ stay = "If this makes staying the better choice."
 | --- | --- |
 | `aliases = ["bs4"]` | Other names people search for. |
 | `note = "..."` | Anything else worth knowing. Say so here if no job really fits. |
+
+## Starter stacks
+
+A stack lists the packages that nearly every project of one kind needs. Describe it in `content/stacks/<stack>.toml`. The file name is its id, and part of its address on the website.
+
+```toml
+title = "Web API"
+description = "One sentence about what the reader ends up with."
+order = 10
+
+[[packages]]
+package = "fastapi"
+purpose = "What it is for in this kind of project."
+```
+
+- Use the picks of the jobs, and leave out what only some of these projects need. `make content-check` fails if a package is not in the catalog, or if uv does not install it.
+- Do not write the commands. They come from each package's `[install]` table, with one command for each `kind`.
+- Run the finished commands in a new project before you publish them.
 
 ## Snippets
 

@@ -1,5 +1,5 @@
 name = "Polars"
-summary = "Dataframes with an expression API and a query optimiser."
+summary = "Fast dataframes: tables that you filter, join and summarise in Python code."
 pypi = "polars"
 github = "pola-rs/polars"
 docs = "https://docs.pola.rs/"

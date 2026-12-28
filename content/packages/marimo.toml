@@ -1,5 +1,5 @@
 name = "marimo"
-summary = "Reactive notebooks that are stored as plain Python files."
+summary = "Notebooks that update themselves when something changes, stored as plain Python files."
 pypi = "marimo"
 github = "marimo-team/marimo"
 docs = "https://docs.marimo.io"

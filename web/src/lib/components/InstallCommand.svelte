@@ -5,7 +5,7 @@ Commands that install a package, with a choice of installer and a copy button.
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { InstallCommand } from '../data/types';
-	import CopyButton from './CopyButton.svelte';
+	import Command from './Command.svelte';
 	import { chooseInstaller, findInstaller, restoreInstallers } from '../installer.svelte';
 
 	/** Component properties. */
@@ -36,11 +36,7 @@ Commands that install a package, with a choice of installer and a copy button.
 				</button>
 			{/each}
 		</div>
-		<div class="command cut">
-			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<pre class="slim-scroll" tabindex="0" aria-label="Command">{current.command}</pre>
-			<CopyButton label="Copy command" text={() => current.command} />
-		</div>
+		<Command text={current.command} />
 	</section>
 {/if}
 
@@ -75,18 +71,5 @@ Commands that install a package, with a choice of installer and a copy button.
 		background: var(--color-key-face);
 		color: var(--color-ink);
 		box-shadow: var(--shadow-card);
-	}
-	.command {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: var(--space-sm);
-		width: 100%;
-		padding: var(--space-sm) var(--space-md);
-		background: var(--color-paper-2);
-	}
-	pre {
-		margin: 0;
-		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
 	}
 </style>

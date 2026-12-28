@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findUses, resolveCategories } from './catalog';
+import { findUses, resolveCategories, resolveStacks } from './catalog';
 import { testCatalog } from './testing';
 
 const categories = resolveCategories(testCatalog);
@@ -15,6 +15,16 @@ describe('resolveCategories', () => {
 		expect(() => resolveCategories({ ...testCatalog, packages: [] })).toThrow(
 			'Unknown package: alpha'
 		);
+	});
+});
+
+describe('resolveStacks', () => {
+	it('replaces slugs with packages', () => {
+		const group = resolveStacks(testCatalog)[0]?.groups[0];
+		expect(group?.command).toBe('uv add alpha');
+		expect(group?.items.map((item) => [item.package.name, item.purpose])).toEqual([
+			['ALPHA', 'Reads the tables.']
+		]);
 	});
 });
 

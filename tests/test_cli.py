@@ -56,9 +56,16 @@ def test_export_writes_catalog_and_schema(content_root: Path, tmp_path: Path) ->
     assert (output / "figures/alpha.svg").exists()
     assert [item["command"] for item in alpha["install"]] == ["uv add alpha", "pip install alpha"]
     assert beta["install"][0]["command"] == "uv add --dev 'beta[all]'\nuv run beta setup"
+    assert (alpha["install_note"], beta["install_note"]) == (None, "On macOS, also run: brew install shell")
     assert gamma["install"] == []
     assert (alpha["works_with"], beta["works_with"]) == (["beta"], ["alpha"])
     assert (gamma["pypi_url"], gamma["github_url"], gamma["snippet"]["output"]) == (None, None, None)
+    (stack,) = catalog["stacks"]
+    assert [(group["kind"], group["command"]) for group in stack["groups"]] == [
+        ("dependency", "uv add alpha"),
+        ("dev", "uv add --dev 'beta[all]'\nuv run beta setup"),
+    ]
+    assert stack["groups"][0]["packages"] == [{"package": "alpha", "purpose": "Reads the tables."}]
     assert json.loads((output / "catalog.schema.json").read_text(encoding="utf-8"))["title"] == "Catalog"
 
 
@@ -74,6 +81,8 @@ def test_export_prefers_a_packages_own_installer(
     text = path.read_text(encoding="utf-8")
     install = f'[install]\nscript = "get alpha"\n{windows}\n[snippet.runtime]'
     path.write_text(text.replace("[snippet.runtime]", install), "utf-8")
+    stack = content_root / "stacks/table-app.toml"
+    stack.write_text(stack.read_text(encoding="utf-8").rpartition("[[packages]]")[0], encoding="utf-8")
     assert cli.main(["--content", str(content_root), "export", "--output", str(tmp_path / "out")]) == 0
     catalog = json.loads((tmp_path / "out/catalog.json").read_text(encoding="utf-8"))
     assert [item["label"] for item in catalog["packages"][0]["install"]] == labels

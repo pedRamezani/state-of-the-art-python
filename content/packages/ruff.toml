@@ -1,5 +1,5 @@
 name = "Ruff"
-summary = "A linter and formatter that replaces Flake8, isort, pyupgrade and Black."
+summary = "A linter and formatter: it finds likely mistakes and tidies the code. Replaces Flake8, isort, pyupgrade and Black."
 pypi = "ruff"
 github = "astral-sh/ruff"
 docs = "https://docs.astral.sh/ruff/"

@@ -1,0 +1,15 @@
+title = "Data analysis"
+description = "A notebook that loads a table, answers questions about it and shows the answers as charts."
+order = 20
+
+[[packages]]
+package = "polars"
+purpose = "Loads tables from CSV, JSON or Parquet files, then filters, joins and summarises them."
+
+[[packages]]
+package = "altair"
+purpose = "Draws interactive charts from those tables."
+
+[[packages]]
+package = "marimo"
+purpose = "The notebook: code, tables and charts on one page. Open it with uv run marimo edit."

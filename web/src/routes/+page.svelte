@@ -110,6 +110,10 @@
 		<h1>The Python package for each job</h1>
 		<p class="lead">One pick per job, why it wins, and code you can run here.</p>
 		<a class="key" href="#jobs">Browse the jobs</a>
+		<div class="starts">
+			<p>Starting a project? <a href={resolve('/stacks')}>See what you need</a></p>
+			<p>New to Python? <a href={resolve('/start')}>Start here</a></p>
+		</div>
 	</div>
 	<SnippetRunner
 		id={data.featured.id}
@@ -227,6 +231,16 @@
 	}
 	.intro h1 {
 		font-size: var(--text-display-s);
+	}
+	.starts {
+		color: var(--color-ink-2);
+	}
+	.starts a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-ink);
+		font-weight: 500;
 	}
 	.catalogue {
 		padding-block: var(--space-3xl) var(--section-gap-s);

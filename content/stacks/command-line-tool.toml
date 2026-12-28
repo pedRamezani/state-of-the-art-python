@@ -1,0 +1,15 @@
+title = "Command-line tool"
+description = "A program that people start from the terminal, with options and a help text."
+order = 30
+
+[[packages]]
+package = "typer"
+purpose = "Turns a function into a command. Its parameters become the options and the help text."
+
+[[packages]]
+package = "pytest"
+purpose = "Runs your tests."
+
+[[packages]]
+package = "ruff"
+purpose = "Finds likely mistakes and formats the code."

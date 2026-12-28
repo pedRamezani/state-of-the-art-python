@@ -6,6 +6,8 @@ const browserPackages = catalog.packages.filter((item) => item.snippet.runtime.k
 
 for (const path of [
 	'/',
+	'/stacks/',
+	'/start/',
 	'/?q=beautifulsoup',
 	'/packages/polars/',
 	'/packages/uv/',
@@ -31,6 +33,8 @@ for (const path of [
 
 for (const path of [
 	'/',
+	'/stacks/',
+	'/start/',
 	'/?q=beautifulsoup',
 	'/packages/altair/',
 	'/packages/uv/',
@@ -93,6 +97,11 @@ test('a long command can be read with the keyboard', async ({ page }) => {
 	await expect.poll(hidden).toBeLessThanOrEqual(1);
 });
 
+test('a package page says what else one system needs', async ({ page }) => {
+	await page.goto('/packages/lightgbm/');
+	await expect(page.getByText(/^On macOS, .* brew install libomp$/)).toBeVisible();
+});
+
 test('an alternative names and links the picks', async ({ page }) => {
 	await page.goto('/packages/mypy/');
 	const use = page.getByRole('listitem').filter({ hasText: 'An alternative to' });
@@ -106,6 +115,31 @@ test('a package page shows its license terms and when each use was reviewed', as
 	await expect(page.getByText('Apache-2.0', { exact: true })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Read the terms' })).toBeVisible();
 	await expect(page.getByText(/^Reviewed \d+ \w+ \d{4}$/)).toBeVisible();
+});
+
+test('the homepage leads to a stack, whose command can be copied', async ({ page, context }) => {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.goto('/');
+	await page.getByRole('link', { name: 'See what you need' }).click();
+	await expect(page).toHaveURL('/stacks/');
+	const stack = page.getByRole('region', { name: 'Command-line tool' });
+	await stack.getByRole('button', { name: /^Copy command for .* while you develop$/ }).click();
+	await expect(stack.getByText('Copied')).toBeVisible();
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+		'uv add --dev pytest ruff'
+	);
+	await stack.getByRole('link', { name: 'Typer' }).click();
+	await expect(page).toHaveURL('/packages/typer/');
+});
+
+test('the homepage leads newcomers to their first program', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Start here' }).click();
+	await expect(page).toHaveURL('/start/');
+	const installer = page.getByRole('group', { name: 'Installer' });
+	await expect(installer.getByRole('button')).toHaveText(['macOS and Linux', 'Windows']);
+	await page.getByRole('link', { name: 'one job' }).click();
+	await expect(page).toHaveURL('/#jobs');
 });
 
 test('filters are kept in the address', async ({ page }) => {

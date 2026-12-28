@@ -12,6 +12,7 @@ url = "https://github.com/lightgbm-org/LightGBM/blob/main/LICENSE"
 
 [install]
 requirement = "'lightgbm[scikit-learn]'"
+note = "On macOS, LightGBM also needs the OpenMP library. With Homebrew, run: brew install libomp"
 
 [snippet.runtime]
 kind = "browser"

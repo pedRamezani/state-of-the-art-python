@@ -56,6 +56,15 @@ def test_categories_are_sorted_by_order(content_root: Path) -> None:
         ("packages/alpha.toml", '["beta"]', '["delta"]', "'alpha' cannot work with 'delta'"),
         ("known/delta.toml", 'job = "transform"', 'job = "fly"', "'delta' refers to unknown job 'fly'"),
         ("known/delta.toml", 'pick = "alpha"', 'pick = "beta"', "'beta', which is not a pick of job 'transform'"),
+        ("stacks/table-app.toml", '"alpha"', '"delta"', "stack 'table-app' refers to unknown package 'delta'"),
+        ("stacks/table-app.toml", '"alpha"', '"beta"', "stack 'table-app' lists package 'beta' 2 times"),
+        ("stacks/table-app.toml", '"alpha"', '"gamma"', "lists 'gamma', which uv does not install"),
+        (
+            "packages/alpha.toml",
+            "[snippet.runtime]",
+            '[install]\nscript = "a"\n[snippet.runtime]',
+            "uv does not install",
+        ),
     ],
 )
 def test_reports_invalid_content(content_root: Path, file: str, old: str, new: str, message: str) -> None:
@@ -63,6 +72,13 @@ def test_reports_invalid_content(content_root: Path, file: str, old: str, new: s
     replace(content_root / file, old, new)
     with pytest.raises(ContentError, match=message):
         load_content(content_root)
+
+
+def test_stacks_are_sorted_by_order(content_root: Path) -> None:
+    """The order field wins over the file name."""
+    text = (content_root / "stacks/table-app.toml").read_text(encoding="utf-8")
+    (content_root / "stacks/zebra.toml").write_text(text.replace("order = 1", "order = 0"), encoding="utf-8")
+    assert [stack.id for stack in load_content(content_root).stacks] == ["zebra", "table-app"]
 
 
 def test_reports_duplicate_jobs(content_root: Path) -> None:

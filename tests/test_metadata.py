@@ -51,6 +51,9 @@ def test_refresh_uses_github_releases_without_pypi(content_root: Path, spdx_id: 
     """A package that is not on PyPI gets its version and license from GitHub, and the standard library is skipped."""
     path = content_root / "packages/beta.toml"
     path.write_text(path.read_text(encoding="utf-8").replace('pypi = "beta"\n', ""), encoding="utf-8")
+    # Stacks only list packages that uv installs from PyPI.
+    stack = content_root / "stacks/table-app.toml"
+    stack.write_text(stack.read_text(encoding="utf-8").replace('"beta"', '"alpha"', 1).rpartition("[[packages]]")[0])
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert "beta" not in request.url.path or request.url.host == "api.github.com"
