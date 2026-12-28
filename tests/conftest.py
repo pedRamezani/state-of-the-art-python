@@ -75,6 +75,14 @@ kind = "example"
 reason = "It opens a window."
 """
 
+DELTA = """
+name = "Delta"
+job = "transform"
+pick = "alpha"
+switch = "If you want speed."
+stay = "If it works."
+"""
+
 
 @pytest.fixture
 def content_root(tmp_path: Path) -> Path:
@@ -85,6 +93,7 @@ def content_root(tmp_path: Path) -> Path:
         "packages/alpha.toml": ALPHA,
         "packages/beta.toml": BETA,
         "packages/gamma.toml": GAMMA,
+        "known/delta.toml": DELTA,
         "snippets/alpha.py": "print('hello')\n",
         "snippets/alpha.out": "hello\n",
         "snippets/alpha.svg": "<svg/>\n",

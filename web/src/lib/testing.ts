@@ -52,9 +52,17 @@ export const testCatalog: Catalog = {
 					title: 'Transform tables',
 					picks: ['alpha'],
 					reason: 'It is fast.',
-					alternatives: [{ package: 'beta', when: 'You prefer SQL.' }]
+					alternatives: [{ package: 'beta', when: 'You prefer SQL.' }],
+					keywords: ['spreadsheet']
 				},
-				{ id: 'query', title: 'Query files', picks: ['beta'], reason: 'SQL.', alternatives: [] }
+				{
+					id: 'query',
+					title: 'Query files',
+					picks: ['beta'],
+					reason: 'SQL.',
+					alternatives: [],
+					keywords: []
+				}
 			]
 		},
 		{
@@ -68,10 +76,23 @@ export const testCatalog: Catalog = {
 					title: 'Fetch a page',
 					picks: ['gamma'],
 					reason: 'Simple.',
-					alternatives: []
+					alternatives: [],
+					keywords: []
 				}
 			]
 		}
 	],
-	packages: ['alpha', 'beta', 'gamma'].map(createPackage)
+	packages: ['alpha', 'beta', 'gamma'].map(createPackage),
+	known: [
+		{
+			id: 'delta',
+			name: 'Delta',
+			aliases: ['delta4'],
+			job: 'fetch',
+			pick: 'gamma',
+			switch: 'If you want speed.',
+			stay: 'If it works.',
+			note: 'Not a perfect fit.'
+		}
+	]
 };

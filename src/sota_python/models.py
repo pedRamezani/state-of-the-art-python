@@ -41,6 +41,7 @@ class Job(StrictModel):
         picks: One pick, or two when there is no clear winner.
         reason: Why the pick wins, or the question that decides between two picks.
         alternatives: Other packages and when to prefer them.
+        keywords: Words readers may search for that the other texts do not contain. They are not shown.
     """
 
     id: Slug
@@ -48,6 +49,7 @@ class Job(StrictModel):
     picks: tuple[Slug, ...] = Field(min_length=1, max_length=2)
     reason: str = Field(min_length=1)
     alternatives: tuple[Alternative, ...] = ()
+    keywords: tuple[Annotated[str, Field(min_length=1)], ...] = ()
 
 
 class Category(StrictModel):
@@ -216,6 +218,30 @@ class PackageSpec(StrictModel):
         return self
 
 
+class KnownPackage(StrictModel):
+    """A well-known package without its own page, and how it compares with a pick.
+
+    Attributes:
+        id: Slug taken from the file name.
+        name: Display name.
+        aliases: Other names to find it by, such as the one on PyPI.
+        job: Slug of the closest job.
+        pick: Slug of the job's pick to compare it with.
+        switch: When to switch to the pick.
+        stay: When to keep using the package.
+        note: Anything else the reader should know, such as that no job fits exactly.
+    """
+
+    id: Slug
+    name: str = Field(min_length=1)
+    aliases: tuple[Annotated[str, Field(min_length=1)], ...] = ()
+    job: Slug
+    pick: Slug
+    switch: str = Field(min_length=1)
+    stay: str = Field(min_length=1)
+    note: str | None = Field(default=None, min_length=1)
+
+
 class Metadata(StrictModel):
     """Public numbers for one package.
 
@@ -295,3 +321,4 @@ class Catalog(StrictModel):
 
     categories: tuple[Category, ...]
     packages: tuple[CatalogPackage, ...]
+    known: tuple[KnownPackage, ...]

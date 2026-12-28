@@ -23,6 +23,8 @@ export interface ResolvedJob {
 	picks: PackageSummary[];
 	/** Other packages and when to prefer them. */
 	alternatives: ResolvedAlternative[];
+	/** Extra words to find it by, which are not shown. */
+	keywords: string[];
 }
 
 /** A category with its jobs resolved. */
@@ -80,7 +82,8 @@ function resolveJob(catalog: Catalog, job: Job): ResolvedJob {
 		alternatives: job.alternatives.map((alternative) => ({
 			package: summarize(catalog, alternative.package),
 			when: alternative.when
-		}))
+		})),
+		keywords: job.keywords
 	};
 }
 
@@ -119,39 +122,4 @@ export function findUses(categories: readonly ResolvedCategory[], id: string): P
 		})
 	);
 	return uses.sort((a, b) => Number(b.isPick) - Number(a.isPick));
-}
-
-/**
- * Keep the jobs that match every word of a query.
- *
- * @param categories Resolved categories.
- * @param query Text typed by the reader.
- * @param categoryId Category to search in, or an empty string for all of them.
- * @returns Categories that still have jobs.
- */
-export function filterCategories(
-	categories: readonly ResolvedCategory[],
-	query: string,
-	categoryId: string
-): ResolvedCategory[] {
-	const describe = (item: PackageSummary): string[] => [
-		item.name,
-		item.summary,
-		...item.built_with,
-		item.stdlib ? 'standard library' : ''
-	];
-	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-	return categories
-		.filter((category) => !categoryId || category.id === categoryId)
-		.map((category) => ({
-			...category,
-			jobs: category.jobs.filter((job) => {
-				const packages = [...job.picks, ...job.alternatives.map((item) => item.package)];
-				const text = [category.title, job.title, job.reason, ...packages.flatMap(describe)]
-					.join(' ')
-					.toLowerCase();
-				return words.every((word) => text.includes(word));
-			})
-		}))
-		.filter((category) => category.jobs.length > 0);
 }

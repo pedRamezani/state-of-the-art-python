@@ -1,0 +1,5 @@
+name = "Click"
+job = "build-a-command-line-app"
+pick = "typer"
+switch = "If you would rather write type hints than decorators. Typer includes its own copy of Click."
+stay = "If you use Click plugins or Click's own parameter types, which Typer no longer supports, or if your app already works."

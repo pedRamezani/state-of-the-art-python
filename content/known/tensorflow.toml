@@ -1,0 +1,5 @@
+name = "TensorFlow"
+job = "train-neural-networks"
+pick = "pytorch"
+switch = "If you want to build on Hugging Face Transformers, which now supports only PyTorch, or need a GPU on Windows without WSL."
+stay = "If you have TensorFlow models in production. Code written for Keras 3 can also run on PyTorch or JAX later."

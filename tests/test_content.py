@@ -45,6 +45,8 @@ def test_categories_are_sorted_by_order(content_root: Path) -> None:
         ("packages/alpha.toml", 'built_with = ["Rust"]', "stdlib = true", "has no pypi or github"),
         ("packages/alpha.toml", '["beta"]', '["alpha"]', "'alpha' cannot work with 'alpha'"),
         ("packages/alpha.toml", '["beta"]', '["delta"]', "'alpha' cannot work with 'delta'"),
+        ("known/delta.toml", 'job = "transform"', 'job = "fly"', "'delta' refers to unknown job 'fly'"),
+        ("known/delta.toml", 'pick = "alpha"', 'pick = "beta"', "'beta', which is not a pick of job 'transform'"),
     ],
 )
 def test_reports_invalid_content(content_root: Path, file: str, old: str, new: str, message: str) -> None:
@@ -59,6 +61,13 @@ def test_reports_duplicate_jobs(content_root: Path) -> None:
     text = (content_root / "categories/tables.toml").read_text(encoding="utf-8")
     (content_root / "categories/copy.toml").write_text(text, encoding="utf-8")
     with pytest.raises(ContentError, match="job 'transform' is defined 2 times"):
+        load_content(content_root)
+
+
+def test_reports_known_package_with_its_own_page(content_root: Path) -> None:
+    """A package in the catalog is not also described as one that is missing from it."""
+    (content_root / "known/delta.toml").rename(content_root / "known/beta.toml")
+    with pytest.raises(ContentError, match="known package 'beta' is already in the catalog"):
         load_content(content_root)
 
 

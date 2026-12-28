@@ -5,23 +5,27 @@ order = 50
 [[jobs]]
 id = "compute-with-arrays"
 title = "Compute with arrays"
+keywords = ["matrix", "linear algebra"]
 picks = ["numpy"]
 reason = "The common language of scientific Python."
 
 [[jobs]]
 id = "speed-up-loops"
 title = "Speed up numerical loops"
+keywords = ["jit", "performance"]
 picks = ["numba"]
 reason = "One decorator compiles a loop to machine code, and the code stays Python."
 
 [[jobs]]
 id = "train-classical-models"
 title = "Train models on tables"
+keywords = ["sklearn", "machine learning"]
 picks = ["scikit-learn"]
 reason = "One interface for preparation, models and evaluation."
 
 [[jobs]]
 id = "train-neural-networks"
 title = "Train neural networks"
+keywords = ["torch", "deep learning"]
 picks = ["pytorch"]
 reason = "Most published models and training tools use it."

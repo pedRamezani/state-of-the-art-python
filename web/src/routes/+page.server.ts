@@ -15,6 +15,7 @@ export const load: PageServerLoad = async () => {
 	if (!featured) throw new Error(`The featured package ${FEATURED} is not in the catalog.`);
 	return {
 		categories,
+		known: catalog.known,
 		releases: catalog.packages.flatMap((item) =>
 			item.metadata ? [item.metadata.released_at] : []
 		),

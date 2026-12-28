@@ -5,6 +5,7 @@ order = 80
 [[jobs]]
 id = "build-a-command-line-app"
 title = "Build a command-line app"
+keywords = ["cli"]
 picks = ["typer"]
 reason = "Function parameters become typed arguments, options and help text."
 
@@ -15,6 +16,7 @@ when = "If you want no dependencies."
 [[jobs]]
 id = "build-a-terminal-interface"
 title = "Build a terminal interface"
+keywords = ["tui"]
 picks = ["textual"]
 reason = "Widgets, layouts and mouse support, and apps can be tested."
 
@@ -29,6 +31,7 @@ when = "If you like Ratatui and can accept a very young package."
 [[jobs]]
 id = "build-a-desktop-app"
 title = "Build a desktop app"
+keywords = ["gui", "qt"]
 picks = ["pyside6"]
 reason = "Native-looking apps on every desktop system, under a licence that allows closed source."
 

@@ -2,18 +2,27 @@
 	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
 	import { resolve } from '$app/paths';
-	import { filterCategories } from '#lib/catalog.ts';
 	import JobList from '#lib/components/JobList.svelte';
+	import KnownPackage from '#lib/components/KnownPackage.svelte';
 	import ReleaseField from '#lib/components/ReleaseField.svelte';
 	import SnippetRunner from '#lib/components/SnippetRunner.svelte';
-	import { SITE_NAME } from '#lib/site.ts';
+	import { searchJobs } from '#lib/search.ts';
+	import { REPOSITORY_URL, SITE_NAME } from '#lib/site.ts';
 
 	let { data }: PageProps = $props();
 
 	let query = $state('');
 	let categoryId = $state('');
-	const results = $derived(filterCategories(data.categories, query, categoryId));
-	const count = $derived(results.reduce((sum, category) => sum + category.jobs.length, 0));
+	const results = $derived(searchJobs(data.categories, data.known, query, categoryId));
+	const elsewhere = $derived(
+		categoryId && results.jobs.length === 0
+			? searchJobs(data.categories, data.known, query, '').jobs.length
+			: 0
+	);
+	const count = $derived(results.jobs.length);
+	const requestUrl = $derived(
+		`${REPOSITORY_URL}/issues/new?title=${encodeURIComponent(`Missing job: ${query.trim()}`)}`
+	);
 
 	onMount(() => {
 		const parameters = new URLSearchParams(location.search);
@@ -33,6 +42,12 @@
 			else url.searchParams.delete(key);
 		}
 		history.replaceState(history.state, '', url);
+	}
+
+	/** Keep the query, but look in every category. */
+	function searchEverywhere(): void {
+		categoryId = '';
+		updateAddress();
 	}
 
 	/** Show every job again. */
@@ -95,19 +110,44 @@
 		<p role="status">{count} {count === 1 ? 'job' : 'jobs'}</p>
 	</form>
 
-	{#each results as category (category.id)}
-		<section aria-labelledby="category-{category.id}">
-			<h2 class="category" id="category-{category.id}">
-				<a href={resolve('/categories/[id]', { id: category.id })}>{category.title}</a>
-			</h2>
-			<JobList jobs={category.jobs} />
-		</section>
+	{#if query.trim() === ''}
+		{#each data.categories.filter(({ id }) => !categoryId || id === categoryId) as category (category.id)}
+			<section aria-labelledby="category-{category.id}">
+				<h2 class="category" id="category-{category.id}">
+					<a href={resolve('/categories/[id]', { id: category.id })}>{category.title}</a>
+				</h2>
+				<JobList jobs={category.jobs} />
+			</section>
+		{/each}
+	{:else if count > 0}
+		{#if results.isApproximate}
+			<p class="note">Nothing is spelled exactly like that. These are close matches.</p>
+		{/if}
+		{#each results.comparisons as comparison (comparison.known.id)}
+			<KnownPackage {...comparison} />
+		{/each}
+		<div class="ranked"><JobList jobs={results.jobs} /></div>
 	{:else}
 		<div class="empty">
 			<p>No job matches these filters.</p>
-			<button type="button" class="key" onclick={clear}>Show all jobs</button>
+			<div class="actions">
+				{#if elsewhere > 0}
+					<button type="button" class="key" onclick={searchEverywhere}>
+						Search all categories
+					</button>
+				{/if}
+				<button type="button" class="key" onclick={clear}>Show all jobs</button>
+			</div>
+			<p>
+				Is a job missing?
+				<a rel="external" href={requestUrl}>Request it on GitHub</a>
+			</p>
 		</div>
-	{/each}
+		{#if results.suggestions.length > 0 && elsewhere === 0}
+			<p class="note">These match part of your search:</p>
+			<div class="ranked"><JobList jobs={results.suggestions} /></div>
+		{/if}
+	{/if}
 </section>
 
 <style>
@@ -175,6 +215,18 @@
 	}
 	.category a:hover {
 		text-decoration: underline;
+	}
+	.note {
+		margin-top: var(--space-lg);
+		color: var(--color-ink-2);
+	}
+	.ranked {
+		margin-top: var(--space-xl);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-md);
 	}
 	.empty {
 		display: grid;

@@ -5,6 +5,7 @@ order = 40
 [[jobs]]
 id = "transform-tables-in-python"
 title = "Transform tables in Python code"
+keywords = ["dataframe", "csv"]
 picks = ["polars"]
 reason = "Composable expressions, a lazy query optimiser and multi-threaded execution by default."
 
@@ -41,6 +42,7 @@ reason = "Are you writing an app or a library? Ibis runs an app's queries on man
 [[jobs]]
 id = "process-data-on-a-cluster"
 title = "Process data on a cluster"
+keywords = ["spark", "big data"]
 picks = ["pyspark"]
 reason = "The most widely supported engine for data that does not fit on one machine."
 
@@ -61,12 +63,14 @@ when = "If you want to preview changes in virtual environments."
 [[jobs]]
 id = "schedule-pipelines"
 title = "Schedule and monitor pipelines"
+keywords = ["workflow", "etl"]
 picks = ["dagster", "prefect"]
 reason = "Do you think in tables or in steps? Dagster tracks the data that is produced, and Prefect runs ordinary functions as flows."
 
 [[jobs]]
 id = "read-and-write-excel"
 title = "Read and write Excel files"
+keywords = ["xlsx", "spreadsheet"]
 picks = ["python-calamine", "xlsxwriter"]
 reason = "Reading or writing? Each does only one of the two, and does it well."
 
@@ -77,5 +81,6 @@ when = "If you need to change an existing workbook."
 [[jobs]]
 id = "work-with-maps"
 title = "Work with maps and places"
+keywords = ["gis", "geospatial"]
 picks = ["geopandas"]
 reason = "Adds geometry, projections and spatial joins to pandas."

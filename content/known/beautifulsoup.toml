@@ -1,0 +1,7 @@
+name = "Beautiful Soup"
+aliases = ["beautifulsoup4", "bs4"]
+job = "crawl-websites"
+pick = "scrapy"
+switch = "If you also download many pages and follow links. Scrapy has its own selectors, and works with Beautiful Soup too."
+stay = "If you already have the HTML and only need to read it. Beautiful Soup is still maintained and a fine choice."
+note = "We have no job for parsing HTML yet, so this is only the closest one."

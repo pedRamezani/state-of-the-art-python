@@ -11,7 +11,7 @@ from typing import TypeVar
 
 from pydantic import ValidationError
 
-from sota_python.models import Category, PackageSpec, Snippet, StrictModel
+from sota_python.models import Category, KnownPackage, PackageSpec, Snippet, StrictModel
 
 ModelT = TypeVar("ModelT", bound=StrictModel)
 
@@ -30,12 +30,14 @@ class Content:
         categories: Categories in display order.
         packages: Packages by slug.
         snippets: Snippets by package slug.
+        known: Well-known packages that are not in the catalog, sorted by slug.
         figures: Paths of the images that snippets refer to.
     """
 
     categories: tuple[Category, ...]
     packages: dict[str, PackageSpec]
     snippets: dict[str, Snippet]
+    known: tuple[KnownPackage, ...]
     figures: tuple[Path, ...] = ()
 
 
@@ -43,7 +45,7 @@ def load_content(root: Path) -> Content:
     """Load and validate everything below the content directory.
 
     Args:
-        root: Directory with ``categories``, ``packages`` and ``snippets``.
+        root: Directory with ``categories``, ``packages``, ``known`` and ``snippets``.
 
     Returns:
         The validated content.
@@ -53,12 +55,17 @@ def load_content(root: Path) -> Content:
     """
     categories = sorted(_load_models(root / "categories", Category), key=lambda item: (item.order, item.id))
     packages = {item.id: item for item in _load_models(root / "packages", PackageSpec)}
-    problems = [*_find_job_problems(categories, packages), *_find_companion_problems(packages)]
+    known = tuple(_load_models(root / "known", KnownPackage))
+    problems = [
+        *_find_job_problems(categories, packages),
+        *_find_companion_problems(packages),
+        *_find_known_problems(categories, packages, known),
+    ]
     if problems:
         raise ContentError("\n".join(problems))
     snippets = {item.id: _load_snippet(root / "snippets", item) for item in packages.values()}
     figures = tuple(root / "snippets" / item.figure.file for item in snippets.values() if item.figure)
-    return Content(categories=tuple(categories), packages=packages, snippets=snippets, figures=figures)
+    return Content(categories=tuple(categories), packages=packages, snippets=snippets, known=known, figures=figures)
 
 
 def _load_models(directory: Path, model: type[ModelT]) -> list[ModelT]:
@@ -129,3 +136,17 @@ def _find_companion_problems(packages: dict[str, PackageSpec]) -> Iterator[str]:
         for other in package.works_with:
             if other not in packages or other == package.id:
                 yield f"package '{package.id}' cannot work with '{other}'"
+
+
+def _find_known_problems(
+    categories: list[Category], packages: dict[str, PackageSpec], known: tuple[KnownPackage, ...]
+) -> Iterator[str]:
+    """Yield a message for every known package that has its own page or is compared with something else than a pick."""
+    picks = {job.id: job.picks for category in categories for job in category.jobs}
+    for item in known:
+        if item.id in packages:
+            yield f"known package '{item.id}' is already in the catalog"
+        if item.job not in picks:
+            yield f"known package '{item.id}' refers to unknown job '{item.job}'"
+        elif item.pick not in picks[item.job]:
+            yield f"known package '{item.id}' names '{item.pick}', which is not a pick of job '{item.job}'"

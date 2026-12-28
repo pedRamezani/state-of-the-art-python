@@ -1,0 +1,5 @@
+name = "Poetry"
+job = "manage-a-project"
+pick = "uv"
+switch = "If you want faster installs, and one tool that also runs scripts and command-line programs."
+stay = "If your project depends on Poetry plugins, because uv has no plugin system, or if your team is happy with it."

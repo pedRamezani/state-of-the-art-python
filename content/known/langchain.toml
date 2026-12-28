@@ -1,0 +1,6 @@
+name = "LangChain"
+aliases = ["langgraph"]
+job = "build-an-agent"
+pick = "pydantic-ai"
+switch = "If you want typed tools and answers, ordinary Python control flow, and tests that do not call a model."
+stay = "If you rely on its many integrations, or on LangGraph for long-running workflows."

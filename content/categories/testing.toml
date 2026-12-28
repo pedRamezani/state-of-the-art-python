@@ -5,6 +5,7 @@ order = 20
 [[jobs]]
 id = "test-code"
 title = "Test code"
+keywords = ["unit tests"]
 picks = ["pytest"]
 reason = "Short tests, readable failures and a plugin for almost everything."
 
@@ -31,6 +32,7 @@ when = "If your tests do not run with pytest."
 [[jobs]]
 id = "test-in-a-browser"
 title = "Test in a browser"
+keywords = ["e2e", "end-to-end"]
 picks = ["playwright"]
 reason = "Waits until elements are ready, which prevents many flaky tests."
 
