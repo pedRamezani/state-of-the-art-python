@@ -156,6 +156,7 @@ describe('ReleaseField', () => {
 
 describe('SnippetRunner', () => {
 	afterEach(() => {
+		delete document.documentElement.dataset.apple;
 		history.replaceState(null, '', '/');
 		vi.unstubAllGlobals();
 	});
@@ -188,7 +189,7 @@ describe('SnippetRunner', () => {
 			'download',
 			'a.xlsx'
 		);
-		expect(screen.getByRole('img')).toHaveAttribute('alt', 'Chart in b.svg');
+		expect(screen.getByRole('img', { name: 'Chart in b.svg' })).toBeVisible();
 		expect(screen.getByTitle('Chart in c.html')).toHaveAttribute('sandbox', 'allow-scripts');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
@@ -237,7 +238,7 @@ describe('SnippetRunner', () => {
 		});
 		expect(screen.getByRole('img', { name: 'A line.' })).toBeVisible();
 		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
-		expect(screen.queryByRole('img')).toBeNull();
+		expect(screen.queryByRole('img', { name: 'A line.' })).toBeNull();
 	});
 
 	it('does not claim output for an example', () => {
@@ -288,6 +289,39 @@ describe('SnippetRunner', () => {
 		expect(screen.queryByRole('link', { name: 'Alpha 1.5' })).toBeNull();
 	});
 
+	it('runs with the shortcut before the code is edited', async () => {
+		const worker = new FakeWorker();
+		render(SnippetRunner, {
+			id: 'alpha',
+			name: 'Alpha',
+			snippet,
+			html,
+			createWorker: () => worker
+		});
+		await fireEvent.keyDown(document.body, { key: 'Enter' });
+		expect(worker.requests).toHaveLength(0);
+		await fireEvent.keyDown(document.body, { key: 'Enter', ctrlKey: true });
+		expect(worker.requests).toHaveLength(1);
+		expect(screen.getByRole('button', { name: 'Stop' })).toBeVisible();
+	});
+
+	it('links the code to marimo, and says that it is another site', () => {
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html });
+		const link = screen.getByRole('link', {
+			name: /^open in marimo\s*, on marimo\.app, another site, which runs this code$/
+		});
+		expect(link).toHaveAttribute('href', expect.stringMatching(/^https:\/\/marimo\.app\/#code\//));
+	});
+
+	it('leaves the shortcut alone when the Run button is out of view', async () => {
+		const createWorker = vi.fn(() => new FakeWorker());
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html, createWorker });
+		const button = screen.getByRole('button', { name: 'Run' });
+		vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -500, 80, 44));
+		await fireEvent.keyDown(document.body, { key: 'Enter', ctrlKey: true });
+		expect(createWorker).not.toHaveBeenCalled();
+	});
+
 	it('shows an error apart from the output', async () => {
 		const worker = new FakeWorker();
 		render(SnippetRunner, {
@@ -309,7 +343,8 @@ describe('SnippetRunner', () => {
 
 	it('opens shared code without running it, and shares it again', async () => {
 		const writeText = vi.fn(() => Promise.resolve());
-		vi.stubGlobal('navigator', { platform: 'MacIntel', clipboard: { writeText } });
+		document.documentElement.dataset.apple = '';
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
 		history.replaceState(null, '', `/${writeFragment('print(3)') ?? ''}`);
 		const createWorker = vi.fn(() => new FakeWorker());
 		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html, createWorker });
@@ -318,7 +353,7 @@ describe('SnippetRunner', () => {
 		expect(editor).not.toHaveFocus();
 		expect(screen.getByText(/came with the link/)).toBeVisible();
 		expect(editor).toHaveAttribute('aria-description', expect.stringContaining('Command+Enter'));
-		expect(screen.getByText('Expected output of the original code')).toBeVisible();
+		expect(screen.getByText(/Expected output of the original code/)).toBeVisible();
 		expect(createWorker).not.toHaveBeenCalled();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
@@ -341,7 +376,7 @@ describe('SnippetRunner', () => {
 	});
 
 	it('keeps edits in the address, unless they are too long for it', async () => {
-		vi.stubGlobal('navigator', { platform: 'Linux', clipboard: {} });
+		vi.stubGlobal('navigator', { clipboard: {} });
 		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html });
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 		const editor = EditorView.findFromDOM(await screen.findByRole('textbox'));
@@ -349,7 +384,6 @@ describe('SnippetRunner', () => {
 		await vi.waitFor(() => {
 			expect(readFragment(location.hash)).toBe(`# mine\n${snippet.code}`);
 		});
-		expect(screen.getByText('Ctrl')).toBeInTheDocument();
 		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
 		expect(await screen.findByText(/Copying is blocked/)).toBeVisible();
 		editor?.dispatch({ changes: { from: 0, insert: '#'.repeat(50_000) } });

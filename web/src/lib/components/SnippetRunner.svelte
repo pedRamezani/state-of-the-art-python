@@ -3,14 +3,15 @@
 A snippet that can be edited and run in the browser, shown with its recorded output, or shown as an example.
 -->
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import CommandIcon from '~icons/lucide/command';
 	import EnterIcon from '~icons/lucide/corner-down-left';
 	import ExternalIcon from '~icons/lucide/external-link';
 	import ShareIcon from '~icons/lucide/share-2';
 	import { resolve } from '$app/paths';
-	import type { Snippet } from '../data/types';
-	import { isMac } from '../keyboard';
+	import type { Snippet as CodeSnippet } from '../data/types';
+	import marimoShield from '../assets/marimo-shield.svg?no-inline';
+	import { isRunShortcut } from '../keyboard';
 	import { createMarimoUrl } from '../marimo';
 	import type { RunVersion } from '../runner/protocol';
 	import { isCodeFragment, readFragment, writeFragment } from '../share';
@@ -26,7 +27,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		/** Package name, used in labels. */
 		name: string;
 		/** The snippet. */
-		snippet: Snippet;
+		snippet: CodeSnippet;
 		/** The snippet's code as highlighted, escaped HTML. */
 		html: string;
 		/** Address of the image the snippet produced earlier. */
@@ -54,46 +55,39 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	let linked = $state(false);
 	/** Counts the links opened, because the editor only reads its text when it is created. */
 	let opened = $state(0);
-	/** A message that is shown until the run moves on. */
-	let notice = $state<{ text: string; status: RunStatus }>();
+	/** What the reader should know about a link they opened. */
+	let notice = $state('');
+	let runButton = $state<HTMLButtonElement>();
 	const code = $derived(draft ?? snippet.code);
 	const edited = $derived(code !== snippet.code);
 	const runtime = $derived(snippet.runtime);
 
-	const messages: Record<RunStatus, string> = {
-		idle: '',
+	const messages: Record<Exclude<RunStatus, 'idle' | 'done'>, string> = {
 		loading: 'Loading Python. The first run takes a few seconds.',
 		installing: 'Installing packages.',
 		running: 'Running.',
-		done: '',
 		error: 'The code stopped with an error.',
 		stopped: 'Stopped.'
 	};
 
-	const message = $derived.by(() => {
-		if (notice?.status === runner.status) return notice.text;
-		if (runner.status !== 'done' || !runner.versions) return messages[runner.status];
-		const { python } = runner.versions;
-		const packages = Object.entries(runner.versions.packages).map(([id, used]) => `${id} ${used}`);
-		return `Ran in your browser with ${[...packages, `Python ${python}`].join(', ')}.`;
-	});
 	const showsExpected = $derived(runner.status === 'idle');
+	const heading = $derived.by(() => {
+		if (runtime.kind === 'recorded') return `Recorded output. ${runtime.reason}`;
+		if (runtime.kind === 'example') return `Not run. ${runtime.reason}`;
+		if (runner.status === 'idle') {
+			return `Expected output${edited ? ' of the original code' : ''}`;
+		}
+		if (runner.status !== 'done') return messages[runner.status];
+		const used = Object.entries(runner.versions?.packages ?? {}).map((item) => item.join(' '));
+		const python = `Python ${runner.versions?.python ?? ''}`;
+		return `Ran in your browser with ${[...used, python].join(', ')}.`;
+	});
 	const isExample = $derived(runtime.kind === 'example');
 	const output = $derived(showsExpected ? snippet.output : runner.output);
-
-	/**
-	 * Show a message until the run moves on.
-	 *
-	 * @param text The message.
-	 */
-	function notify(text: string): void {
-		notice = { text, status: runner.status };
-	}
 
 	/** Run the code as currently edited. */
 	function run(): void {
 		if (runtime.kind !== 'browser') return;
-		notice = undefined;
 		runner.run({ code, requirements: [...runtime.requirements] });
 	}
 
@@ -106,7 +100,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	/** Show the original snippet again and forget earlier runs. */
 	function reset(): void {
 		draft = undefined;
-		notice = undefined;
+		notice = '';
 		runner.reset();
 		updateAddress();
 	}
@@ -138,11 +132,23 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		linked = true;
 		opened += 1;
 		draft = shared ?? undefined;
-		notify(
+		notice =
 			shared === null
 				? 'The code in this link is damaged or too long. This is the original.'
-				: 'This code came with the link. Check it before you run it.'
-		);
+				: 'This code came with the link. Check it before you run it.';
+	}
+
+	/**
+	 * Run the code with the shortcut that the Run button shows, as long as the button is in view.
+	 *
+	 * @param event The key press. The editor handles its own.
+	 */
+	function onkeydown(event: KeyboardEvent): void {
+		if (!runButton || !isRunShortcut(event)) return;
+		const { top, bottom } = runButton.getBoundingClientRect();
+		if (bottom < 0 || top > innerHeight) return;
+		event.preventDefault();
+		run();
 	}
 
 	onMount(openLink);
@@ -161,7 +167,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	});
 </script>
 
-<svelte:window onhashchange={openLink} />
+<svelte:window onhashchange={openLink} {onkeydown} />
 
 {#snippet preview()}
 	{#if edited}
@@ -172,20 +178,27 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	{/if}
 {/snippet}
 
+{#snippet runFace()}
+	Run
+	<!-- Both are in the page, because it is built without knowing the reader's system. -->
+	<kbd aria-hidden="true">
+		<span class="apple"><CommandIcon /></span><span class="other">Ctrl</span><EnterIcon />
+	</kbd>
+{/snippet}
+
+{#snippet editFace()}Edit{/snippet}
+
+<!-- Both labels take up space, so that the button keeps its size when the other one shows. -->
+{#snippet faces(first: Snippet, second: string, showSecond: boolean)}
+	<span class="faces">
+		<span class={{ off: showSecond }} aria-hidden={showSecond}>{@render first()}</span>
+		<span class={{ off: !showSecond }} aria-hidden={!showSecond}>{second}</span>
+	</span>
+{/snippet}
+
 <section class="panel cut" aria-label="{name} snippet">
 	<div class="bar">
 		{#if runtime.kind === 'browser'}
-			<a
-				class="marimo"
-				rel="external noreferrer"
-				href={createMarimoUrl(code, runtime.requirements)}
-			>
-				<span>
-					Open in marimo.app
-					<ExternalIcon aria-hidden="true" />
-				</span>
-				<span class="visually-hidden">, another site, which runs this code</span>
-			</a>
 			<CopyButton
 				label="Share"
 				text={createLink}
@@ -218,26 +231,35 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		<div class="controls">
 			<button
 				type="button"
-				class={['key run', draft !== undefined && 'editing', !runner.busy && 'key--primary']}
+				class={['key', !runner.busy && 'key--primary']}
+				bind:this={runButton}
 				onclick={() => {
 					if (runner.busy) runner.stop();
 					else run();
 				}}
 			>
-				{runner.busy ? 'Stop' : 'Run'}
-				{#if draft !== undefined && !runner.busy}
-					<!-- The shortcut only works in the editor, which describes it to screen readers. -->
-					<kbd aria-hidden="true">
-						{#if isMac()}<CommandIcon />{:else}Ctrl{/if}<EnterIcon />
-					</kbd>
-				{/if}
+				{@render faces(runFace, 'Stop', runner.busy)}
 			</button>
-			{#if draft === undefined}
-				<button type="button" class="key" onclick={edit}>Edit</button>
-			{:else}
-				<button type="button" class="key" onclick={reset}>Reset</button>
-			{/if}
-			<p role="status">{message}</p>
+			<button
+				type="button"
+				class="key"
+				onclick={() => {
+					if (draft === undefined) edit();
+					else reset();
+				}}
+			>
+				{@render faces(editFace, 'Reset', draft !== undefined)}
+			</button>
+			<a
+				class="marimo"
+				rel="external noreferrer"
+				href={createMarimoUrl(code, runtime.requirements)}
+				title="Opens marimo.app"
+			>
+				<img src={marimoShield} alt="open in marimo" width="169" height="28" />
+				<ExternalIcon aria-hidden="true" />
+				<span class="visually-hidden">, on marimo.app, another site, which runs this code</span>
+			</a>
 			{#if version}
 				<div class="version">
 					<VersionNote {name} {version} used={runner.versions?.packages[version.requirement]} />
@@ -247,10 +269,9 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	{/if}
 
 	<div class="output">
-		<p>
-			{#if runtime.kind === 'recorded'}Recorded output. {runtime.reason}{:else if runtime.kind === 'example'}Not
-				run. {runtime.reason}{:else if !showsExpected}Output{:else if edited}Expected output of the
-				original code{:else}Expected output{/if}
+		<p role={runtime.kind === 'browser' ? 'status' : undefined}>
+			{#if notice && showsExpected}<span class="notice">{notice}</span>{/if}
+			{heading}
 		</p>
 		{#if !isExample && !(runner.error && !output)}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -272,6 +293,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.panel {
 		/* The panel is dark in both modes, and its output is lighter than its code. */
 		--color-scroll: color-mix(in oklab, var(--color-graphite-muted) 80%, transparent);
+		container-type: inline-size;
 		min-width: 0;
 		background: var(--color-graphite);
 		color: var(--color-graphite-ink);
@@ -296,7 +318,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		outline-color: var(--color-accent-2);
 		outline-offset: -2px;
 	}
-	.panel .key:focus-visible {
+	.panel :is(.key, .marimo):focus-visible {
 		outline-offset: 2px;
 	}
 	.controls {
@@ -306,24 +328,21 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		gap: var(--space-sm);
 		padding: 0 var(--space-lg) var(--space-lg);
 	}
-	.controls p {
-		flex: 1 1 14rem;
-		font-size: var(--text-sm);
-		color: var(--color-graphite-muted);
-	}
-	.controls p:empty {
-		flex: none;
-	}
 	.version {
 		flex-basis: 100%;
 	}
-	.run {
-		gap: var(--space-xs);
-		min-width: 5.5rem;
+	.faces {
+		display: grid;
+		justify-items: center;
 	}
-	/* Wide enough for the shortcut, so that nothing moves when Run becomes Stop. */
-	.editing {
-		min-width: 9rem;
+	.faces > span {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+		grid-area: 1 / 1;
+	}
+	.off {
+		visibility: hidden;
 	}
 	kbd {
 		display: inline-flex;
@@ -333,6 +352,16 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		border: var(--rule-hair) solid color-mix(in oklab, currentColor 45%, transparent);
 		border-radius: var(--radius-input);
 		font: 400 var(--text-xs) / 1 var(--font-outlier);
+	}
+	kbd span {
+		display: inline-flex;
+	}
+	.apple,
+	:global([data-apple]) .other {
+		display: none;
+	}
+	:global([data-apple]) .apple {
+		display: inline-flex;
 	}
 	.bar {
 		display: flex;
@@ -344,27 +373,20 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.marimo {
 		display: inline-flex;
 		align-items: center;
-		min-height: 44px;
-		margin-right: auto;
-		border-radius: var(--radius-input);
-		color: var(--color-marimo);
-		font: 500 var(--text-sm) / 1 var(--font-display);
-		text-decoration: none;
-		white-space: nowrap;
-	}
-	.marimo > span:first-child {
-		display: inline-flex;
-		align-items: center;
 		gap: var(--space-xs);
-		padding: var(--space-xs) var(--space-sm);
-		border: var(--rule-hair) solid color-mix(in oklab, currentColor 45%, transparent);
+		min-height: 44px;
+		margin-left: auto;
 		border-radius: var(--radius-input);
+		color: var(--color-graphite-muted);
 	}
 	.marimo:hover {
-		color: var(--color-marimo-hover);
+		color: var(--color-graphite-ink);
 	}
-	.marimo:hover > span:first-child {
-		border-color: currentColor;
+	/* The link gets its own line here, below Run. */
+	@container (max-width: 31rem) {
+		.marimo {
+			margin-left: 0;
+		}
 	}
 	.output {
 		padding: var(--space-md) var(--space-lg) var(--space-lg);
@@ -373,6 +395,11 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.output > p {
 		font-size: var(--text-sm);
 		color: var(--color-graphite-muted);
+	}
+	.notice {
+		display: block;
+		margin-bottom: var(--space-xs);
+		color: var(--color-graphite-ink);
 	}
 	.output img {
 		width: 100%;
@@ -390,9 +417,6 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		overflow-wrap: anywhere;
 	}
 	@media (hover: none) {
-		.editing {
-			min-width: 5.5rem;
-		}
 		kbd {
 			display: none;
 		}

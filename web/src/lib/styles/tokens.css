@@ -77,10 +77,6 @@
 	--color-mark-1: light-dark(oklch(54% 0.18 259), oklch(72% 0.15 258));
 	--color-mark-2: light-dark(oklch(78% 0.155 79), oklch(85% 0.14 85));
 	--color-key-face: light-dark(oklch(99.4% 0.003 250), oklch(30% 0.026 262));
-	/* marimo's brand colors for dark backgrounds, from frontend/src/css/globals.css in its repository.
-	   They are only used on graphite, which is dark in both modes. */
-	--color-marimo: oklch(80.4% 0.052 150);
-	--color-marimo-hover: oklch(85.6% 0.042 151);
 	/* Charts bring their own white background, so the plate behind them has to match it. */
 	--color-plate: oklch(100% 0 0);
 	--color-key-edge: light-dark(oklch(80% 0.016 254), oklch(10% 0.012 262));

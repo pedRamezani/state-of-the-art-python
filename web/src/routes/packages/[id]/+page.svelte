@@ -2,7 +2,7 @@
 	import type { PageProps } from './$types';
 	import DocsIcon from '~icons/lucide/book-open';
 	import GithubIcon from '~icons/simple-icons/github';
-	import PypiIcon from '~icons/simple-icons/pypi';
+	import PypiIcon from '~icons/file-icons/pypi';
 	import { resolve } from '$app/paths';
 	import InstallCommand from '#lib/components/InstallCommand.svelte';
 	import PackageMeta from '#lib/components/PackageMeta.svelte';

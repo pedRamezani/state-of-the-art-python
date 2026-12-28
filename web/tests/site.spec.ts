@@ -217,6 +217,66 @@ for (const [id, selector] of [
 	});
 }
 
+for (const [device, options] of [
+	['desktop', { viewport: { width: 1280, height: 900 } }],
+	['phone', { viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true }]
+] as const) {
+	test(`the buttons on a ${device} stay in place while editing and running`, async ({
+		browser,
+		baseURL
+	}) => {
+		const page = await browser.newPage({ ...options, ...(baseURL ? { baseURL } : {}) });
+		await page.goto('/packages/polars/');
+		await page.evaluate(() => document.fonts.ready);
+		const panel = page.getByRole('region', { name: 'Polars snippet' });
+		const measure = async (): Promise<number[][]> => {
+			// Buttons rise by a pixel under the pointer, which is not what this test is about.
+			await page.mouse.move(0, 0);
+			return panel.evaluate(async (element) => {
+				// The cursor of the editor blinks forever, so only wait for transitions.
+				const moving = element
+					.getAnimations({ subtree: true })
+					.filter((item) => item instanceof CSSTransition);
+				await Promise.all(moving.map((item) => item.finished));
+				const origin = element.getBoundingClientRect();
+				const selector = '.controls button.key, .controls .marimo, .faces > :not(.off)';
+				return [...element.querySelectorAll(selector)].map((item) => {
+					const { x, y, width, height } = item.getBoundingClientRect();
+					const top = y - origin.y;
+					// Labels differ in width and are centered, so only their line has to stay the same.
+					return (item.matches('.faces > *') ? [top] : [x - origin.x, top, width, height]).map(
+						Math.round
+					);
+				});
+			});
+		};
+		const idle = await measure();
+		expect(idle).toHaveLength(5);
+
+		await panel.getByRole('button', { name: 'Edit' }).click();
+		await expect(panel.getByRole('textbox')).toBeVisible();
+		expect(await measure()).toEqual(idle);
+		await panel.getByRole('button', { name: 'Run' }).click();
+		await expect(panel.getByRole('button', { name: 'Stop' })).toBeVisible();
+		expect(await measure()).toEqual(idle);
+		await panel.getByRole('button', { name: 'Stop' }).click();
+		await expect(page.getByText('Stopped.')).toBeVisible();
+		expect(await measure()).toEqual(idle);
+		await page.close();
+	});
+}
+
+test('the shortcut runs the code before it is edited, but not from the search', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByLabel('Search jobs and packages').press('ControlOrMeta+Enter');
+	await expect(page.getByText('Expected output')).toBeVisible();
+	await page.getByRole('heading', { level: 1 }).click();
+	await page.keyboard.press('ControlOrMeta+Enter');
+	await expect(page.getByText('Ran in your browser')).toBeVisible({ timeout: 60_000 });
+});
+
 test('a running snippet can be stopped', async ({ page }) => {
 	await page.goto('/packages/polars/');
 	await page.getByRole('button', { name: 'Edit' }).click();

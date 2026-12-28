@@ -16,7 +16,7 @@ A Python editor that looks like the highlighted snippet it replaces.
 	import { drawSelection, EditorView, keymap } from '@codemirror/view';
 	import { tags } from '@lezer/highlight';
 	import { docstrings } from '../docstrings';
-	import { isMac } from '../keyboard';
+	import { isApple } from '../keyboard';
 
 	/** Component properties. */
 	interface Props {
@@ -56,7 +56,7 @@ A Python editor that looks like the highlighted snippet it replaces.
 					docstrings,
 					EditorView.contentAttributes.of({
 						'aria-label': label,
-						'aria-description': `${isMac() ? 'Command' : 'Control'}+Enter runs the code. Tab indents. Press Escape, then Tab, to leave the editor.`
+						'aria-description': `${isApple() ? 'Command' : 'Control'}+Enter runs the code. Tab indents. Press Escape, then Tab, to leave the editor.`
 					}),
 					EditorView.updateListener.of((update) => {
 						if (update.docChanged) value = update.state.doc.toString();
