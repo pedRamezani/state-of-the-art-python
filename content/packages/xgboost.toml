@@ -1,0 +1,11 @@
+name = "XGBoost"
+summary = "Gradient-boosted trees on CPUs, NVIDIA GPUs and clusters."
+pypi = "xgboost"
+github = "dmlc/xgboost"
+docs = "https://xgboost.readthedocs.io/en/stable/"
+works_with = ["pandas", "polars", "scikit-learn"]
+built_with = ["C++"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["xgboost", "scikit-learn"]

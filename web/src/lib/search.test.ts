@@ -120,9 +120,33 @@ describe('the real catalog', () => {
 		['postgres', 'talk-to-a-database'],
 		['graph', 'draw-static-charts'],
 		['make a website', 'build-a-website'],
-		['panads', 'transform-tables-in-python']
+		['panads', 'transform-tables-in-python'],
+		['rag', 'scrape-pages-for-llms'],
+		['web app', 'build-a-website'],
+		['schema', 'validate-data'],
+		['timezone', 'work-with-dates'],
+		['time zones', 'work-with-dates'],
+		['image processing', 'process-images'],
+		['thumbnail', 'process-images'],
+		['caching', 'cache-results'],
+		['dashboard', 'build-a-dashboard'],
+		['streamlit', 'build-a-dashboard'],
+		['gradient boosting', 'train-gradient-boosted-trees'],
+		['xgboost', 'train-gradient-boosted-trees'],
+		['embeddings', 'search-by-meaning'],
+		['vector database', 'search-by-meaning'],
+		['retrieval', 'search-by-meaning'],
+		['retries', 'retry-failed-calls'],
+		['backoff', 'retry-failed-calls'],
+		['database migrations', 'migrate-a-database'],
+		['alembic', 'migrate-a-database'],
+		['database', 'talk-to-a-database']
 	])('answers "%s" with %s', (query, job) => {
 		expect(searchReal(query)[0]).toBe(job);
+	});
+
+	it('finds both jobs about retrieval for language models', () => {
+		expect(searchReal('rag')).toContain('search-by-meaning');
 	});
 
 	it.each([

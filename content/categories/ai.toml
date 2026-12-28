@@ -21,3 +21,19 @@ keywords = ["llm", "chatbot"]
 picks = ["pydantic-ai"]
 reason = "Typed tools and answers, works with many model providers, and can be tested without calling a model."
 reviewed = 2026-12-27
+
+[[jobs]]
+id = "search-by-meaning"
+title = "Search text by meaning"
+keywords = ["embedding", "semantic search", "vector database", "vector store", "similarity", "retrieval", "rag", "chroma", "faiss", "qdrant"]
+picks = ["sentence-transformers", "lancedb"]
+reason = "Do you need to create the vectors or to store them? Sentence Transformers turns text into vectors on your machine, and LanceDB stores and searches them without a server."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "pgvector"
+when = "If your data is already in PostgreSQL."
+
+[[jobs.alternatives]]
+package = "duckdb"
+when = "If your vectors are already in DuckDB or Parquet files, and few enough to compare them all."

@@ -1,0 +1,16 @@
+name = "OpenCV"
+summary = "Computer vision for pictures and video, such as finding shapes, faces and movement."
+pypi = "opencv-python"
+github = "opencv/opencv-python"
+docs = "https://docs.opencv.org/"
+works_with = ["numpy"]
+built_with = ["C++"]
+
+[license]
+name = "Apache-2.0"
+note = "Bundled parts have further licences, such as FFmpeg under the LGPL."
+url = "https://github.com/opencv/opencv-python/blob/4.x/LICENSE-3RD-PARTY.txt"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["opencv-python"]

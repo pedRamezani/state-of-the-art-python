@@ -1,0 +1,10 @@
+name = "Sentence Transformers"
+summary = "Turns text into vectors that are close together when the meaning is similar."
+pypi = "sentence-transformers"
+github = "huggingface/sentence-transformers"
+docs = "https://sbert.net/"
+works_with = ["lancedb", "pgvector", "pytorch"]
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs PyTorch and downloads a model."

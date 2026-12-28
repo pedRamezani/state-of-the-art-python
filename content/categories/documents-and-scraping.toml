@@ -52,3 +52,15 @@ when = "If you want selectors that survive changes to a site."
 [[jobs.alternatives]]
 package = "firecrawl"
 when = "If you would rather pay for a hosted service."
+
+[[jobs]]
+id = "process-images"
+title = "Resize and edit images"
+keywords = ["image processing", "picture", "photo", "thumbnail", "crop", "png", "jpeg", "pil"]
+picks = ["pillow"]
+reason = "Opens, changes and saves almost any image format, and most Python packages that handle pictures accept its images."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "opencv"
+when = "If a program should find something in the picture, or if you work with video."

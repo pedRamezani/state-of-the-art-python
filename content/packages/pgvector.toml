@@ -1,0 +1,13 @@
+name = "pgvector"
+summary = "Stores and searches vectors in PostgreSQL, from SQLAlchemy, Django and database drivers."
+pypi = "pgvector"
+github = "pgvector/pgvector-python"
+docs = "https://github.com/pgvector/pgvector-python#readme"
+works_with = ["django", "sqlalchemy"]
+
+[install]
+requirement = "pgvector sqlalchemy 'psycopg[binary]'"
+
+[snippet.runtime]
+kind = "example"
+reason = "It needs a PostgreSQL server with the pgvector extension."

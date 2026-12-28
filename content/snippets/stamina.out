@@ -1,0 +1,3 @@
+Retry 1: ConnectionError()
+Retry 2: TimeoutError()
+4 degrees

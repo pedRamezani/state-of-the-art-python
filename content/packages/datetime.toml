@@ -1,0 +1,8 @@
+name = "datetime"
+summary = "Dates and times in the standard library, with time zones from its zoneinfo module."
+docs = "https://docs.python.org/3/library/datetime.html"
+stdlib = true
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["tzdata"]

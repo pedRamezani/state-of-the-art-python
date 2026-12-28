@@ -47,6 +47,18 @@ package = "jupyterlab"
 when = "If your team or tools rely on .ipynb files."
 
 [[jobs]]
+id = "build-a-dashboard"
+title = "Build a data dashboard"
+keywords = ["dash", "gradio", "data app"]
+picks = ["streamlit"]
+reason = "A plain script becomes a page with filters and charts. The whole script runs again on every click, so cache the slow steps."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "marimo"
+when = "If it starts as a notebook, or should run in the reader's browser without a Python server."
+
+[[jobs]]
 id = "build-notebook-widgets"
 title = "Build notebook widgets"
 picks = ["anywidget"]

@@ -1,0 +1,15 @@
+name = "Streamlit"
+summary = "Turns a Python script into a web app with filters, tables and charts."
+pypi = "streamlit"
+github = "streamlit/streamlit"
+docs = "https://docs.streamlit.io/"
+works_with = ["altair", "pandas", "plotly", "polars"]
+built_with = ["TypeScript"]
+
+[snippet.figure]
+file = "streamlit.png"
+alt = "A page titled Temperatures: a filter with Oslo and Lisbon selected, the warmest and coldest value, and a line chart of both cities."
+
+[snippet.runtime]
+kind = "recorded"
+reason = "Streamlit starts its own web server."

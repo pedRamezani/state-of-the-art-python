@@ -1,0 +1,7 @@
+name = "functools"
+summary = "Tools for functions in the standard library, with a cache as a decorator."
+docs = "https://docs.python.org/3/library/functools.html"
+stdlib = true
+
+[snippet.runtime]
+kind = "browser"

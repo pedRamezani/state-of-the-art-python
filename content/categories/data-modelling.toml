@@ -36,3 +36,15 @@ keywords = ["configuration", "config", "dotenv", "env"]
 picks = ["pydantic-settings"]
 reason = "The app fails at startup, with a clear message, when a setting is missing or wrong."
 reviewed = 2026-12-27
+
+[[jobs]]
+id = "work-with-dates"
+title = "Work with dates and time zones"
+keywords = ["timezone", "tz", "utc", "dst", "daylight saving", "zoneinfo", "calendar", "timestamp", "pendulum"]
+picks = ["whenever"]
+reason = "Adds hours correctly when clocks change, and a type checker can tell apart times with and without a zone. Its version is still below 1.0."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "datetime"
+when = "If you want no dependencies, and do your arithmetic in UTC."

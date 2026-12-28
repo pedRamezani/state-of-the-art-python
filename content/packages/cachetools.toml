@@ -1,0 +1,9 @@
+name = "cachetools"
+summary = "Caches in memory that limit the size or the age of their entries."
+pypi = "cachetools"
+github = "tkem/cachetools"
+docs = "https://cachetools.readthedocs.io/en/stable/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["cachetools"]
