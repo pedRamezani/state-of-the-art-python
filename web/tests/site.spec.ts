@@ -65,6 +65,21 @@ test('a chosen installer survives a reload and applies to every package', async 
 	await expect(chosen).toHaveText('pip');
 });
 
+test('a long command can be read with the keyboard', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.goto('/packages/pixi/');
+	await page.getByRole('button', { name: 'Windows' }).click();
+	const command = page.getByLabel('Command');
+	const hidden = (): Promise<number> =>
+		command.evaluate((element) =>
+			Math.round(element.scrollWidth - element.clientWidth - element.scrollLeft)
+		);
+	expect(await hidden()).toBeGreaterThan(0);
+	await command.focus();
+	for (let press = 0; press < 30; press++) await page.keyboard.press('ArrowRight');
+	await expect.poll(hidden).toBeLessThanOrEqual(1);
+});
+
 test('an alternative names and links the picks', async ({ page }) => {
 	await page.goto('/packages/mypy/');
 	const use = page.getByRole('listitem').filter({ hasText: 'An alternative to' });

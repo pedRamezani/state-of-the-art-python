@@ -57,6 +57,13 @@ body {
 	}
 }
 
+/* A quiet scroll bar for code that is wider than its box. */
+.slim-scroll {
+	overflow-x: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-scroll) transparent;
+}
+
 a {
 	text-decoration-color: var(--color-rule-2);
 }

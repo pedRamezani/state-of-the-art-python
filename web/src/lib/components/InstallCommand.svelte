@@ -49,7 +49,7 @@ Commands that install a package, with a choice of installer and a copy button.
 		</div>
 		<div class="command cut">
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<pre tabindex="0" aria-label="Command">{current.command}</pre>
+			<pre class="slim-scroll" tabindex="0" aria-label="Command">{current.command}</pre>
 			<button type="button" class="key" onclick={copy}>Copy</button>
 		</div>
 		<p role="status">{status}</p>
@@ -99,7 +99,6 @@ Commands that install a package, with a choice of installer and a copy button.
 	}
 	pre {
 		margin: 0;
-		overflow-x: auto;
 		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
 	}
 	p {
