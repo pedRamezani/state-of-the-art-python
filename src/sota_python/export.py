@@ -51,6 +51,7 @@ def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
             stdlib=package.stdlib,
             built_with=package.built_with,
             install=_list_install_commands(package),
+            install_note=package.install.note,
             license=_describe_license(package, snapshot.packages.get(package.id)),
             works_with=_find_companions(content, package.id),
             snippet=content.snippets[package.id],

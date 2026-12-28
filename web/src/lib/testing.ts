@@ -20,6 +20,7 @@ function createPackage(id: string): CatalogPackage {
 			{ label: 'uv', command: `uv add ${id}` },
 			{ label: 'pip', command: `pip install ${id}` }
 		],
+		install_note: null,
 		license: { name: 'MIT', note: null, url: null },
 		works_with: [],
 		snippet: {

@@ -58,6 +58,9 @@
 							text={group.command}
 							name="command for {stack.title}, {HEADINGS[group.kind].toLowerCase()}"
 						/>
+						{#each group.items as { package: { id, install_note } } (id)}
+							{#if install_note}<p>{install_note}</p>{/if}
+						{/each}
 					</div>
 				{/each}
 			</div>

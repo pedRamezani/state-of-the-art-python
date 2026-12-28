@@ -56,6 +56,7 @@ docs = "https://example.com/beta"
 kind = "dev"
 requirement = "'beta[all]'"
 then = "beta setup"
+note = "On macOS, also run: brew install shell"
 
 [snippet]
 language = "shell"

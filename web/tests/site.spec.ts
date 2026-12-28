@@ -93,6 +93,11 @@ test('a long command can be read with the keyboard', async ({ page }) => {
 	await expect.poll(hidden).toBeLessThanOrEqual(1);
 });
 
+test('a package page says what else one system needs', async ({ page }) => {
+	await page.goto('/packages/lightgbm/');
+	await expect(page.getByText(/^On macOS, .* brew install libomp$/)).toBeVisible();
+});
+
 test('an alternative names and links the picks', async ({ page }) => {
 	await page.goto('/packages/mypy/');
 	const use = page.getByRole('listitem').filter({ hasText: 'An alternative to' });

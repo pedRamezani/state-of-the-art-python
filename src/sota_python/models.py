@@ -158,6 +158,7 @@ class InstallSpec(StrictModel):
         script: Installer command for packages with their own installer. For macOS and Linux if there is a Windows one.
         script_windows: Installer command for Windows, if it differs.
         then: Command to run after installing, such as downloading a browser.
+        note: What else one system needs, such as a system library on macOS.
     """
 
     kind: InstallKind = "dependency"
@@ -165,6 +166,7 @@ class InstallSpec(StrictModel):
     script: str | None = Field(default=None, min_length=1)
     script_windows: str | None = Field(default=None, min_length=1)
     then: str | None = Field(default=None, min_length=1)
+    note: str | None = Field(default=None, min_length=1)
 
 
 class LicenseSpec(StrictModel):
@@ -375,6 +377,7 @@ class CatalogPackage(StrictModel):
         stdlib: Whether the package ships with Python.
         built_with: Languages besides Python that do the heavy lifting.
         install: Ways to install it, the recommended one first. Empty for the standard library.
+        install_note: What else one system needs to install it.
         license: Its license, or ``None`` for the standard library.
         works_with: Slugs of packages it combines well with, in both directions.
         snippet: The snippet and its expected output.
@@ -390,6 +393,7 @@ class CatalogPackage(StrictModel):
     stdlib: bool
     built_with: tuple[Language, ...]
     install: tuple[InstallCommand, ...]
+    install_note: str | None
     license: License | None
     works_with: tuple[Slug, ...]
     snippet: Snippet

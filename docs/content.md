@@ -66,6 +66,7 @@ requirement = "'scrapling[fetchers]'"
 then = "scrapling install"      # a command to run afterwards
 script = "curl ... | sh"        # for packages with their own installer
 script_windows = "irm ... | iex" # if Windows needs another command
+note = "On macOS, ..."          # what else one system needs, such as a system library
 ```
 
 ### Licenses

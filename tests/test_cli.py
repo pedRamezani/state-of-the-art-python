@@ -56,6 +56,7 @@ def test_export_writes_catalog_and_schema(content_root: Path, tmp_path: Path) ->
     assert (output / "figures/alpha.svg").exists()
     assert [item["command"] for item in alpha["install"]] == ["uv add alpha", "pip install alpha"]
     assert beta["install"][0]["command"] == "uv add --dev 'beta[all]'\nuv run beta setup"
+    assert (alpha["install_note"], beta["install_note"]) == (None, "On macOS, also run: brew install shell")
     assert gamma["install"] == []
     assert (alpha["works_with"], beta["works_with"]) == (["beta"], ["alpha"])
     assert (gamma["pypi_url"], gamma["github_url"], gamma["snippet"]["output"]) == (None, None, None)
