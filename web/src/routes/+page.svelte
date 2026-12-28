@@ -328,6 +328,12 @@
 		gap: var(--space-md);
 		padding-block: var(--space-2xl);
 	}
+	/* From here, the page margin has room for the list, the gap and 24px to the edge of the window. */
+	@media (min-width: 119rem) {
+		.browser {
+			margin-left: calc(-15rem - var(--gap-columns));
+		}
+	}
 	@media (max-width: 40rem) {
 		form {
 			/* Shows more results, but keeps the box below the scroll padding, or typing would scroll. */

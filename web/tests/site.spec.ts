@@ -148,22 +148,56 @@ test('each category shows how many of its jobs match', async ({ page }) => {
 	);
 });
 
-test('a category picked far down the page shows the start of its jobs', async ({ page }) => {
-	await page.goto('/');
-	const categories = page.getByRole('navigation', { name: 'Categories' });
-	await page.locator('#jobs h3').nth(20).scrollIntoViewIfNeeded();
-	const link = categories.getByRole('link', { name: 'Testing' });
-	await expect(link).toBeInViewport();
-	const before = await link.boundingBox();
-	await link.click();
-	await expect(page.locator('#jobs h2.category')).toHaveText('Testing');
-	await expect(page.locator('#jobs h2.category')).toBeInViewport({ ratio: 1 });
-	await expect(page.getByLabel('Search jobs and packages')).toBeInViewport({ ratio: 1 });
-	expect(await link.boundingBox()).toEqual(before);
-	const position = await page.evaluate(() => scrollY);
-	await page.getByLabel('Search jobs and packages').click();
-	await page.keyboard.type('t');
-	expect(await page.evaluate(() => scrollY)).toBe(position);
+for (const width of [1280, 1920]) {
+	test(`a category picked far down a ${width} px page shows the start of its jobs`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/');
+		const categories = page.getByRole('navigation', { name: 'Categories' });
+		await page.locator('#jobs h3').nth(20).scrollIntoViewIfNeeded();
+		const link = categories.getByRole('link', { name: 'Testing' });
+		await expect(link).toBeInViewport();
+		const before = await link.boundingBox();
+		await link.click();
+		await expect(page.locator('#jobs h2.category')).toHaveText('Testing');
+		await expect(page.locator('#jobs h2.category')).toBeInViewport({ ratio: 1 });
+		await expect(page.getByLabel('Search jobs and packages')).toBeInViewport({ ratio: 1 });
+		expect(await link.boundingBox()).toEqual(before);
+		const position = await page.evaluate(() => scrollY);
+		await page.getByLabel('Search jobs and packages').click();
+		await page.keyboard.type('t');
+		expect(await page.evaluate(() => scrollY)).toBe(position);
+	});
+}
+
+test('a big screen puts the categories in the margin', async ({ page }) => {
+	const measure = (selector: string): Promise<{ left: number; right: number }> =>
+		page
+			.locator(selector)
+			.first()
+			.evaluate((element) => {
+				const { left, right } = element.getBoundingClientRect();
+				return { left, right };
+			});
+	for (const width of [1904, 1920, 2560]) {
+		await page.setViewportSize({ width, height: 1000 });
+		await page.goto('/');
+		const heading = await measure('#jobs-title');
+		const rows = await measure('#jobs .jobs');
+		const list = await measure('#category-picker');
+		expect(rows.left).toBeCloseTo(heading.left, 0);
+		expect((await measure('#jobs form')).left).toBeCloseTo(heading.left, 0);
+		// The rows are centred, so they have the full width of the content.
+		expect(rows.right).toBeCloseTo(width - rows.left, 0);
+		expect(list.left).toBeGreaterThanOrEqual(24);
+		expect(list.right).toBeLessThan(rows.left);
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+			)
+		).toBe(0);
+	}
 });
 
 test('a phone shows the categories behind one button', async ({ page }) => {
