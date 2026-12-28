@@ -1,6 +1,6 @@
 <!--
 @component
-Jobs with their pick, the reason and the alternatives.
+Jobs with their pick, the reason and the alternatives. Each title links to the page of the job.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
@@ -20,7 +20,7 @@ Jobs with their pick, the reason and the alternatives.
 	{#each jobs as job (job.id)}
 		<li id={job.id}>
 			<div class="task">
-				<h3>{job.title}</h3>
+				<h3><a href={resolve('/jobs/[id]', { id: job.id })}>{job.title}</a></h3>
 				<p class="reason">{job.reason}</p>
 			</div>
 			<div class="picks">

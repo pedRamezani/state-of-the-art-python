@@ -8,6 +8,7 @@ import { readFragment, writeFragment } from '../share';
 import { testCatalog } from '../testing';
 import type { Snippet } from '../data/types';
 import { EditorView } from '@codemirror/view';
+import CodeExample from './CodeExample.svelte';
 import InstallCommand from './InstallCommand.svelte';
 import KnownPackage from './KnownPackage.svelte';
 import JobList from './JobList.svelte';
@@ -47,11 +48,35 @@ describe('KnownPackage', () => {
 });
 
 describe('JobList', () => {
-	it('links picks and alternatives, and hides empty alternatives', () => {
+	it('links jobs, picks and alternatives, and hides empty alternatives', () => {
 		render(JobList, { jobs });
+		expect(screen.getByRole('link', { name: 'Transform tables' })).toHaveAttribute(
+			'href',
+			'/jobs/transform'
+		);
 		expect(screen.getByRole('link', { name: 'ALPHA' })).toHaveAttribute('href', '/packages/alpha');
 		expect(screen.getByText('You prefer SQL.')).toBeVisible();
 		expect(screen.getAllByText('Consider instead')).toHaveLength(1);
+	});
+});
+
+describe('CodeExample', () => {
+	it('copies the code, and says what its package page adds', async () => {
+		const writeText = vi.fn(() => Promise.resolve());
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
+		const props = { id: 'alpha', name: 'Alpha', code: snippet.code, html };
+		const { rerender } = render(CodeExample, { ...props, kind: 'browser' });
+		await fireEvent.click(screen.getByRole('button', { name: 'Copy the Alpha code' }));
+		expect(writeText).toHaveBeenCalledWith(snippet.code);
+		vi.unstubAllGlobals();
+		for (const [kind, name] of [
+			['browser', 'Run or edit it in your browser on the Alpha page'],
+			['recorded', 'See its recorded output on the Alpha page'],
+			['example', 'See why it was not run on the Alpha page']
+		] as const) {
+			await rerender({ kind });
+			expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/packages/alpha');
+		}
 	});
 });
 

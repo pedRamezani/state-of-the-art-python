@@ -13,7 +13,10 @@ for (const path of [
 	'/packages/marker/',
 	'/packages/pytorch/',
 	'/packages/logging/',
-	'/categories/dataframes/'
+	'/categories/dataframes/',
+	'/jobs/check-types/',
+	'/jobs/compute-with-arrays/',
+	'/jobs/search-by-meaning/'
 ]) {
 	test(`${path} is accessible and fits a phone`, async ({ page }) => {
 		await page.goto(path);
@@ -31,7 +34,8 @@ for (const path of [
 	'/?q=beautifulsoup',
 	'/packages/altair/',
 	'/packages/uv/',
-	'/categories/dataframes/'
+	'/categories/dataframes/',
+	'/jobs/check-types/'
 ]) {
 	test(`${path} is accessible in dark mode`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark' });
@@ -136,6 +140,37 @@ test.describe('without JavaScript', () => {
 			await expect(page).toHaveURL('/categories/testing/');
 		});
 	}
+});
+
+for (const category of catalog.categories) {
+	test(`the jobs in ${category.title} link to their own pages`, async ({ page, request }) => {
+		await page.goto(`/categories/${category.id}/`);
+		for (const job of category.jobs) {
+			// Old links point at the section of the job.
+			const link = page.locator(`#${job.id}`).getByRole('link', { name: job.title, exact: true });
+			await expect(link).toHaveAttribute('href', new RegExp(`/jobs/${job.id}/?$`));
+			expect((await request.get(`/jobs/${job.id}/`)).status()).toBe(200);
+		}
+	});
+}
+
+test('a job page compares its packages and leaves running to their pages', async ({ page }) => {
+	await page.goto('/packages/pandas/');
+	await page.getByRole('link', { name: 'Transform tables in Python code' }).click();
+	await expect(page).toHaveURL(/\/jobs\/transform-tables-in-python\/$/);
+	await expect(page).toHaveTitle(/^Transform tables in Python code: Polars \|/);
+	await expect(page.locator('meta[name=description]')).toHaveAttribute(
+		'content',
+		/^Our pick is Polars\. .+ Compared with pandas and DuckDB\.$/
+	);
+	await expect(page.getByText(/^Reviewed \d+ \w+ \d{4}$/)).toBeVisible();
+	await expect(page.getByText('Consider instead')).toHaveCount(2);
+	await expect(page.getByRole('article')).toHaveCount(3);
+	await expect(page.getByRole('button', { name: 'Run', exact: true })).toHaveCount(0);
+	await page
+		.getByRole('link', { name: 'Run or edit it in your browser on the pandas page' })
+		.click();
+	await expect(page).toHaveURL(/\/packages\/pandas\/$/);
 });
 
 test('each category shows how many of its jobs match', async ({ page }) => {

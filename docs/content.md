@@ -21,9 +21,11 @@ package = "polars"
 when = "If this situation applies to you."
 ```
 
+`id` is also the address of the job's own page, `/jobs/<id>/`. It has to be unique across all categories, and a later change breaks links to the page.
+
 If there is no clear winner, list two picks and use `reason` for the question that decides between them.
 
-`reviewed` is the day somebody last checked that the picks, the reason and the alternatives still hold. Package pages show it. Set it to today when you add a job or have checked it again, even if nothing changed, but not for a mere rewording. `make content-check` lists the jobs whose review is more than a year old, without failing.
+`reviewed` is the day somebody last checked that the picks, the reason and the alternatives still hold. The pages of the job and its packages show it. Set it to today when you add a job or have checked it again, even if nothing changed, but not for a mere rewording. `make content-check` lists the jobs whose review is more than a year old, without failing.
 
 The search looks at titles, package names, summaries and reasons. If readers would use another word, add it above the alternatives. Keywords are not shown:
 
