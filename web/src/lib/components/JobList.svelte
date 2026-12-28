@@ -56,11 +56,14 @@ Jobs with their pick, the reason and the alternatives.
 		padding: 0;
 		list-style: none;
 	}
+	.jobs {
+		container-type: inline-size;
+	}
 	.jobs > li {
 		display: grid;
-		grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr);
-		gap: var(--space-lg) var(--gap-columns);
-		padding-block: var(--space-xl);
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-md) var(--gap-columns);
+		padding-block: var(--space-lg);
 		border-top: var(--rule-hair) solid var(--color-rule);
 	}
 	.reason {
@@ -102,11 +105,28 @@ Jobs with their pick, the reason and the alternatives.
 		font-size: var(--text-sm);
 		color: var(--color-ink-2);
 	}
-	@media (max-width: 60rem) {
+	@container (width >= 36rem) {
 		.jobs > li {
-			grid-template-columns: minmax(0, 1fr);
-			gap: var(--space-md);
-			padding-block: var(--space-lg);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--space-lg) var(--gap-columns);
+			padding-block: var(--space-xl);
+		}
+		.task:has(~ .alternatives) {
+			grid-row: span 2;
+		}
+		.alternatives {
+			grid-column: 2;
+		}
+	}
+	@container (width >= 54rem) {
+		.jobs > li {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.task:has(~ .alternatives) {
+			grid-row: auto;
+		}
+		.alternatives {
+			grid-column: 3;
 		}
 	}
 </style>

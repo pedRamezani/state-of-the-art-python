@@ -111,8 +111,205 @@ test('filters are kept in the address', async ({ page }) => {
 	await expect(page.getByText('No job matches these filters.')).toBeVisible();
 	await page.getByRole('button', { name: 'Show all jobs' }).click();
 	await expect(page).toHaveURL('/');
-	await page.getByLabel('Category').selectOption('dataframes');
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	const link = categories.getByRole('link', { name: 'Dataframes and data' });
+	await link.click();
 	await expect(page).toHaveURL('/?category=dataframes');
+	await expect(link).toHaveAttribute('aria-current', 'true');
+	await expect(page.locator('#jobs h2.category')).toHaveText('Dataframes and data');
+	await categories.getByRole('link', { name: 'All categories' }).click();
+	await expect(page).toHaveURL('/');
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	for (const width of [1280, 375]) {
+		test(`a category link opens the page of the category at ${width} px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto('/');
+			if (width === 375) await page.getByRole('button', { name: /^Category:/ }).click();
+			await page
+				.getByRole('navigation', { name: 'Categories' })
+				.getByRole('link', { name: 'Testing' })
+				.click();
+			await expect(page).toHaveURL('/categories/testing/');
+		});
+	}
+});
+
+test('each category shows how many of its jobs match', async ({ page }) => {
+	await page.goto('/');
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	const jobs = catalog.categories.map((category) => category.jobs.length);
+	const total = jobs.reduce((sum, count) => sum + count, 0);
+	await expect(categories.getByRole('link').first()).toHaveAccessibleName(
+		`All categories ${total} jobs`
+	);
+	await page.getByLabel('Search jobs and packages').fill('charts');
+	const matches = await page.locator('#jobs h3').count();
+	expect(matches).toBeLessThan(total);
+	await expect(categories.getByRole('link').first()).toHaveAccessibleName(
+		`All categories ${matches} jobs`
+	);
+	await expect(categories.getByRole('link', { name: 'Logging' })).toHaveAccessibleName(
+		'Logging 0 jobs'
+	);
+});
+
+for (const width of [1280, 1920]) {
+	test(`a category picked far down a ${width} px page shows the start of its jobs`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/');
+		const categories = page.getByRole('navigation', { name: 'Categories' });
+		await page.locator('#jobs h3').nth(20).scrollIntoViewIfNeeded();
+		const link = categories.getByRole('link', { name: 'Testing' });
+		await expect(link).toBeInViewport();
+		const before = await link.boundingBox();
+		await link.click();
+		await expect(page.locator('#jobs h2.category')).toHaveText('Testing');
+		await expect(page.locator('#jobs h2.category')).toBeInViewport({ ratio: 1 });
+		await expect(page.getByLabel('Search jobs and packages')).toBeInViewport({ ratio: 1 });
+		expect(await link.boundingBox()).toEqual(before);
+		const position = await page.evaluate(() => scrollY);
+		await page.getByLabel('Search jobs and packages').click();
+		await page.keyboard.type('t');
+		expect(await page.evaluate(() => scrollY)).toBe(position);
+	});
+}
+
+test('a big screen puts the categories in the margin', async ({ page }) => {
+	const measure = (selector: string): Promise<{ left: number; right: number }> =>
+		page
+			.locator(selector)
+			.first()
+			.evaluate((element) => {
+				const { left, right } = element.getBoundingClientRect();
+				return { left, right };
+			});
+	for (const width of [1904, 1920, 2560]) {
+		await page.setViewportSize({ width, height: 1000 });
+		await page.goto('/');
+		const heading = await measure('#jobs-title');
+		const rows = await measure('#jobs .jobs');
+		const list = await measure('#category-picker');
+		expect(rows.left).toBeCloseTo(heading.left, 0);
+		expect((await measure('#jobs form')).left).toBeCloseTo(heading.left, 0);
+		// The rows are centred, so they have the full width of the content.
+		expect(rows.right).toBeCloseTo(width - rows.left, 0);
+		expect(list.left).toBeGreaterThanOrEqual(24);
+		expect(list.right).toBeLessThan(rows.left);
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+			)
+		).toBe(0);
+	}
+});
+
+test('a phone shows the categories behind one button', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	await page.goto('/');
+	const button = page.getByRole('button', { name: /^Category:/ });
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	await expect(button).toHaveAccessibleName('Category: All categories');
+	await expect(categories).toBeHidden();
+	await button.focus();
+	const box = await button.boundingBox();
+
+	await page.keyboard.press('Enter');
+	await expect(categories).toBeVisible();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	await page.keyboard.press('Escape');
+	await expect(categories).toBeHidden();
+	await expect(button).toBeFocused();
+
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('Tab');
+	await expect(categories.getByRole('link').first()).toBeFocused();
+	await categories.getByRole('link', { name: 'Science and machine learning' }).click();
+	await expect(categories).toBeHidden();
+	await expect(page).toHaveURL('/?category=science');
+	await expect(button).toHaveAccessibleName('Category: Science and machine learning');
+	await expect(button).toBeFocused();
+	expect(await button.boundingBox()).toEqual(box);
+	await expect(page.locator('#jobs h2.category')).toBeInViewport();
+});
+
+for (const [device, height] of [
+	['desktop', 800],
+	['phone', 667]
+] as const) {
+	test(`a shared filter opens at the results on a ${device}`, async ({ page }) => {
+		await page.setViewportSize({ width: device === 'phone' ? 375 : 1280, height });
+		for (const path of ['/?q=charts', '/?category=logging']) {
+			await page.goto(path);
+			await expect(page.locator('#jobs h3').first()).toBeInViewport();
+			await expect(page.getByLabel('Search jobs and packages')).toBeInViewport();
+			const position = await page.evaluate(() => scrollY);
+			await page.keyboard.press('Tab');
+			await expect(page.getByLabel('Search jobs and packages')).toBeFocused();
+			await page.keyboard.type('x');
+			expect(await page.evaluate(() => scrollY)).toBe(position);
+		}
+	});
+}
+
+for (const path of ['/', '/?category=unknown', '/?q=charts#code=damaged']) {
+	test(`${path} opens at the top`, async ({ page }) => {
+		await page.goto(path);
+		await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeEnabled();
+		expect(await page.evaluate(() => scrollY)).toBe(0);
+	});
+}
+
+test('the scroll position survives a reload and a visit to a package', async ({ page }) => {
+	const position = (): Promise<number> => page.evaluate(() => scrollY);
+	await page.goto('/?category=dataframes');
+	const link = page.locator('#jobs .pick a').nth(2);
+	await expect.poll(position).toBeGreaterThan(0);
+	await link.evaluate((element) => {
+		element.scrollIntoView({ block: 'center' });
+	});
+	const before = await position();
+
+	await link.click();
+	await expect(page).toHaveURL(/packages/);
+	await page.goBack();
+	await expect(link).toBeInViewport();
+	expect(await position()).toBeCloseTo(before, -1);
+
+	await page.reload();
+	await expect(page.locator('#jobs h2.category')).toHaveCount(1);
+	expect(await position()).toBeCloseTo(before, -1);
+
+	await page.evaluate(() => {
+		scrollTo(0, 0);
+	});
+	await page.reload();
+	await expect(page.locator('#jobs h2.category')).toHaveCount(1);
+	expect(await position()).toBe(0);
+});
+
+test('the filters stay in place when the list gets shorter', async ({ page }) => {
+	await page.goto('/');
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	const link = categories.getByRole('link', { name: 'Logging' });
+	await categories.evaluate((element) => {
+		element.scrollIntoView();
+	});
+	const before = await link.boundingBox();
+	await link.click();
+	await expect(page.locator('#jobs h2.category')).toHaveCount(1);
+	expect(await link.boundingBox()).toEqual(before);
+	const search = page.getByLabel('Search jobs and packages');
+	await search.focus();
+	const box = await search.boundingBox();
+	await search.pressSequentially('nothing matches');
+	await expect(page.getByText('No job matches these filters.')).toBeVisible();
+	expect(await search.boundingBox()).toEqual(box);
 });
 
 test('a search lists the best match first and compares a known package with the pick', async ({

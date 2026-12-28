@@ -45,6 +45,14 @@ describe('searchJobs', () => {
 		expect(search('')).toEqual(['transform', 'query', 'fetch']);
 	});
 
+	it('counts the matches in every category, whichever one is searched', () => {
+		for (const query of ['', 'charts', 'nothing matches this']) {
+			const { counts } = run(query, 'testing', realCatalog);
+			for (const { id } of realCatalog.categories)
+				expect(counts[id]).toBe(run(query, id, realCatalog).jobs.length);
+		}
+	});
+
 	it('limits results to a category', () => {
 		expect(search('', 'web')).toEqual(['fetch']);
 		expect(search('beta', 'web')).toEqual([]);

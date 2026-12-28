@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import type { PageProps } from './$types';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import CategoryPicker from '#lib/components/CategoryPicker.svelte';
 	import JobList from '#lib/components/JobList.svelte';
 	import KnownPackage from '#lib/components/KnownPackage.svelte';
 	import ReleaseField from '#lib/components/ReleaseField.svelte';
@@ -13,13 +15,16 @@
 
 	let query = $state('');
 	let categoryId = $state('');
-	const results = $derived(searchJobs(data.categories, data.known, query, categoryId));
+	let section: HTMLElement;
+	let form: HTMLFormElement;
+	let browser: HTMLElement;
+	let results: HTMLElement;
+	const found = $derived(searchJobs(data.categories, data.known, query, categoryId));
+	const count = $derived(found.jobs.length);
 	const elsewhere = $derived(
-		categoryId && results.jobs.length === 0
-			? searchJobs(data.categories, data.known, query, '').jobs.length
-			: 0
+		count === 0 ? Object.values(found.counts).reduce((sum, matches) => sum + matches, 0) : 0
 	);
-	const count = $derived(results.jobs.length);
+	const categoryTitle = $derived(data.categories.find(({ id }) => id === categoryId)?.title);
 	const requestUrl = $derived(
 		`${REPOSITORY_URL}/issues/new?title=${encodeURIComponent(`Missing job: ${query.trim()}`)}`
 	);
@@ -30,6 +35,40 @@
 		const wanted = parameters.get('category') ?? '';
 		if (data.categories.some((category) => category.id === wanted)) categoryId = wanted;
 	});
+
+	afterNavigate(({ type }) => {
+		const isFiltered = query.trim() !== '' || categoryId !== '';
+		// A fragment names its own target, and a reader who already scrolled stays there.
+		if (!isFiltered || location.hash || scrollY > 0 || isReturning(type)) return;
+		void tick().then(() => {
+			form.scrollIntoView();
+			// Tab and screen readers continue from the search, as after a link to its heading.
+			section.focus({ preventScroll: true });
+		});
+	});
+
+	/**
+	 * Check whether the reader has been on this page before, so that it keeps its scroll position.
+	 *
+	 * @param type How SvelteKit got to this page.
+	 * @returns True after going back or forward, and after a reload.
+	 */
+	function isReturning(type: string): boolean {
+		if (type !== 'enter') return type === 'popstate';
+		const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+		return entry !== undefined && entry.type !== 'navigate';
+	}
+
+	/**
+	 * Filter by a category. Far down the page, go back to where the new results start.
+	 *
+	 * @param id The category, or an empty string for all of them.
+	 */
+	function selectCategory(id: string): void {
+		categoryId = id;
+		updateAddress();
+		if (results.getBoundingClientRect().top < 0) browser.scrollIntoView();
+	}
 
 	/** Keep the address in step with the filters, so that a filtered list can be shared. */
 	function updateAddress(): void {
@@ -85,71 +124,92 @@
 	<ReleaseField releases={data.releases} now={data.updatedAt} />
 {/if}
 
-<section id="jobs" class="container catalogue" aria-labelledby="jobs-title">
+<section
+	bind:this={section}
+	id="jobs"
+	class="container catalogue"
+	aria-labelledby="jobs-title"
+	tabindex="-1"
+>
 	<h2 id="jobs-title">What do you need to do?</h2>
 	<p class="caveat">
 		The picks are opinions and a starting point. Your project may need something else.
 	</p>
-	<form
-		role="search"
-		onsubmit={(event) => {
-			event.preventDefault();
-		}}
-	>
-		<label class="search">
-			<span>Search jobs and packages</span>
-			<input type="search" name="q" autocomplete="off" bind:value={query} oninput={updateAddress} />
-		</label>
-		<label>
-			<span>Category</span>
-			<select name="category" bind:value={categoryId} onchange={updateAddress}>
-				<option value="">All categories</option>
-				{#each data.categories as category (category.id)}
-					<option value={category.id}>{category.title}</option>
-				{/each}
-			</select>
-		</label>
-		<p role="status">{count} {count === 1 ? 'job' : 'jobs'}</p>
-	</form>
-
-	{#if query.trim() === ''}
-		{#each data.categories.filter(({ id }) => !categoryId || id === categoryId) as category (category.id)}
-			<section aria-labelledby="category-{category.id}">
-				<h2 class="category" id="category-{category.id}">
-					<a href={resolve('/categories/[id]', { id: category.id })}>{category.title}</a>
-				</h2>
-				<JobList jobs={category.jobs} />
-			</section>
-		{/each}
-	{:else if count > 0}
-		{#if results.isApproximate}
-			<p class="note">Nothing is spelled exactly like that. These are close matches.</p>
-		{/if}
-		{#each results.comparisons as comparison (comparison.known.id)}
-			<KnownPackage {...comparison} />
-		{/each}
-		<div class="ranked"><JobList jobs={results.jobs} /></div>
-	{:else}
-		<div class="empty">
-			<p>No job matches these filters.</p>
-			<div class="actions">
-				{#if elsewhere > 0}
-					<button type="button" class="key" onclick={searchEverywhere}>
-						Search all categories
-					</button>
-				{/if}
-				<button type="button" class="key" onclick={clear}>Show all jobs</button>
-			</div>
-			<p>
-				Is a job missing?
-				<a rel="external" href={requestUrl}>Request it on GitHub</a>
+	<div bind:this={browser} class="browser">
+		<form
+			bind:this={form}
+			role="search"
+			onsubmit={(event) => {
+				event.preventDefault();
+			}}
+		>
+			<label class="search">
+				<span>Search jobs and packages</span>
+				<input
+					type="search"
+					name="q"
+					autocomplete="off"
+					bind:value={query}
+					oninput={updateAddress}
+				/>
+			</label>
+			<p role="status">
+				{count}
+				{count === 1 ? 'job' : 'jobs'}
+				{#if categoryTitle}<span class="visually-hidden">in {categoryTitle}</span>{/if}
 			</p>
+		</form>
+
+		<div class="side">
+			<CategoryPicker
+				categories={data.categories}
+				counts={found.counts}
+				selected={categoryId}
+				onselect={selectCategory}
+			/>
 		</div>
-		{#if results.suggestions.length > 0 && elsewhere === 0}
-			<p class="note">These match part of your search:</p>
-			<div class="ranked"><JobList jobs={results.suggestions} /></div>
-		{/if}
-	{/if}
+
+		<div bind:this={results} class="results">
+			{#if query.trim() === ''}
+				{#each data.categories.filter(({ id }) => !categoryId || id === categoryId) as category (category.id)}
+					<section aria-labelledby="category-{category.id}">
+						<h2 class="category" id="category-{category.id}">
+							<a href={resolve('/categories/[id]', { id: category.id })}>{category.title}</a>
+						</h2>
+						<JobList jobs={category.jobs} />
+					</section>
+				{/each}
+			{:else if count > 0}
+				{#if found.isApproximate}
+					<p class="note">Nothing is spelled exactly like that. These are close matches.</p>
+				{/if}
+				{#each found.comparisons as comparison (comparison.known.id)}
+					<KnownPackage {...comparison} />
+				{/each}
+				<div class="ranked"><JobList jobs={found.jobs} /></div>
+			{:else}
+				<div class="empty">
+					<p>No job matches these filters.</p>
+					<div class="actions">
+						{#if elsewhere > 0}
+							<button type="button" class="key" onclick={searchEverywhere}>
+								Search all categories
+							</button>
+						{/if}
+						<button type="button" class="key" onclick={clear}>Show all jobs</button>
+					</div>
+					<p>
+						Is a job missing?
+						<a rel="external" href={requestUrl}>Request it on GitHub</a>
+					</p>
+				</div>
+				{#if found.suggestions.length > 0 && elsewhere === 0}
+					<p class="note">These match part of your search:</p>
+					<div class="ranked"><JobList jobs={found.suggestions} /></div>
+				{/if}
+			{/if}
+		</div>
+	</div>
 </section>
 
 <style>
@@ -171,16 +231,19 @@
 	.catalogue {
 		padding-block: var(--space-3xl) var(--section-gap-s);
 	}
+	.catalogue:focus {
+		outline: none;
+	}
 	.caveat {
 		margin-top: var(--space-sm);
 		color: var(--color-ink-2);
 	}
 	form {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: end;
 		gap: var(--space-md);
-		margin-top: var(--space-lg);
+		/* A shared link scrolls to the form, and this keeps the heading above it in view. */
+		scroll-margin-top: var(--space-2xl);
 	}
 	label {
 		display: grid;
@@ -190,9 +253,9 @@
 	}
 	.search {
 		flex: 0 1 26rem;
+		min-width: 0;
 	}
-	input,
-	select {
+	input {
 		width: 100%;
 		min-height: 44px;
 		padding: 0 var(--space-sm);
@@ -203,14 +266,43 @@
 		font-size: var(--text-md);
 	}
 	form p {
+		position: relative;
+		/* Room for the longest count, so that the search box keeps its width. */
+		flex: none;
+		min-width: 4rem;
 		min-height: 44px;
+		font-variant-numeric: tabular-nums;
 		display: flex;
 		align-items: center;
 		color: var(--color-muted);
 	}
+	.browser {
+		display: grid;
+		grid-template-columns: 15rem minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		column-gap: var(--gap-columns);
+		margin-top: var(--space-lg);
+		/* Lands just past the point where the list of categories sticks, so that the list does not move. */
+		scroll-margin-top: calc(-1 * var(--space-lg) - 1px);
+	}
+	.side {
+		grid-area: 1 / 1 / span 2;
+	}
+	form,
+	.results {
+		grid-column: 2;
+	}
+	.results {
+		/* A short list must not shorten the page so far that the controls above it move. */
+		min-height: 100lvh;
+		container-type: inline-size;
+	}
 	.category {
 		margin-block: var(--space-2xl) var(--space-lg);
 		font-size: var(--text-2xl);
+	}
+	.results > section:first-child .category {
+		margin-top: var(--space-xl);
 	}
 	.category a {
 		text-decoration: none;
@@ -236,6 +328,18 @@
 		gap: var(--space-md);
 		padding-block: var(--space-2xl);
 	}
+	/* From here, the page margin has room for the list, the gap and 24px to the edge of the window. */
+	@media (min-width: 119rem) {
+		.browser {
+			margin-left: calc(-15rem - var(--gap-columns));
+		}
+	}
+	@media (max-width: 40rem) {
+		form {
+			/* Shows more results, but keeps the box below the scroll padding, or typing would scroll. */
+			scroll-margin-top: calc(-1 * var(--space-lg));
+		}
+	}
 	@media (max-width: 60rem) {
 		.hero {
 			grid-template-columns: minmax(0, 1fr);
@@ -243,6 +347,22 @@
 		}
 		.catalogue {
 			padding-top: var(--space-2xl);
+		}
+		.browser {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: none;
+		}
+		.side {
+			grid-area: auto;
+			margin-top: var(--space-sm);
+		}
+		.search {
+			flex-grow: 1;
+			flex-basis: 0;
+		}
+		form,
+		.results {
+			grid-column: auto;
 		}
 	}
 </style>
