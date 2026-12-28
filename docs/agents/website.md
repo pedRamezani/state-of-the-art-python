@@ -8,6 +8,7 @@ SvelteKit 3 with Svelte 5 runes, built as a static site.
 - Import from `#lib/...` with the file extension, for example `#lib/format.ts`.
 - Build internal links with `resolve()` from `$app/paths`, because the site is served from a subpath. Give external links `rel="external"`.
 - Exported or not, every function, class, interface and type alias needs a JSDoc comment. ESLint enforces this.
+- Import icons from `~icons/lucide/...`, and logos from `~icons/simple-icons/...`. They are built into the site, so no page asks Iconify for them.
 - Never edit `web/src/lib/data/`. `npm run data` generates it from `content/` and the Python models, and Git ignores it.
 
 ## Code runner
