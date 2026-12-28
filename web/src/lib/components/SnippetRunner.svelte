@@ -254,7 +254,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		</p>
 		{#if !isExample && !(runner.error && !output)}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<pre tabindex="0" aria-label="Output">{output}</pre>
+			<pre class="slim-scroll" tabindex="0" aria-label="Output">{output}</pre>
 		{/if}
 		{#if runner.error}
 			<pre class="error" aria-label="Error">{runner.error}</pre>
@@ -270,6 +270,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 
 <style>
 	.panel {
+		/* The panel is dark in both modes, and its output is lighter than its code. */
+		--color-scroll: color-mix(in oklab, var(--color-graphite-muted) 80%, transparent);
 		min-width: 0;
 		background: var(--color-graphite);
 		color: var(--color-graphite-ink);
@@ -287,6 +289,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.code :global(pre) {
 		padding: var(--space-xs) var(--space-lg) var(--space-lg);
 		overflow-x: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-scroll) transparent;
 	}
 	.panel :focus-visible {
 		outline-color: var(--color-accent-2);
@@ -380,7 +384,6 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.output pre {
 		min-height: 2lh;
 		margin-top: var(--space-xs);
-		overflow-x: auto;
 	}
 	.output .error {
 		white-space: pre-wrap;

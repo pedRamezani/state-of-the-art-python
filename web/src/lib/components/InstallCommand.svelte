@@ -3,7 +3,10 @@
 Commands that install a package, with a choice of installer and a copy button.
 -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { InstallCommand } from '../data/types';
+	import CopyButton from './CopyButton.svelte';
+	import { chooseInstaller, findInstaller, restoreInstallers } from '../installer.svelte';
 
 	/** Component properties. */
 	interface Props {
@@ -12,31 +15,21 @@ Commands that install a package, with a choice of installer and a copy button.
 	}
 
 	let { commands }: Props = $props();
-	let selected = $state(0);
-	let status = $state('');
-	const current = $derived(commands[selected] ?? commands[0]);
+	const current = $derived(findInstaller(commands));
 
-	/** Copy the visible command. */
-	async function copy(): Promise<void> {
-		try {
-			await navigator.clipboard.writeText(current?.command ?? '');
-			status = 'Copied.';
-		} catch {
-			status = 'Copying is blocked. Select the text instead.';
-		}
-	}
+	// The page is built without the reader's choice, so it is applied once the page is running.
+	onMount(restoreInstallers);
 </script>
 
 {#if current}
 	<section class="install" aria-label="Install">
 		<div class="options" role="group" aria-label="Installer">
-			{#each commands as { label }, index (label)}
+			{#each commands as { label } (label)}
 				<button
 					type="button"
-					aria-pressed={index === selected}
+					aria-pressed={label === current.label}
 					onclick={() => {
-						selected = index;
-						status = '';
+						chooseInstaller(label);
 					}}
 				>
 					{label}
@@ -45,10 +38,9 @@ Commands that install a package, with a choice of installer and a copy button.
 		</div>
 		<div class="command cut">
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<pre tabindex="0" aria-label="Command">{current.command}</pre>
-			<button type="button" class="key" onclick={copy}>Copy</button>
+			<pre class="slim-scroll" tabindex="0" aria-label="Command">{current.command}</pre>
+			<CopyButton label="Copy command" text={() => current.command} />
 		</div>
-		<p role="status">{status}</p>
 	</section>
 {/if}
 
@@ -95,12 +87,6 @@ Commands that install a package, with a choice of installer and a copy button.
 	}
 	pre {
 		margin: 0;
-		overflow-x: auto;
 		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
-	}
-	p {
-		min-height: 1lh;
-		font-size: var(--text-sm);
-		color: var(--color-ink-2);
 	}
 </style>

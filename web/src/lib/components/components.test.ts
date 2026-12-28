@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveCategories } from '../catalog';
+import { restoreInstallers } from '../installer.svelte';
 import { FakeWorker } from '../runner/fake-worker';
 import { readFragment, writeFragment } from '../share';
 import { testCatalog } from '../testing';
@@ -70,24 +72,73 @@ describe('InstallCommand', () => {
 		{ label: 'uv', command: 'uv add alpha' },
 		{ label: 'pip', command: 'pip install alpha' }
 	];
+	const ownInstallers = ['macOS and Linux', 'Windows', 'pip'].map((label) => ({
+		label,
+		command: `${label} command`
+	}));
+	const pressed = (): string | null =>
+		screen.getByRole('button', { pressed: true }).textContent.trim();
+
+	beforeEach(() => {
+		localStorage.clear();
+		restoreInstallers();
+	});
 
 	it('copies the chosen command', async () => {
 		const writeText = vi.fn(() => Promise.resolve());
 		vi.stubGlobal('navigator', { clipboard: { writeText } });
 		render(InstallCommand, { commands });
 		await fireEvent.click(screen.getByRole('button', { name: 'pip' }));
-		await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Copy command' }));
 		expect(writeText).toHaveBeenCalledWith('pip install alpha');
-		expect(await screen.findByText('Copied.')).toBeVisible();
+		expect(await screen.findByText('Copied')).toBeVisible();
 		vi.unstubAllGlobals();
 	});
 
 	it('says so when copying is blocked', async () => {
 		vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(new Error()) } });
 		render(InstallCommand, { commands });
-		await fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Copy command' }));
 		expect(await screen.findByText(/Copying is blocked/)).toBeVisible();
 		vi.unstubAllGlobals();
+	});
+
+	it('applies the choice to packages that offer it, and keeps it on those that do not', async () => {
+		const first = render(InstallCommand, { commands });
+		await fireEvent.click(screen.getByRole('button', { name: 'pip' }));
+		first.unmount();
+
+		const second = render(InstallCommand, { commands: ownInstallers });
+		expect(pressed()).toBe('pip');
+		await fireEvent.click(screen.getByRole('button', { name: 'Windows' }));
+		expect(pressed()).toBe('Windows');
+		second.unmount();
+
+		render(InstallCommand, { commands });
+		expect(pressed()).toBe('pip');
+		expect(localStorage.getItem('installers')).toBe('["Windows","pip"]');
+	});
+
+	it('recommends the first command when the stored choice is damaged', async () => {
+		localStorage.setItem('installers', '{');
+		render(InstallCommand, { commands });
+		await tick();
+		expect(pressed()).toBe('uv');
+	});
+
+	it('still switches when storage is blocked', async () => {
+		const blocked = (): never => {
+			throw new Error('blocked');
+		};
+		vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+		vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+		const first = render(InstallCommand, { commands });
+		await fireEvent.click(screen.getByRole('button', { name: 'pip' }));
+		expect(pressed()).toBe('pip');
+		first.unmount();
+		render(InstallCommand, { commands });
+		expect(pressed()).toBe('pip');
+		vi.restoreAllMocks();
 	});
 
 	it('shows nothing for the standard library', () => {
@@ -216,11 +267,11 @@ describe('SnippetRunner', () => {
 			'href',
 			'https://pypi.org/project/alpha/1.0/'
 		);
-		const reason = screen.getByText(/It is the version that comes with/);
+		const reason = screen.getByText(/This version comes with/);
 		expect(reason).not.toBeVisible();
 		await fireEvent.click(screen.getByRole('button', { name: 'Why?', expanded: false }));
 		expect(reason).toBeVisible();
-		expect(screen.getByRole('link', { name: 'the packages that do' })).toHaveAttribute(
+		expect(screen.getByRole('link', { name: 'See all packages in Pyodide' })).toHaveAttribute(
 			'href',
 			'https://pyodide.org/en/314.0.0/usage/packages-in-pyodide.html'
 		);
@@ -273,7 +324,7 @@ describe('SnippetRunner', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
 		expect(writeText).toHaveBeenLastCalledWith('print(3)');
 		await fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-		expect(await screen.findByText('Copied a link to your code')).toBeVisible();
+		expect(await screen.findByText('Link to your code copied')).toBeVisible();
 		expect(writeText).toHaveBeenLastCalledWith(
 			`${location.origin}/packages/alpha${writeFragment('print(3)') ?? ''}`
 		);

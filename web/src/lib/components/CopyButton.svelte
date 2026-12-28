@@ -32,37 +32,41 @@ An icon button that copies text. A checkmark and a short message confirm it.
 	let message = $state('');
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
+	/** Go back to the normal icon. */
+	function clear(): void {
+		clearTimeout(timer);
+		copied = false;
+		message = '';
+	}
+
 	/** Copy the text and show for a moment how it went. */
 	async function copy(): Promise<void> {
 		const value = text();
-		copied = false;
-		message = problem;
-		if (value !== undefined) {
+		if (value === undefined) {
+			copied = false;
+			message = problem;
+		} else {
 			try {
 				await navigator.clipboard.writeText(value);
 				copied = true;
 				message = done;
 			} catch {
+				copied = false;
 				message = 'Copying is blocked by the browser.';
 			}
 		}
 		clearTimeout(timer);
-		timer = setTimeout(
-			() => {
-				copied = false;
-				message = '';
-			},
-			copied ? 2_500 : 8_000
-		);
+		timer = setTimeout(clear, copied ? 2_500 : 8_000);
 	}
 
-	onDestroy(() => {
-		clearTimeout(timer);
-	});
+	onDestroy(clear);
 </script>
 
+<!-- Clearing early keeps the messages of two buttons from overlapping. -->
+<svelte:window onpointerdown={clear} />
+
 <span class="copy">
-	<button type="button" aria-label={label} title={label} onclick={copy}>
+	<button type="button" aria-label={label} title={label} onclick={copy} onblur={clear}>
 		{#if copied}
 			<CheckIcon aria-hidden="true" />
 		{:else if icon}

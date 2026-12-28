@@ -53,6 +53,8 @@
 	--color-muted: light-dark(oklch(50% 0.018 258), oklch(68% 0.02 256));
 	--color-rule: light-dark(oklch(90% 0.009 252), oklch(29% 0.02 260));
 	--color-rule-2: light-dark(oklch(83% 0.012 252), oklch(38% 0.024 260));
+	/* As quiet as a scroll bar can be with a contrast of 3:1 on paper and graphite. */
+	--color-scroll: light-dark(oklch(62% 0.018 256), oklch(51% 0.022 258));
 	--color-graphite: oklch(21% 0.024 262);
 	--color-graphite-2: oklch(26.5% 0.026 262);
 	--color-graphite-ink: oklch(93% 0.01 250);

@@ -56,6 +56,7 @@ kind = "dev"                    # or "tool" for programs used across projects
 requirement = "'scrapling[fetchers]'"
 then = "scrapling install"      # a command to run afterwards
 script = "curl ... | sh"        # for packages with their own installer
+script_windows = "irm ... | iex" # if Windows needs another command
 ```
 
 ## Snippets

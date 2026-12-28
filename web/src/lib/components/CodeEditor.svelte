@@ -96,6 +96,8 @@ A Python editor that looks like the highlighted snippet it replaces.
 	.editor :global(.cm-scroller) {
 		padding: var(--space-xs) var(--space-lg) var(--space-lg);
 		overflow-x: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-scroll) transparent;
 		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
 	}
 	.editor :global(.cm-content) {

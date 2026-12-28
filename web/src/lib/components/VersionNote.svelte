@@ -39,14 +39,13 @@ Says which version a run uses when it is not the listed one, with the reason beh
 		</p>
 		<p id="{id}-reason" hidden={!open}>
 			{#if shown === version.bundled}
-				It is the version that comes with
-				<a rel="external" href={docs}>Pyodide {version.pyodide}</a>, the Python in your browser. See
+				This version comes with <a rel="external" href={docs}>Pyodide {version.pyodide}</a>, the
+				Python in your browser.
 			{:else}
-				{name} does not come with
-				<a rel="external" href={docs}>Pyodide {version.pyodide}</a>, the Python in your browser. The
-				run took the newest version from PyPI that works there. See
+				{name} does not come with <a rel="external" href={docs}>Pyodide {version.pyodide}</a>, the
+				Python in your browser, so the run took the newest version from PyPI that works there.
 			{/if}
-			<a rel="external" href="{docs}usage/packages-in-pyodide.html">the packages that do</a>.
+			<a rel="external" href="{docs}usage/packages-in-pyodide.html">See all packages in Pyodide</a>.
 		</p>
 	</div>
 {/if}

@@ -8,6 +8,7 @@ works_with = ["ruff", "ty"]
 
 [install]
 script = "curl -LsSf https://astral.sh/uv/install.sh | sh"
+script_windows = 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"'
 
 [snippet]
 language = "shell"
