@@ -5,7 +5,7 @@ order = 40
 [[jobs]]
 id = "transform-tables-in-python"
 title = "Transform tables in Python code"
-keywords = ["dataframe", "csv"]
+keywords = ["dataframe", "csv", "lazy", "expressions", "query optimiser", "query optimizer", "multi-threaded"]
 picks = ["polars"]
 reason = "Fast on large tables: it uses every processor core, and can plan all steps together to skip needless work."
 reviewed = 2026-12-27

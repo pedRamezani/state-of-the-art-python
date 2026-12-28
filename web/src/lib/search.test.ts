@@ -148,7 +148,14 @@ describe('the real catalog', () => {
 		['backoff', 'retry-failed-calls'],
 		['database migrations', 'migrate-a-database'],
 		['alembic', 'migrate-a-database'],
-		['database', 'talk-to-a-database']
+		['database', 'talk-to-a-database'],
+		['lazy', 'transform-tables-in-python'],
+		['expressions', 'transform-tables-in-python'],
+		['query optimizer', 'transform-tables-in-python'],
+		['query', 'query-files-with-sql'],
+		['reactive', 'explore-in-a-notebook'],
+		['grammar of graphics', 'make-interactive-charts'],
+		['linter', 'lint-and-format']
 	])('answers "%s" with %s', (query, job) => {
 		expect(searchReal(query)[0]).toBe(job);
 	});

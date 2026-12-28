@@ -13,7 +13,7 @@ reviewed = 2026-12-27
 [[jobs]]
 id = "make-interactive-charts"
 title = "Make interactive charts"
-keywords = ["graph", "plot", "plotting", "visualization"]
+keywords = ["graph", "plot", "plotting", "visualization", "grammar of graphics"]
 picks = ["altair"]
 reason = "You say which column sets the position, colour or size, and combine such parts into many kinds of chart. Beyond 5,000 rows, enable VegaFusion."
 reviewed = 2026-12-27
@@ -37,7 +37,7 @@ when = "If you want to zoom and pan, and can accept an experimental package."
 [[jobs]]
 id = "explore-in-a-notebook"
 title = "Explore data in a notebook"
-keywords = ["jupyter", "ipynb"]
+keywords = ["jupyter", "ipynb", "reactive"]
 picks = ["marimo"]
 reason = "Cells update when their inputs change, and the notebook is a Python file that works with Git."
 reviewed = 2026-12-27

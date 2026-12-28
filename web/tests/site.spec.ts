@@ -6,6 +6,8 @@ const browserPackages = catalog.packages.filter((item) => item.snippet.runtime.k
 
 for (const path of [
 	'/',
+	'/stacks/',
+	'/start/',
 	'/?q=beautifulsoup',
 	'/packages/polars/',
 	'/packages/uv/',
@@ -13,9 +15,7 @@ for (const path of [
 	'/packages/marker/',
 	'/packages/pytorch/',
 	'/packages/logging/',
-	'/categories/dataframes/',
-	'/stacks/',
-	'/start/'
+	'/categories/dataframes/'
 ]) {
 	test(`${path} is accessible and fits a phone`, async ({ page }) => {
 		await page.goto(path);
@@ -30,12 +30,12 @@ for (const path of [
 
 for (const path of [
 	'/',
+	'/stacks/',
+	'/start/',
 	'/?q=beautifulsoup',
 	'/packages/altair/',
 	'/packages/uv/',
-	'/categories/dataframes/',
-	'/stacks/',
-	'/start/'
+	'/categories/dataframes/'
 ]) {
 	test(`${path} is accessible in dark mode`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark' });
