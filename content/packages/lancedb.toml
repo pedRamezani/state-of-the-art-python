@@ -1,0 +1,15 @@
+name = "LanceDB"
+summary = "A database for vectors and text that runs inside your Python process."
+pypi = "lancedb"
+github = "lancedb/lancedb"
+docs = "https://docs.lancedb.com/quickstart"
+works_with = ["pandas", "polars", "pydantic"]
+built_with = ["Rust"]
+
+[license]
+name = "Apache-2.0"
+url = "https://github.com/lancedb/lancedb/blob/main/LICENSE"
+
+[snippet.runtime]
+kind = "recorded"
+reason = "LanceDB is a native extension. Log lines are left out."

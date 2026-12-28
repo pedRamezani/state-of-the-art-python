@@ -1,0 +1,10 @@
+name = "joblib"
+summary = "Caches function results on disk, and runs loops in parallel."
+pypi = "joblib"
+github = "joblib/joblib"
+docs = "https://joblib.readthedocs.io/en/stable/"
+works_with = ["numpy", "scikit-learn"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["joblib", "numpy"]

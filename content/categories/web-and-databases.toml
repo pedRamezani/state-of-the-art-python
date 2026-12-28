@@ -31,6 +31,18 @@ reason = "One interface for sync and async code, with strict timeouts by default
 reviewed = 2026-12-27
 
 [[jobs]]
+id = "retry-failed-calls"
+title = "Retry calls that fail"
+keywords = ["retries", "retrying", "backoff", "jitter", "resilience"]
+picks = ["stamina"]
+reason = "Waits longer after each failure and gives up in time, without any settings. You always name the errors that are worth another try."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "tenacity"
+when = "If you need your own rules, such as retrying until a result looks right."
+
+[[jobs]]
 id = "talk-to-a-database"
 title = "Talk to a SQL database"
 keywords = ["postgres", "postgresql", "mysql", "sqlite", "orm"]
@@ -39,9 +51,37 @@ reason = "Typed models when you want them, and full control over the SQL when yo
 reviewed = 2026-12-27
 
 [[jobs]]
+id = "migrate-a-database"
+title = "Run database migrations"
+keywords = ["migrate", "schema change"]
+picks = ["alembic"]
+reason = "Compares your SQLAlchemy models with the database and drafts the migration. Review each draft, because it sees a renamed column as a new one."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "django"
+when = "If your project uses Django, which has its own migrations."
+
+[[jobs]]
 id = "run-background-tasks"
 title = "Run work in the background"
 keywords = ["queue", "worker", "cron"]
 picks = ["celery"]
 reason = "Proven at scale, with retries, schedules and several message brokers."
 reviewed = 2026-12-27
+
+[[jobs]]
+id = "cache-results"
+title = "Cache results"
+keywords = ["caching", "memoize", "memoization", "memoisation", "lru", "ttl", "diskcache"]
+picks = ["functools"]
+reason = "Part of Python. One decorator remembers the results of a function in memory, up to the number you allow."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "cachetools"
+when = "If results should expire after some time."
+
+[[jobs.alternatives]]
+package = "joblib"
+when = "If results should survive a restart, or are large arrays."

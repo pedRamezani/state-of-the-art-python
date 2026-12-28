@@ -1,0 +1,11 @@
+name = "Pillow"
+summary = "Opens, edits and saves pictures in many formats."
+pypi = "pillow"
+github = "python-pillow/Pillow"
+docs = "https://pillow.readthedocs.io/en/stable/"
+works_with = ["numpy"]
+built_with = ["C"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["pillow"]

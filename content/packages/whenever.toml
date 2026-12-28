@@ -1,0 +1,11 @@
+name = "whenever"
+summary = "Dates and times with a type for each meaning, and correct arithmetic when clocks change."
+pypi = "whenever"
+github = "ariebovenberg/whenever"
+docs = "https://whenever.readthedocs.io/en/latest/"
+works_with = ["pydantic"]
+built_with = ["Rust"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["whenever", "tzdata"]

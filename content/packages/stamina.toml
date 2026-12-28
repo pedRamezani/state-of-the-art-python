@@ -1,0 +1,10 @@
+name = "stamina"
+summary = "Retries with safe defaults, built on Tenacity."
+pypi = "stamina"
+github = "hynek/stamina"
+docs = "https://stamina.hynek.me/en/stable/"
+works_with = ["httpx2", "structlog"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["stamina"]

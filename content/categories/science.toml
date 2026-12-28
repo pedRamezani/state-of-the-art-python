@@ -27,6 +27,22 @@ reason = "One interface for preparation, models and evaluation."
 reviewed = 2026-12-27
 
 [[jobs]]
+id = "train-gradient-boosted-trees"
+title = "Train gradient-boosted trees"
+keywords = ["gradient boosting", "gbm", "gbdt", "decision tree", "catboost", "machine learning"]
+picks = ["lightgbm"]
+reason = "Trains fast, copes with missing values and categories, and reads Polars and pandas tables. It is a small download."
+reviewed = 2026-12-28
+
+[[jobs.alternatives]]
+package = "xgboost"
+when = "If you train on an NVIDIA GPU, which its normal install supports."
+
+[[jobs.alternatives]]
+package = "scikit-learn"
+when = "If you already use it and want no further package. Its HistGradientBoosting models work in a similar way."
+
+[[jobs]]
 id = "train-neural-networks"
 title = "Train neural networks"
 keywords = ["torch", "deep learning"]

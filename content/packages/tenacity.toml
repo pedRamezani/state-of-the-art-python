@@ -1,0 +1,9 @@
+name = "Tenacity"
+summary = "Retries with separate rules for when to try again, how long to wait and when to stop."
+pypi = "tenacity"
+github = "jd/tenacity"
+docs = "https://tenacity.readthedocs.io/en/stable/"
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["tenacity"]

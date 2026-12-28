@@ -1,0 +1,10 @@
+name = "Alembic"
+summary = "Database migrations for SQLAlchemy, by the same author."
+pypi = "alembic"
+github = "sqlalchemy/alembic"
+docs = "https://alembic.sqlalchemy.org/en/latest/"
+works_with = ["sqlalchemy"]
+
+[snippet.runtime]
+kind = "browser"
+requirements = ["alembic", "sqlalchemy"]
