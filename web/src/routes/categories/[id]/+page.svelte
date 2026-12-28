@@ -19,12 +19,15 @@
 	<h2 class="visually-hidden">Jobs</h2>
 	<JobList jobs={data.category.jobs} />
 	<nav aria-labelledby="others">
-		<h2 id="others">Other categories</h2>
-		<ul>
-			{#each data.others as { id, title } (id)}
-				<li><a href={resolve('/categories/[id]', { id })}>{title}</a></li>
-			{/each}
-		</ul>
+		<!-- Closed at first, because the names together are longer than some lists of jobs. -->
+		<details>
+			<summary><h2 id="others">Other categories</h2></summary>
+			<ul>
+				{#each data.others as { id, title } (id)}
+					<li><a href={resolve('/categories/[id]', { id })}>{title}</a></li>
+				{/each}
+			</ul>
+		</details>
 	</nav>
 </div>
 
@@ -38,7 +41,16 @@
 		padding-top: var(--space-xl);
 		border-top: var(--rule-hair) solid var(--color-rule);
 	}
+	details:not([open]) ul {
+		display: none;
+	}
+	summary {
+		width: fit-content;
+		min-height: 44px;
+		cursor: pointer;
+	}
 	#others {
+		display: inline;
 		font-size: var(--text-2xl);
 	}
 	ul {

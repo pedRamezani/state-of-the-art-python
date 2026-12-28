@@ -71,4 +71,10 @@ A band of characters that is denser near the days on which packages published th
 		font-size: var(--text-sm);
 		color: var(--color-muted);
 	}
+	/* The chart is decoration, and on a phone it only delays what follows. */
+	@media (max-width: 40rem) {
+		figure {
+			display: none;
+		}
+	}
 </style>

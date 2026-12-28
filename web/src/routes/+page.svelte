@@ -137,7 +137,7 @@
 </div>
 
 {#if data.updatedAt}
-	<div class="releases"><ReleaseField releases={data.releases} now={data.updatedAt} /></div>
+	<ReleaseField releases={data.releases} now={data.updatedAt} />
 {/if}
 
 <section
@@ -368,12 +368,6 @@
 	@media (min-width: 119rem) {
 		.browser {
 			margin-left: calc(-15rem - var(--gap-columns));
-		}
-	}
-	/* The chart of releases is decoration, and on a phone it only delays the list. */
-	@media (max-width: 40rem) {
-		.releases {
-			display: none;
 		}
 	}
 	@media (max-width: 60rem) {

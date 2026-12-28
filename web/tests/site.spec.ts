@@ -174,8 +174,11 @@ for (const width of [1280, 375]) {
 			await expect(search).toBeInViewport({ ratio: 1 });
 		}
 		await page.goto('/packages/polars/');
-		await page.keyboard.press('/');
-		await expect(search).toBeFocused();
+		// The shortcut works once the page's scripts have loaded.
+		await expect(async () => {
+			if (new URL(page.url()).pathname !== '/') await page.keyboard.press('/');
+			await expect(search).toBeFocused({ timeout: 1000 });
+		}).toPass();
 		await page.keyboard.type('a/b');
 		await expect(search).toHaveValue('a/b');
 		const sections = page.getByRole('navigation', { name: 'Main' });
@@ -191,6 +194,7 @@ for (const width of [1280, 375]) {
 test('a category page links the other categories', async ({ page }) => {
 	await page.goto('/categories/testing/');
 	const others = page.getByRole('navigation', { name: 'Other categories' });
+	await others.getByText('Other categories').click();
 	await expect(others.getByRole('link')).toHaveCount(catalog.categories.length - 1);
 	await others.getByRole('link', { name: 'Logging' }).click();
 	await expect(page).toHaveURL('/categories/logging/');
