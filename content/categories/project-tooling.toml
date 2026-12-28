@@ -33,8 +33,11 @@ reviewed = 2026-12-27
 id = "check-types"
 title = "Check types"
 keywords = ["typing"]
-picks = ["ty", "pyrefly"]
-reason = "Do you already use uv and Ruff, or do you want built-in support for Django and Pydantic? The first points to ty, the second to Pyrefly."
+picks = [
+    { package = "ty", when = "If you already use uv and Ruff." },
+    { package = "pyrefly", when = "If you want built-in support for Django and Pydantic." },
+]
+reason = "The better choice depends on the tools and libraries you already use."
 reviewed = 2026-12-27
 
 [[jobs.alternatives]]
@@ -71,6 +74,9 @@ reviewed = 2026-12-27
 id = "profile-slow-code"
 title = "Find out why code is slow"
 keywords = ["profiler", "performance"]
-picks = ["py-spy", "scalene"]
-reason = "Is the program already running, or can you start it yourself? Attach py-spy to a running process, and use Scalene for detail on every line."
+picks = [
+    { package = "py-spy", when = "If the program is already running." },
+    { package = "scalene", when = "If you can start the program yourself." },
+]
+reason = "py-spy attaches to a running process, and Scalene gives detail on every line."
 reviewed = 2026-12-27

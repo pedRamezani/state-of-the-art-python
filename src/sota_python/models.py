@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
 Slug = Annotated[str, Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
 """Lower-case identifier that is safe in file names and URLs."""
@@ -18,6 +18,18 @@ class StrictModel(BaseModel):
     """Immutable base model that rejects unknown keys, so typos in content files fail loudly."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, json_schema_serialization_defaults_required=True)
+
+
+class Pick(StrictModel):
+    """A package that does a job best.
+
+    Attributes:
+        package: Slug of the package.
+        when: The situation in which it beats the other pick, or ``None`` if it is the only one.
+    """
+
+    package: Slug
+    when: str | None = Field(default=None, min_length=1)
 
 
 class Alternative(StrictModel):
@@ -38,8 +50,8 @@ class Job(StrictModel):
     Attributes:
         id: Slug that is unique across all categories.
         title: The task, phrased as something a reader wants to do.
-        picks: One pick, or two when there is no clear winner.
-        reason: Why the pick wins, or the question that decides between two picks.
+        picks: One pick, written as its slug, or two with a condition each when there is no clear winner.
+        reason: Why the pick wins, or how two picks differ.
         reviewed: When somebody last checked that the picks, the reason and the alternatives still hold.
         alternatives: Other packages and when to prefer them.
         keywords: Words readers may search for that the other texts do not contain. They are not shown.
@@ -47,11 +59,27 @@ class Job(StrictModel):
 
     id: Slug
     title: str = Field(min_length=1)
-    picks: tuple[Slug, ...] = Field(min_length=1, max_length=2)
+    picks: tuple[Pick, ...] = Field(min_length=1, max_length=2)
     reason: str = Field(min_length=1)
     reviewed: date
     alternatives: tuple[Alternative, ...] = ()
     keywords: tuple[Annotated[str, Field(min_length=1)], ...] = ()
+
+    @field_validator("picks", mode="before")
+    @classmethod
+    def _expand_picks(cls, picks: object) -> object:
+        """Accept a bare slug for a pick without a condition."""
+        if not isinstance(picks, list):
+            return picks
+        return [{"package": pick} if isinstance(pick, str) else pick for pick in picks]
+
+    @model_validator(mode="after")
+    def _check_conditions(self) -> Self:
+        """Require a condition for each of two picks, and none for a single one."""
+        if any((pick.when is None) == (len(self.picks) > 1) for pick in self.picks):
+            message = "each of two picks needs a 'when', and a single pick has none"
+            raise ValueError(message)
+        return self
 
 
 class Category(StrictModel):

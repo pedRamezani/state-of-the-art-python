@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from sota_python.content import ContentError, load_content
+from sota_python.models import Category
 
 
 def replace(path: Path, old: str, new: str) -> None:
@@ -79,6 +81,26 @@ def test_stacks_are_sorted_by_order(content_root: Path) -> None:
     text = (content_root / "stacks/table-app.toml").read_text(encoding="utf-8")
     (content_root / "stacks/zebra.toml").write_text(text.replace("order = 1", "order = 0"), encoding="utf-8")
     assert [stack.id for stack in load_content(content_root).stacks] == ["zebra", "table-app"]
+
+
+def test_loads_two_picks_with_their_conditions(content_root: Path) -> None:
+    """Two picks say when to choose each, and a single pick is just a slug."""
+    path = content_root / "categories/tables.toml"
+    text = path.read_text(encoding="utf-8")
+    assert load_content(content_root).categories[0].jobs[0].picks[0].when is None
+    picks = '[{ package = "alpha", when = "If A." }, { package = "beta", when = "If B." }]'
+    text = text.replace('["alpha"]', picks).replace('package = "beta"\nwhen', 'package = "delta"\nwhen')
+    category = Category.model_validate({**tomllib.loads(text), "id": "tables"})
+    assert [(pick.package, pick.when) for pick in category.jobs[0].picks] == [("alpha", "If A."), ("beta", "If B.")]
+
+
+@pytest.mark.parametrize("picks", ['["alpha", "beta"]', '[{ package = "alpha", when = "If A." }]', '"alpha"'])
+def test_rejects_picks_without_matching_conditions(content_root: Path, picks: str) -> None:
+    """Conditions are required for two picks and make no sense for one."""
+    path = content_root / "categories/tables.toml"
+    path.write_text(path.read_text(encoding="utf-8").replace('["alpha"]', picks), encoding="utf-8")
+    with pytest.raises(ContentError, match=r"picks|single pick"):
+        load_content(content_root)
 
 
 def test_reports_duplicate_jobs(content_root: Path) -> None:

@@ -27,6 +27,7 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 				{#each job.picks as pick (pick.id)}
 					<div class="pick">
 						<a class="name" href={resolve('/packages/[id]', { id: pick.id })}>{pick.name}</a>
+						{#if pick.when}<p class="when">{pick.when}</p>{/if}
 						<PackageMeta item={pick} />
 					</div>
 				{/each}
@@ -90,6 +91,9 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 	.name:hover {
 		text-decoration: underline;
 	}
+	.when {
+		font-weight: 500;
+	}
 	.label {
 		font-size: var(--text-sm);
 		color: var(--color-muted);
@@ -104,6 +108,12 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 		display: block;
 		font-size: var(--text-sm);
 		color: var(--color-ink-2);
+	}
+	/* On a phone, these numbers would double the length of the list. The job's page has them. */
+	@container (width < 36rem) {
+		.pick :global(dl:not(:has(.ended))) {
+			display: none;
+		}
 	}
 	@container (width >= 36rem) {
 		.jobs > li {

@@ -135,7 +135,7 @@ def _find_job_problems(categories: list[Category], packages: dict[str, PackageSp
     for job in jobs:
         if job.reviewed > latest:
             yield f"job '{job.id}' was reviewed in the future, on {job.reviewed}"
-        references = [*job.picks, *(alternative.package for alternative in job.alternatives)]
+        references = [item.package for item in (*job.picks, *job.alternatives)]
         used.update(references)
         for package_id, count in Counter(references).items():
             if package_id not in packages:
@@ -158,7 +158,7 @@ def _find_known_problems(
     categories: list[Category], packages: dict[str, PackageSpec], known: tuple[KnownPackage, ...]
 ) -> Iterator[str]:
     """Yield a message for every known package that has its own page or is compared with something else than a pick."""
-    picks = {job.id: job.picks for category in categories for job in category.jobs}
+    picks = {job.id: {pick.package for pick in job.picks} for category in categories for job in category.jobs}
     for item in known:
         if item.id in packages:
             yield f"known package '{item.id}' is already in the catalog"

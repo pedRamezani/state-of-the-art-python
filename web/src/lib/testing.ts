@@ -54,7 +54,7 @@ export const testCatalog: Catalog = {
 				{
 					id: 'transform',
 					title: 'Transform tables',
-					picks: ['alpha'],
+					picks: [{ package: 'alpha', when: null }],
 					reason: 'It is fast.',
 					reviewed: '2026-12-27',
 					alternatives: [{ package: 'beta', when: 'You prefer SQL.' }],
@@ -63,7 +63,7 @@ export const testCatalog: Catalog = {
 				{
 					id: 'query',
 					title: 'Query files',
-					picks: ['beta'],
+					picks: [{ package: 'beta', when: null }],
 					reason: 'SQL.',
 					reviewed: '2026-12-27',
 					alternatives: [],
@@ -80,7 +80,7 @@ export const testCatalog: Catalog = {
 				{
 					id: 'fetch',
 					title: 'Fetch a page',
-					picks: ['gamma'],
+					picks: [{ package: 'gamma', when: null }],
 					reason: 'Simple.',
 					reviewed: '2026-12-27',
 					alternatives: [],

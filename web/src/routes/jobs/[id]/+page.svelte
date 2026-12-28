@@ -12,7 +12,7 @@
 		...job.picks.map((item) => ({
 			item,
 			role: job.picks.length > 1 ? 'One of two picks' : 'Our pick',
-			when: undefined
+			when: item.when
 		})),
 		...job.alternatives.map((alternative) => ({
 			item: alternative.package,

@@ -39,8 +39,11 @@ reviewed = 2026-12-27
 [[jobs]]
 id = "write-portable-dataframe-code"
 title = "Write code that is not tied to one dataframe library"
-picks = ["ibis", "narwhals"]
-reason = "Are you writing an app or a library? Ibis runs an app's queries on many engines, and Narwhals lets a library accept its users' dataframes."
+picks = [
+    { package = "ibis", when = "If you are writing an app." },
+    { package = "narwhals", when = "If you are writing a library." },
+]
+reason = "Ibis runs an app's queries on many engines, and Narwhals lets a library accept its users' dataframes."
 reviewed = 2026-12-27
 
 [[jobs]]
@@ -70,16 +73,22 @@ when = "If you want to preview changes in virtual environments."
 id = "schedule-pipelines"
 title = "Schedule and monitor pipelines"
 keywords = ["workflow", "etl"]
-picks = ["dagster", "prefect"]
-reason = "Do you think in tables or in steps? Dagster tracks the data that is produced, and Prefect runs ordinary functions as flows."
+picks = [
+    { package = "dagster", when = "If you think in tables." },
+    { package = "prefect", when = "If you think in steps." },
+]
+reason = "Dagster tracks the data that is produced, and Prefect runs ordinary functions as flows."
 reviewed = 2026-12-27
 
 [[jobs]]
 id = "read-and-write-excel"
 title = "Read and write Excel files"
 keywords = ["xlsx", "spreadsheet"]
-picks = ["python-calamine", "xlsxwriter"]
-reason = "Reading or writing? Each does only one of the two, and does it well."
+picks = [
+    { package = "python-calamine", when = "If you want to read files." },
+    { package = "xlsxwriter", when = "If you want to write new files." },
+]
+reason = "Each does only one of the two, and does it well."
 reviewed = 2026-12-27
 
 [[jobs.alternatives]]

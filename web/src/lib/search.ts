@@ -115,7 +115,12 @@ function createEntry(category: ResolvedCategory, job: ResolvedJob, known: KnownP
 		[WEIGHT.keyword, job.keywords],
 		[
 			WEIGHT.description,
-			[category.title, job.reason, ...[...job.picks, ...alternatives].flatMap(describe)]
+			[
+				category.title,
+				job.reason,
+				...job.picks.map((item) => item.when ?? ''),
+				...[...job.picks, ...alternatives].flatMap(describe)
+			]
 		]
 	];
 	return {

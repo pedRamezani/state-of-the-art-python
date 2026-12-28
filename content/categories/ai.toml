@@ -26,8 +26,11 @@ reviewed = 2026-12-27
 id = "search-by-meaning"
 title = "Search text by meaning"
 keywords = ["embedding", "semantic search", "vector database", "vector store", "similarity", "retrieval", "rag", "chroma", "faiss", "qdrant"]
-picks = ["sentence-transformers", "lancedb"]
-reason = "Do you need to create the vectors or to store them? Sentence Transformers turns text into vectors on your machine, and LanceDB stores and searches them without a server."
+picks = [
+    { package = "sentence-transformers", when = "If you need to turn text into vectors." },
+    { package = "lancedb", when = "If you need to store vectors and search them." },
+]
+reason = "Sentence Transformers turns text into vectors on your machine, and LanceDB stores and searches them without a server."
 reviewed = 2026-12-28
 
 [[jobs.alternatives]]
