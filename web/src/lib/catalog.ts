@@ -45,8 +45,6 @@ export interface ResolvedCategory {
 export interface PackageUse {
 	/** The job. */
 	job: ResolvedJob;
-	/** The category the job belongs to. */
-	categoryId: string;
 	/** Why to use the package for this job. */
 	reason: string;
 	/** Whether the package is a pick rather than an alternative. */
@@ -116,12 +114,10 @@ export function findUses(categories: readonly ResolvedCategory[], id: string): P
 	const uses = categories.flatMap((category) =>
 		category.jobs.flatMap((job): PackageUse[] => {
 			if (job.picks.some((pick) => pick.id === id)) {
-				return [{ job, categoryId: category.id, reason: job.reason, isPick: true }];
+				return [{ job, reason: job.reason, isPick: true }];
 			}
 			const alternative = job.alternatives.find((item) => item.package.id === id);
-			return alternative
-				? [{ job, categoryId: category.id, reason: alternative.when, isPick: false }]
-				: [];
+			return alternative ? [{ job, reason: alternative.when, isPick: false }] : [];
 		})
 	);
 	return uses.sort((a, b) => Number(b.isPick) - Number(a.isPick));

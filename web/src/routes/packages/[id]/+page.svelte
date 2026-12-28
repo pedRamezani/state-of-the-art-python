@@ -53,9 +53,7 @@
 		<ul class="uses">
 			{#each data.uses as use (use.job.id)}
 				<li>
-					<a href="{resolve('/categories/[id]', { id: use.categoryId })}#{use.job.id}">
-						{use.job.title}
-					</a>
+					<a href={resolve('/jobs/[id]', { id: use.job.id })}>{use.job.title}</a>
 					<p>
 						{#if !use.isPick}
 							An alternative to

@@ -30,6 +30,18 @@ export function formatStars(stars: number): string {
 }
 
 /**
+ * Join names as in a sentence.
+ *
+ * @param names The names.
+ * @param word The word before the last name.
+ * @returns A list such as `ty or Pyrefly`, or an empty string without names.
+ */
+export function joinNames(names: string[], word: 'and' | 'or'): string {
+	const type = word === 'and' ? 'conjunction' : 'disjunction';
+	return new Intl.ListFormat('en-GB', { type }).format(names);
+}
+
+/**
  * Count the whole days between two timestamps.
  *
  * @param from Earlier ISO 8601 timestamp.

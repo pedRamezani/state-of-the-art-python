@@ -1,6 +1,6 @@
 <!--
 @component
-Latest version, release date, stars and origin of a package in one line, and on its own page its license.
+Latest version, release date, stars and origin of a package in one line, and where asked its license.
 -->
 <script lang="ts">
 	import type { PackageSummary } from '../catalog';
