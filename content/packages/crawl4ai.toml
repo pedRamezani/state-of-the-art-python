@@ -5,7 +5,7 @@ github = "unclecode/crawl4ai"
 docs = "https://docs.crawl4ai.com"
 
 [license]
-note = "The license file also requires a visible credit to the project in public uses."
+note = "The licence file also requires a visible credit to the project in public uses."
 url = "https://github.com/unclecode/crawl4ai/blob/main/LICENSE"
 
 [install]

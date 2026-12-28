@@ -52,7 +52,7 @@ Latest version, release date, stars and origin of a package in one line, and on 
 		{/if}
 		{#if license}
 			<div>
-				<dt>License</dt>
+				<dt>Licence</dt>
 				<dd>
 					{#if license.name && license.url && !license.note}
 						<a rel="external" href={license.url}>{license.name}</a>

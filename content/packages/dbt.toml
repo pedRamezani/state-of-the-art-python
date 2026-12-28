@@ -6,7 +6,7 @@ docs = "https://docs.getdbt.com/docs/introduction"
 works_with = ["dagster", "prefect"]
 
 [license]
-note = "This covers dbt-core. The separate dbt v2 distribution has a product license."
+note = "This covers dbt-core. The separate dbt v2 distribution has a product licence."
 url = "https://github.com/dbt-labs/dbt#about-dbt-v20"
 
 [install]

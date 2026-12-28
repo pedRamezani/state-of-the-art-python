@@ -7,7 +7,7 @@ works_with = ["marimo"]
 built_with = ["C++"]
 
 [license]
-name = "Matplotlib license, based on PSF"
+name = "Matplotlib licence, based on PSF"
 url = "https://matplotlib.org/stable/project/license.html"
 
 [snippet.figure]

@@ -6,6 +6,11 @@ docs = "https://numpy.org/doc/stable/"
 works_with = ["datashader", "matplotlib", "numba", "pytorch", "scikit-learn"]
 built_with = ["C"]
 
+[license]
+name = "BSD-3-Clause"
+note = "Bundled parts have further licences."
+url = "https://github.com/numpy/numpy/blob/main/pyproject.toml"
+
 [snippet.runtime]
 kind = "browser"
 requirements = ["numpy"]

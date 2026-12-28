@@ -5,7 +5,7 @@ github = "docling-project/docling"
 docs = "https://docling-project.github.io/docling/"
 
 [license]
-note = "The models it downloads have their own licenses."
+note = "The models it downloads have their own licences."
 url = "https://github.com/docling-project/docling#license"
 
 [snippet.runtime]
