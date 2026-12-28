@@ -50,14 +50,21 @@ def test_export_writes_catalog_and_schema(content_root: Path, tmp_path: Path) ->
     assert json.loads((output / "catalog.schema.json").read_text(encoding="utf-8"))["title"] == "Catalog"
 
 
-def test_export_prefers_a_packages_own_installer(content_root: Path, tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("windows", "labels"),
+    [("", ["Installer", "pip"]), ('script_windows = "fetch alpha"\n', ["macOS and Linux", "Windows", "pip"])],
+)
+def test_export_prefers_a_packages_own_installer(
+    windows: str, labels: list[str], content_root: Path, tmp_path: Path
+) -> None:
     """An installer script replaces uv as the recommended way."""
     path = content_root / "packages/alpha.toml"
     text = path.read_text(encoding="utf-8")
-    path.write_text(text.replace("[snippet.runtime]", '[install]\nscript = "get alpha"\n\n[snippet.runtime]'), "utf-8")
+    install = f'[install]\nscript = "get alpha"\n{windows}\n[snippet.runtime]'
+    path.write_text(text.replace("[snippet.runtime]", install), "utf-8")
     assert cli.main(["--content", str(content_root), "export", "--output", str(tmp_path / "out")]) == 0
     catalog = json.loads((tmp_path / "out/catalog.json").read_text(encoding="utf-8"))
-    assert [item["label"] for item in catalog["packages"][0]["install"]] == ["Installer", "pip"]
+    assert [item["label"] for item in catalog["packages"][0]["install"]] == labels
 
 
 def test_refresh_fails_when_everything_fails(

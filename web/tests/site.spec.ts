@@ -44,6 +44,50 @@ test('a chosen mode survives a reload', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Dark mode', pressed: true })).toBeVisible();
 });
 
+test('a chosen installer survives a reload and applies to every package', async ({ page }) => {
+	const chosen = page.getByRole('group', { name: 'Installer' }).locator('[aria-pressed=true]');
+	const choose = (name: string): Promise<void> =>
+		page.getByRole('group', { name: 'Installer' }).getByRole('button', { name }).click();
+	await page.goto('/packages/polars/');
+	await expect(chosen).toHaveText('uv');
+	await choose('pip');
+	await expect(chosen).toHaveText('pip');
+	await page.reload();
+	await expect(chosen).toHaveText('pip');
+
+	await page.goto('/packages/uv/');
+	await expect(chosen).toHaveText('pip');
+	await choose('Windows');
+	await expect(page.getByLabel('Command')).toContainText('install.ps1');
+	await page.reload();
+	await expect(chosen).toHaveText('Windows');
+	await page.goto('/packages/polars/');
+	await expect(chosen).toHaveText('pip');
+});
+
+test('a long command can be read with the keyboard', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.goto('/packages/pixi/');
+	await page.getByRole('button', { name: 'Windows' }).click();
+	const command = page.getByLabel('Command');
+	const hidden = (): Promise<number> =>
+		command.evaluate((element) =>
+			Math.round(element.scrollWidth - element.clientWidth - element.scrollLeft)
+		);
+	expect(await hidden()).toBeGreaterThan(0);
+	await command.focus();
+	for (let press = 0; press < 30; press++) await page.keyboard.press('ArrowRight');
+	await expect.poll(hidden).toBeLessThanOrEqual(1);
+});
+
+test('an alternative names and links the picks', async ({ page }) => {
+	await page.goto('/packages/mypy/');
+	const use = page.getByRole('listitem').filter({ hasText: 'An alternative to' });
+	await expect(use).toContainText('An alternative to ty or Pyrefly. If you');
+	await use.getByRole('link', { name: 'Pyrefly' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Pyrefly' })).toBeVisible();
+});
+
 test('filters are kept in the address', async ({ page }) => {
 	await page.goto('/?q=sql');
 	await expect(page.getByLabel('Search jobs and packages')).toHaveValue('sql');

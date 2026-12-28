@@ -1,4 +1,4 @@
 uv init --quiet weather
 cd weather
-uv add --quiet httpx
-uv run python -c "import httpx; print(httpx.__name__, 'is ready')"
+uv add --quiet httpx2
+uv run python -c "import httpx2; print(httpx2.__name__, 'is ready')"

@@ -3,7 +3,9 @@
 Commands that install a package, with a choice of installer and a copy button.
 -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { InstallCommand } from '../data/types';
+	import { chooseInstaller, findInstaller, restoreInstallers } from '../installer.svelte';
 
 	/** Component properties. */
 	interface Props {
@@ -12,9 +14,11 @@ Commands that install a package, with a choice of installer and a copy button.
 	}
 
 	let { commands }: Props = $props();
-	let selected = $state(0);
 	let status = $state('');
-	const current = $derived(commands[selected] ?? commands[0]);
+	const current = $derived(findInstaller(commands));
+
+	// The page is built without the reader's choice, so it is applied once the page is running.
+	onMount(restoreInstallers);
 
 	/** Copy the visible command. */
 	async function copy(): Promise<void> {
@@ -30,12 +34,12 @@ Commands that install a package, with a choice of installer and a copy button.
 {#if current}
 	<section class="install" aria-label="Install">
 		<div class="options" role="group" aria-label="Installer">
-			{#each commands as { label }, index (label)}
+			{#each commands as { label } (label)}
 				<button
 					type="button"
-					aria-pressed={index === selected}
+					aria-pressed={label === current.label}
 					onclick={() => {
-						selected = index;
+						chooseInstaller(label);
 						status = '';
 					}}
 				>
@@ -45,7 +49,7 @@ Commands that install a package, with a choice of installer and a copy button.
 		</div>
 		<div class="command cut">
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<pre tabindex="0" aria-label="Command">{current.command}</pre>
+			<pre class="slim-scroll" tabindex="0" aria-label="Command">{current.command}</pre>
 			<button type="button" class="key" onclick={copy}>Copy</button>
 		</div>
 		<p role="status">{status}</p>
@@ -95,7 +99,6 @@ Commands that install a package, with a choice of installer and a copy button.
 	}
 	pre {
 		margin: 0;
-		overflow-x: auto;
 		font: 400 var(--text-sm) / 1.65 var(--font-outlier);
 	}
 	p {

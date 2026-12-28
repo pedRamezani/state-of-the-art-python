@@ -53,7 +53,10 @@ def _list_install_commands(package: PackageSpec) -> tuple[InstallCommand, ...]:
     install = package.install
     commands: list[InstallCommand] = []
     if install.script:
-        commands.append(InstallCommand(label="Installer", command=install.script))
+        label = "macOS and Linux" if install.script_windows else "Installer"
+        commands.append(InstallCommand(label=label, command=install.script))
+    if install.script_windows:
+        commands.append(InstallCommand(label="Windows", command=install.script_windows))
     if package.pypi:
         requirement = install.requirement or package.pypi
         after = f"\n{install.then}" if install.then else ""

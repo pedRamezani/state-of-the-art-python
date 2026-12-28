@@ -147,13 +147,15 @@ class InstallSpec(StrictModel):
     Attributes:
         kind: ``dev`` for packages only needed while developing, ``tool`` for programs used across projects.
         requirement: What to install, the PyPI name by default. May list extras and several packages.
-        script: Installer command for packages with their own installer.
+        script: Installer command for packages with their own installer. For macOS and Linux if there is a Windows one.
+        script_windows: Installer command for Windows, if it differs.
         then: Command to run after installing, such as downloading a browser.
     """
 
     kind: Literal["dependency", "dev", "tool"] = "dependency"
     requirement: str | None = Field(default=None, min_length=1)
     script: str | None = Field(default=None, min_length=1)
+    script_windows: str | None = Field(default=None, min_length=1)
     then: str | None = Field(default=None, min_length=1)
 
 
