@@ -8,6 +8,7 @@
 	import KnownPackage from '#lib/components/KnownPackage.svelte';
 	import ReleaseField from '#lib/components/ReleaseField.svelte';
 	import SnippetRunner from '#lib/components/SnippetRunner.svelte';
+	import { focusSearch, SEARCH_ID } from '#lib/search-field.ts';
 	import { searchJobs } from '#lib/search.ts';
 	import { REPOSITORY_URL, SITE_NAME } from '#lib/site.ts';
 
@@ -37,6 +38,10 @@
 	});
 
 	afterNavigate(({ type }) => {
+		if (location.hash === `#${SEARCH_ID}` && !isReturning(type)) {
+			focusSearch();
+			return;
+		}
 		const isFiltered = query.trim() !== '' || categoryId !== '';
 		// A fragment names its own target, and a reader who already scrolled stays there.
 		if (!isFiltered || location.hash || scrollY > 0 || isReturning(type)) return;
@@ -60,14 +65,21 @@
 	}
 
 	/**
-	 * Filter by a category. Far down the page, go back to where the new results start.
+	 * Filter by a category.
 	 *
 	 * @param id The category, or an empty string for all of them.
 	 */
 	function selectCategory(id: string): void {
 		categoryId = id;
 		updateAddress();
-		if (results.getBoundingClientRect().top < 0) browser.scrollIntoView();
+		showResults();
+	}
+
+	/** Far down the page, go back to where the new results start. */
+	function showResults(): void {
+		// On narrow screens, the filters stay at the top and cover what is behind them.
+		const covered = Math.max(0, form.getBoundingClientRect().bottom - 1);
+		if (results.getBoundingClientRect().top < covered) browser.scrollIntoView();
 	}
 
 	/** Keep the address in step with the filters, so that a filtered list can be shared. */
@@ -125,7 +137,7 @@
 </div>
 
 {#if data.updatedAt}
-	<ReleaseField releases={data.releases} now={data.updatedAt} />
+	<div class="releases"><ReleaseField releases={data.releases} now={data.updatedAt} /></div>
 {/if}
 
 <section
@@ -140,37 +152,43 @@
 		The picks are opinions and a starting point. Your project may need something else.
 	</p>
 	<div bind:this={browser} class="browser">
-		<form
-			bind:this={form}
-			role="search"
-			onsubmit={(event) => {
-				event.preventDefault();
-			}}
-		>
-			<label class="search">
-				<span>Search jobs and packages</span>
-				<input
-					type="search"
-					name="q"
-					autocomplete="off"
-					bind:value={query}
-					oninput={updateAddress}
-				/>
-			</label>
-			<p role="status">
-				{count}
-				{count === 1 ? 'job' : 'jobs'}
-				{#if categoryTitle}<span class="visually-hidden">in {categoryTitle}</span>{/if}
-			</p>
-		</form>
+		<div class="filters">
+			<form
+				bind:this={form}
+				role="search"
+				onsubmit={(event) => {
+					event.preventDefault();
+				}}
+			>
+				<label class="search">
+					<span>Search jobs and packages</span>
+					<input
+						id={SEARCH_ID}
+						type="search"
+						name="q"
+						autocomplete="off"
+						bind:value={query}
+						oninput={() => {
+							updateAddress();
+							showResults();
+						}}
+					/>
+				</label>
+				<p role="status">
+					{count}
+					{count === 1 ? 'job' : 'jobs'}
+					{#if categoryTitle}<span class="visually-hidden">in {categoryTitle}</span>{/if}
+				</p>
+			</form>
 
-		<div class="side">
-			<CategoryPicker
-				categories={data.categories}
-				counts={found.counts}
-				selected={categoryId}
-				onselect={selectCategory}
-			/>
+			<div class="side">
+				<CategoryPicker
+					categories={data.categories}
+					counts={found.counts}
+					selected={categoryId}
+					onselect={selectCategory}
+				/>
+			</div>
 		</div>
 
 		<div bind:this={results} class="results">
@@ -251,6 +269,10 @@
 	.caveat {
 		margin-top: var(--space-sm);
 		color: var(--color-ink-2);
+	}
+	/* On wide screens, the search and the categories are columns of their own. */
+	.filters {
+		display: contents;
 	}
 	form {
 		display: flex;
@@ -348,10 +370,10 @@
 			margin-left: calc(-15rem - var(--gap-columns));
 		}
 	}
+	/* The chart of releases is decoration, and on a phone it only delays the list. */
 	@media (max-width: 40rem) {
-		form {
-			/* Shows more results, but keeps the box below the scroll padding, or typing would scroll. */
-			scroll-margin-top: calc(-1 * var(--space-lg));
+		.releases {
+			display: none;
 		}
 	}
 	@media (max-width: 60rem) {
@@ -365,14 +387,49 @@
 		.browser {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: none;
+			scroll-margin-top: 0;
+		}
+		/* Typing into a box that sticks inside the scroll padding would scroll the page. */
+		:global(html:has(.filters)) {
+			scroll-padding-top: 0;
+		}
+		.results :global(:is(a, button, li)) {
+			scroll-margin-top: var(--space-3xl);
+		}
+		.filters {
+			position: sticky;
+			top: 0;
+			z-index: var(--z-sticky);
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: end;
+			gap: var(--space-sm);
+			margin-inline: calc(-1 * var(--gutter));
+			padding: var(--space-xs) var(--gutter);
+			border-bottom: var(--rule-hair) solid var(--color-rule);
+			background: var(--color-paper);
 		}
 		.side {
 			grid-area: auto;
-			margin-top: var(--space-sm);
+		}
+		form {
+			display: block;
+			scroll-margin-top: var(--space-xs);
 		}
 		.search {
-			flex-grow: 1;
-			flex-basis: 0;
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.search span {
+			white-space: nowrap;
+		}
+		/* The count shares the line of the label, above the button for the categories. */
+		form p {
+			position: absolute;
+			top: var(--space-xs);
+			right: var(--gutter);
+			min-width: 0;
+			min-height: 0;
+			font-size: var(--text-sm);
 		}
 		form,
 		.results {

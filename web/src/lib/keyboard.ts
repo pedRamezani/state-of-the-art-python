@@ -9,6 +9,20 @@ export function isApple(): boolean {
 }
 
 /**
+ * Check whether a key press asks for the search.
+ *
+ * @param event The key press.
+ * @returns True for a slash, unless the reader is typing it somewhere. Some keyboards need Shift for it.
+ */
+export function isSearchShortcut(event: KeyboardEvent): boolean {
+	const { key, metaKey, ctrlKey, altKey, repeat, defaultPrevented, target } = event;
+	if (key !== '/' || metaKey || ctrlKey || altKey || repeat || defaultPrevented) return false;
+	return !(
+		target instanceof Element && target.closest('input, select, textarea, [contenteditable]')
+	);
+}
+
+/**
  * Check whether a key press asks to run the code, outside the editor.
  *
  * @param event The key press.

@@ -21,7 +21,7 @@
 
 <div class="container page layout">
 	<div class="about">
-		<a href={resolve('/')}>All jobs</a>
+		<a href="{resolve('/')}#jobs">All jobs</a>
 		<h1>{item.name}</h1>
 		<p class="lead">{item.summary}</p>
 		<ul class="links">
@@ -49,7 +49,20 @@
 		{#if item.metadata?.requires_python}
 			<p class="python">Needs Python {item.metadata.requires_python}</p>
 		{/if}
-
+	</div>
+	{#key item.id}
+		<div class="runner">
+			<SnippetRunner
+				id={item.id}
+				name={item.name}
+				snippet={item.snippet}
+				html={data.html}
+				figureUrl={data.figureUrl}
+				version={data.version}
+			/>
+		</div>
+	{/key}
+	<div class="about">
 		<h2>Good for</h2>
 		<ul class="uses">
 			{#each data.uses as use (use.job.id)}
@@ -83,24 +96,19 @@
 			</ul>
 		{/if}
 	</div>
-	{#key item.id}
-		<SnippetRunner
-			id={item.id}
-			name={item.name}
-			snippet={item.snippet}
-			html={data.html}
-			figureUrl={data.figureUrl}
-			version={data.version}
-		/>
-	{/key}
 </div>
 
 <style>
 	.layout {
 		display: grid;
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		grid-template-rows: auto 1fr;
 		align-items: start;
-		gap: var(--gap-columns);
+		gap: var(--space-xl) var(--gap-columns);
+	}
+	.runner {
+		grid-area: 1 / 2 / span 2;
+		min-width: 0;
 	}
 	.about {
 		display: grid;
@@ -108,7 +116,6 @@
 		gap: var(--space-lg);
 	}
 	h2 {
-		margin-top: var(--space-md);
 		font-size: var(--text-2xl);
 	}
 	ul {
@@ -142,6 +149,9 @@
 		font-size: var(--text-sm);
 		color: var(--color-ink-2);
 	}
+	ul + h2 {
+		margin-top: var(--space-md);
+	}
 	.companions {
 		display: flex;
 		flex-wrap: wrap;
@@ -169,7 +179,10 @@
 	@media (max-width: 60rem) {
 		.layout {
 			grid-template-columns: minmax(0, 1fr);
-			gap: var(--space-xl);
+			grid-template-rows: none;
+		}
+		.runner {
+			grid-area: auto;
 		}
 	}
 </style>

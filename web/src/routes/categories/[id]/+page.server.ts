@@ -14,10 +14,13 @@ export const entries: EntryGenerator = () => categories.map(({ id }) => ({ id })
  *
  * @param event The load event.
  * @param event.params Route parameters.
- * @returns The category.
+ * @returns The category, and the names of the others.
  */
 export const load: PageServerLoad = ({ params }) => {
 	const category = categories.find((item) => item.id === params.id);
 	if (!category) error(404, 'This category does not exist.');
-	return { category };
+	return {
+		category,
+		others: categories.filter((item) => item !== category).map(({ id, title }) => ({ id, title }))
+	};
 };

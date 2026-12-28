@@ -6,14 +6,32 @@
 	import '@fontsource/ibm-plex-sans/500.css';
 	import '@fontsource/jetbrains-mono/400.css';
 	import '#lib/styles/app.css';
+	import SearchIcon from '~icons/lucide/search';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Logo from '#lib/components/Logo.svelte';
 	import ModeToggle from '#lib/components/ModeToggle.svelte';
 	import { formatDate } from '#lib/format.ts';
+	import { isSearchShortcut } from '#lib/keyboard.ts';
+	import { focusSearch, SEARCH_ID } from '#lib/search-field.ts';
 	import { DOCS_URL, REPOSITORY_URL } from '#lib/site.ts';
 
 	let { data, children }: LayoutProps = $props();
+
+	/**
+	 * Search from any page with the shortcut that the header shows.
+	 *
+	 * @param event The key press.
+	 */
+	function onkeydown(event: KeyboardEvent): void {
+		if (!isSearchShortcut(event)) return;
+		event.preventDefault();
+		if (!focusSearch()) void goto(resolve(`/#${SEARCH_ID}`));
+	}
 </script>
+
+<svelte:window {onkeydown} />
 
 <a class="skip key" href="#main">Skip to content</a>
 
@@ -21,10 +39,31 @@
 	<div class="container bar">
 		<a class="wordmark" href={resolve('/')}><Logo /></a>
 		<nav aria-label="Main">
-			<a rel="external" href={DOCS_URL}>Docs</a>
-			<a rel="external" href={REPOSITORY_URL}>GitHub</a>
-			<ModeToggle />
+			<a href="{resolve('/')}#jobs">Jobs</a>
+			<a href={resolve('/stacks')} aria-current={page.route.id === '/stacks' ? 'page' : undefined}>
+				Starter stacks
+			</a>
+			<a href={resolve('/start')} aria-current={page.route.id === '/start' ? 'page' : undefined}>
+				Start here
+			</a>
 		</nav>
+		<div class="tools">
+			<a
+				class="search"
+				href="{resolve('/')}#{SEARCH_ID}"
+				aria-keyshortcuts="/"
+				onclick={(event) => {
+					if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+					if (focusSearch()) event.preventDefault();
+				}}
+			>
+				<SearchIcon aria-hidden="true" />
+				<span>Search</span>
+				<kbd aria-hidden="true">/</kbd>
+			</a>
+			<a class="github" rel="external" href={REPOSITORY_URL}>GitHub</a>
+			<ModeToggle />
+		</div>
 	</div>
 </header>
 
@@ -39,7 +78,11 @@
 			{/if}
 			Snippets run in your browser with Pyodide, loaded from jsDelivr.
 		</p>
-		<a rel="external" href="{REPOSITORY_URL}/issues">Suggest a change</a>
+		<ul>
+			<li><a rel="external" href={DOCS_URL}>How this site is built</a></li>
+			<li><a rel="external" href={REPOSITORY_URL}>GitHub</a></li>
+			<li><a rel="external" href="{REPOSITORY_URL}/issues">Suggest a change</a></li>
+		</ul>
 	</div>
 </footer>
 
@@ -62,11 +105,43 @@
 		letter-spacing: var(--tracking-display);
 		text-decoration: none;
 	}
-	nav {
+	nav,
+	.tools {
 		display: flex;
 		align-items: center;
 		gap: var(--space-lg);
 	}
+	nav {
+		margin-right: auto;
+	}
+	nav a {
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	nav a:hover {
+		text-decoration: underline;
+	}
+	nav a[aria-current] {
+		color: var(--color-accent-deep);
+		font-weight: 500;
+	}
+	.search {
+		gap: var(--space-xs);
+		padding: 0 var(--space-sm);
+		border: var(--rule-hair) solid var(--color-muted);
+		border-radius: var(--radius-input);
+		text-decoration: none;
+	}
+	.search:hover {
+		background: var(--color-paper-3);
+	}
+	kbd {
+		padding: var(--space-2xs) var(--space-xs);
+		border: var(--rule-hair) solid var(--color-rule-2);
+		border-radius: var(--radius-input);
+		font: 400 var(--text-xs) / 1 var(--font-outlier);
+	}
+	.tools a,
 	nav a,
 	.wordmark {
 		display: inline-flex;
@@ -86,6 +161,69 @@
 	}
 	footer .bar {
 		padding-block: var(--space-lg);
+	}
+	footer ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-lg);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	footer a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+	@media (hover: none) {
+		kbd {
+			display: none;
+		}
+	}
+	/* The name gets its own line here, above the links. */
+	@media (max-width: 60rem) {
+		.wordmark {
+			flex-basis: 100%;
+		}
+		header .bar {
+			row-gap: 0;
+			padding-block: var(--space-2xs);
+		}
+	}
+	@media (max-width: 40rem) {
+		header .bar {
+			column-gap: 0;
+		}
+		nav {
+			gap: var(--space-md);
+			font-size: var(--text-sm);
+		}
+		.tools {
+			gap: 0;
+		}
+		.search {
+			justify-content: center;
+			width: 44px;
+			padding: 0;
+			border: 0;
+		}
+		.search span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		kbd,
+		.tools .github {
+			display: none;
+		}
+	}
+	@media (max-width: 22rem) {
+		nav {
+			gap: var(--space-xs);
+			font-size: var(--text-xs);
+		}
 	}
 	.skip {
 		position: absolute;

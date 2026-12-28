@@ -66,7 +66,7 @@ The list is a native popover, so the button also works without JavaScript.
 {#snippet link(id: string, name: string, count: number)}
 	<li>
 		<a
-			href={id ? resolve('/categories/[id]', { id }) : resolve('/')}
+			href={id ? resolve('/categories/[id]', { id }) : resolve('/#jobs')}
 			aria-current={selected === id ? 'true' : undefined}
 			onclick={(event) => {
 				select(event, id);
@@ -171,6 +171,7 @@ The list is a native popover, so the button also works without JavaScript.
 			justify-content: space-between;
 			gap: var(--space-xs);
 			width: 100%;
+			min-width: 0;
 			min-height: 44px;
 			padding: 0 var(--space-sm);
 			border: var(--rule-hair) solid var(--color-muted);
@@ -197,6 +198,14 @@ The list is a native popover, so the button also works without JavaScript.
 		nav::backdrop {
 			background: var(--color-graphite);
 			opacity: 0.5;
+		}
+		button > span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		button > :global(svg) {
+			flex: none;
 		}
 		a {
 			font-size: var(--text-md);

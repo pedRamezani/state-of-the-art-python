@@ -58,6 +58,16 @@ describe('JobList', () => {
 		expect(screen.getByText('You prefer SQL.')).toBeVisible();
 		expect(screen.getAllByText('Consider instead')).toHaveLength(1);
 	});
+
+	it('says when to choose each of two picks', () => {
+		const [job] = jobs;
+		const [pick] = job?.picks ?? [];
+		if (!job || !pick) throw new Error('missing test data');
+		const picks = ['One', 'Two'].map((name) => ({ ...pick, id: name, name, when: `If ${name}.` }));
+		render(JobList, { jobs: [{ ...job, picks }] });
+		expect(screen.getByText('If One.')).toBeVisible();
+		expect(screen.getByText('If Two.')).toBeVisible();
+	});
 });
 
 describe('CodeExample', () => {
@@ -280,6 +290,41 @@ describe('SnippetRunner', () => {
 		expect(worker.terminated).toBe(true);
 	});
 
+	it('brings back the code that a reset removed', async () => {
+		const createWorker = (): FakeWorker => new FakeWorker();
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html, createWorker });
+		const click = (name: string, detail = 1): Promise<boolean> =>
+			fireEvent.click(screen.getByRole('button', { name }), { detail });
+		await click('Edit');
+		const editor = EditorView.findFromDOM(await screen.findByRole('textbox'));
+		editor?.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: 'print(2)' } });
+		await tick();
+		await click('Reset');
+		expect(screen.getByText('Your changes were removed.')).toBeVisible();
+		await click('Edit');
+		await click('Undo reset');
+		expect(await screen.findByRole('textbox')).toHaveTextContent('print(2)');
+		expect(screen.queryByRole('button', { name: 'Undo reset' })).toBeNull();
+	});
+
+	it('keeps the editor open after a double-click on Edit, and the output if nothing changed', async () => {
+		const worker = new FakeWorker();
+		const createWorker = (): FakeWorker => worker;
+		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html, createWorker });
+		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
+		worker.emit(
+			{ type: 'output', text: 'kept' },
+			{ type: 'done', versions: { python: '3.14.0', packages: {} }, files: [] }
+		);
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }), { detail: 1 });
+		await fireEvent.click(screen.getByRole('button', { name: 'Reset' }), { detail: 2 });
+		expect(await screen.findByRole('textbox')).toBeVisible();
+		await fireEvent.click(screen.getByRole('button', { name: 'Reset' }), { detail: 1 });
+		expect(screen.queryByRole('textbox')).toBeNull();
+		expect(screen.getByLabelText('Output')).toHaveTextContent('kept');
+		expect(screen.queryByText('Your changes were removed.')).toBeNull();
+	});
+
 	it('can be stopped', async () => {
 		const worker = new FakeWorker();
 		render(SnippetRunner, {
@@ -434,7 +479,9 @@ describe('SnippetRunner', () => {
 		expect(editor).toHaveTextContent('print(3)');
 		expect(editor).not.toHaveFocus();
 		expect(screen.getByText(/came with the link/)).toBeVisible();
-		expect(editor).toHaveAttribute('aria-description', expect.stringContaining('Command+Enter'));
+		expect(editor).toHaveAccessibleDescription(
+			'Press Esc, then Tab to leave the editor. Tab indents. Command+Enter runs the code.'
+		);
 		expect(screen.getByText(/Expected output of the original code/)).toBeVisible();
 		expect(createWorker).not.toHaveBeenCalled();
 
