@@ -102,8 +102,101 @@ test('filters are kept in the address', async ({ page }) => {
 	await expect(page.getByText('No job matches these filters.')).toBeVisible();
 	await page.getByRole('button', { name: 'Show all jobs' }).click();
 	await expect(page).toHaveURL('/');
-	await page.getByLabel('Category').selectOption('dataframes');
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	const link = categories.getByRole('link', { name: 'Dataframes and data' });
+	await link.click();
 	await expect(page).toHaveURL('/?category=dataframes');
+	await expect(link).toHaveAttribute('aria-current', 'true');
+	await expect(page.locator('#jobs h2.category')).toHaveText('Dataframes and data');
+	await categories.getByRole('link', { name: 'All categories' }).click();
+	await expect(page).toHaveURL('/');
+});
+
+test.describe('without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('a category link opens the page of the category', async ({ page }) => {
+		await page.goto('/');
+		await page
+			.getByRole('navigation', { name: 'Categories' })
+			.getByRole('link', { name: 'Testing' })
+			.click();
+		await expect(page).toHaveURL('/categories/testing/');
+	});
+});
+
+for (const [device, height] of [
+	['desktop', 800],
+	['phone', 667]
+] as const) {
+	test(`a shared filter opens at the results on a ${device}`, async ({ page }) => {
+		await page.setViewportSize({ width: device === 'phone' ? 375 : 1280, height });
+		for (const path of ['/?q=charts', '/?category=logging']) {
+			await page.goto(path);
+			await expect(page.locator('#jobs h3').first()).toBeInViewport();
+			await expect(page.getByLabel('Search jobs and packages')).toBeInViewport();
+			const position = await page.evaluate(() => scrollY);
+			await page.keyboard.press('Tab');
+			await expect(page.getByLabel('Search jobs and packages')).toBeFocused();
+			await page.keyboard.type('x');
+			expect(await page.evaluate(() => scrollY)).toBe(position);
+		}
+	});
+}
+
+for (const path of ['/', '/?category=unknown', '/?q=charts#code=damaged']) {
+	test(`${path} opens at the top`, async ({ page }) => {
+		await page.goto(path);
+		await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeEnabled();
+		expect(await page.evaluate(() => scrollY)).toBe(0);
+	});
+}
+
+test('the scroll position survives a reload and a visit to a package', async ({ page }) => {
+	const position = (): Promise<number> => page.evaluate(() => scrollY);
+	await page.goto('/?category=dataframes');
+	const link = page.locator('#jobs .pick a').nth(2);
+	await expect.poll(position).toBeGreaterThan(0);
+	await link.evaluate((element) => {
+		element.scrollIntoView({ block: 'center' });
+	});
+	const before = await position();
+
+	await link.click();
+	await expect(page).toHaveURL(/packages/);
+	await page.goBack();
+	await expect(link).toBeInViewport();
+	expect(await position()).toBeCloseTo(before, -1);
+
+	await page.reload();
+	await expect(page.locator('#jobs h2.category')).toHaveCount(1);
+	expect(await position()).toBeCloseTo(before, -1);
+
+	await page.evaluate(() => {
+		scrollTo(0, 0);
+	});
+	await page.reload();
+	await expect(page.locator('#jobs h2.category')).toHaveCount(1);
+	expect(await position()).toBe(0);
+});
+
+test('the filters stay in place when the list gets shorter', async ({ page }) => {
+	await page.goto('/');
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	const link = categories.getByRole('link', { name: 'Logging' });
+	await categories.evaluate((element) => {
+		element.scrollIntoView();
+	});
+	const before = await link.boundingBox();
+	await link.click();
+	await expect(page.locator('#jobs h2.category')).toHaveCount(1);
+	expect(await link.boundingBox()).toEqual(before);
+	const search = page.getByLabel('Search jobs and packages');
+	await search.focus();
+	const box = await search.boundingBox();
+	await search.pressSequentially('nothing matches');
+	await expect(page.getByText('No job matches these filters.')).toBeVisible();
+	expect(await search.boundingBox()).toEqual(box);
 });
 
 test('a search lists the best match first and compares a known package with the pick', async ({
