@@ -1,5 +1,5 @@
 name = "Altair"
-summary = "Interactive charts described by their data, built on Vega-Lite."
+summary = "Interactive charts that you describe by naming columns, built on Vega-Lite."
 pypi = "altair"
 github = "vega/altair"
 docs = "https://altair-viz.github.io"

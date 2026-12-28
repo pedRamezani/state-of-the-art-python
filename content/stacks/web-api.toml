@@ -1,0 +1,19 @@
+title = "Web API"
+description = "A server that answers other programs, such as a website or a phone app."
+order = 10
+
+[[packages]]
+package = "fastapi"
+purpose = "Answers the requests, checks their data and writes the documentation. Comes with a server to run it."
+
+[[packages]]
+package = "pydantic-settings"
+purpose = "Reads settings and secrets, such as a database password, so that they stay out of the code."
+
+[[packages]]
+package = "pytest"
+purpose = "Runs your tests."
+
+[[packages]]
+package = "ruff"
+purpose = "Finds likely mistakes and formats the code."

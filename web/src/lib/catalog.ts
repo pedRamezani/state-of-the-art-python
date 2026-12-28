@@ -1,4 +1,4 @@
-import type { Catalog, CatalogPackage, Category, Job } from './data/types';
+import type { Catalog, CatalogPackage, Category, Job, StackGroup } from './data/types';
 
 /** A package without its snippet, small enough to send with every list. */
 export type PackageSummary = Omit<CatalogPackage, 'snippet'>;
@@ -39,6 +39,28 @@ export interface ResolvedCategory {
 	description: string;
 	/** The jobs in display order. */
 	jobs: ResolvedJob[];
+}
+
+/** The packages of a stack that one command installs. */
+export interface ResolvedStackGroup {
+	/** How they are installed. */
+	kind: StackGroup['kind'];
+	/** The packages and what they are for. */
+	items: { package: PackageSummary; purpose: string }[];
+	/** Command to paste into a terminal. */
+	command: string;
+}
+
+/** The packages for one kind of project. */
+export interface ResolvedStack {
+	/** Stack slug. */
+	id: string;
+	/** The kind of project. */
+	title: string;
+	/** What the reader ends up with. */
+	description: string;
+	/** Its packages by the way they are installed. */
+	groups: ResolvedStackGroup[];
 }
 
 /** Where a package appears, for its own page. */
@@ -102,6 +124,28 @@ export function resolveCategories(catalog: Catalog): ResolvedCategory[] {
 		title: category.title,
 		description: category.description,
 		jobs: category.jobs.map((job) => resolveJob(catalog, job))
+	}));
+}
+
+/**
+ * Resolve every starter stack of the catalog.
+ *
+ * @param catalog The catalog.
+ * @returns Stacks in display order.
+ */
+export function resolveStacks(catalog: Catalog): ResolvedStack[] {
+	return catalog.stacks.map(({ id, title, description, groups }) => ({
+		id,
+		title,
+		description,
+		groups: groups.map(({ kind, packages, command }) => ({
+			kind,
+			items: packages.map((item) => ({
+				package: summarize(catalog, item.package),
+				purpose: item.purpose
+			})),
+			command
+		}))
 	}));
 }
 

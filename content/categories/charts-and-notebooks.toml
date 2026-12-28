@@ -15,7 +15,7 @@ id = "make-interactive-charts"
 title = "Make interactive charts"
 keywords = ["graph", "plot", "plotting", "visualization"]
 picks = ["altair"]
-reason = "A small grammar that combines into many charts. Beyond 5,000 rows, enable VegaFusion."
+reason = "You say which column sets the position, colour or size, and combine such parts into many kinds of chart. Beyond 5,000 rows, enable VegaFusion."
 reviewed = 2026-12-27
 
 [[jobs.alternatives]]

@@ -100,5 +100,19 @@ export const testCatalog: Catalog = {
 			stay: 'If it works.',
 			note: 'Not a perfect fit.'
 		}
+	],
+	stacks: [
+		{
+			id: 'table-app',
+			title: 'Table app',
+			description: 'An app for tables.',
+			groups: [
+				{
+					kind: 'dependency',
+					packages: [{ package: 'alpha', purpose: 'Reads the tables.' }],
+					command: 'uv add alpha'
+				}
+			]
+		}
 	]
 };

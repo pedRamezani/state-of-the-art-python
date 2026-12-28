@@ -12,7 +12,7 @@ from typing import TypeVar
 
 from pydantic import ValidationError
 
-from sota_python.models import Category, KnownPackage, PackageSpec, Snippet, StrictModel
+from sota_python.models import Category, KnownPackage, PackageSpec, Snippet, Stack, StrictModel
 
 ModelT = TypeVar("ModelT", bound=StrictModel)
 
@@ -32,6 +32,7 @@ class Content:
         packages: Packages by slug.
         snippets: Snippets by package slug.
         known: Well-known packages that are not in the catalog, sorted by slug.
+        stacks: Starter stacks in display order.
         figures: Paths of the images that snippets refer to.
     """
 
@@ -39,6 +40,7 @@ class Content:
     packages: dict[str, PackageSpec]
     snippets: dict[str, Snippet]
     known: tuple[KnownPackage, ...]
+    stacks: tuple[Stack, ...]
     figures: tuple[Path, ...] = ()
 
 
@@ -46,7 +48,7 @@ def load_content(root: Path) -> Content:
     """Load and validate everything below the content directory.
 
     Args:
-        root: Directory with ``categories``, ``packages``, ``known`` and ``snippets``.
+        root: Directory with ``categories``, ``packages``, ``known``, ``stacks`` and ``snippets``.
 
     Returns:
         The validated content.
@@ -57,16 +59,25 @@ def load_content(root: Path) -> Content:
     categories = sorted(_load_models(root / "categories", Category), key=lambda item: (item.order, item.id))
     packages = {item.id: item for item in _load_models(root / "packages", PackageSpec)}
     known = tuple(_load_models(root / "known", KnownPackage))
+    stacks = sorted(_load_models(root / "stacks", Stack), key=lambda item: (item.order, item.id))
     problems = [
         *_find_job_problems(categories, packages),
         *_find_companion_problems(packages),
         *_find_known_problems(categories, packages, known),
+        *_find_stack_problems(packages, stacks),
     ]
     if problems:
         raise ContentError("\n".join(problems))
     snippets = {item.id: _load_snippet(root / "snippets", item) for item in packages.values()}
     figures = tuple(root / "snippets" / item.figure.file for item in snippets.values() if item.figure)
-    return Content(categories=tuple(categories), packages=packages, snippets=snippets, known=known, figures=figures)
+    return Content(
+        categories=tuple(categories),
+        packages=packages,
+        snippets=snippets,
+        known=known,
+        stacks=tuple(stacks),
+        figures=figures,
+    )
 
 
 def _load_models(directory: Path, model: type[ModelT]) -> list[ModelT]:
@@ -155,3 +166,16 @@ def _find_known_problems(
             yield f"known package '{item.id}' refers to unknown job '{item.job}'"
         elif item.pick not in picks[item.job]:
             yield f"known package '{item.id}' names '{item.pick}', which is not a pick of job '{item.job}'"
+
+
+def _find_stack_problems(packages: dict[str, PackageSpec], stacks: list[Stack]) -> Iterator[str]:
+    """Yield a message for every stack package that is unknown, repeated or cannot be installed with uv."""
+    for stack in stacks:
+        for package_id, count in Counter(item.package for item in stack.packages).items():
+            if count > 1:
+                yield f"stack '{stack.id}' lists package '{package_id}' {count} times"
+            package = packages.get(package_id)
+            if package is None:
+                yield f"stack '{stack.id}' refers to unknown package '{package_id}'"
+            elif not package.pypi or package.install.script:
+                yield f"stack '{stack.id}' lists '{package_id}', which uv does not install"

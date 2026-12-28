@@ -6,7 +6,7 @@ A website that names one recommended Python package per job, says why, and lets 
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| Content | `content/` | Hand-written picks, packages and snippets |
+| Content | `content/` | Hand-written picks, packages, snippets and starter stacks |
 | Python tool | `src/sota_python/` | Validates content, fetches PyPI and GitHub numbers, exports the catalog |
 | Numbers | `data/metadata.json` | The last good release dates, star counts, licenses and archived projects |
 | Website | `web/` | Static SvelteKit site that reads the exported catalog |

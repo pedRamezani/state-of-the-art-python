@@ -7,7 +7,7 @@ id = "transform-tables-in-python"
 title = "Transform tables in Python code"
 keywords = ["dataframe", "csv"]
 picks = ["polars"]
-reason = "Composable expressions, a lazy query optimiser and multi-threaded execution by default."
+reason = "Fast on large tables: it uses every processor core, and can plan all steps together to skip needless work."
 reviewed = 2026-12-27
 
 [[jobs.alternatives]]

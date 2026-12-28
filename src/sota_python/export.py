@@ -8,7 +8,26 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from sota_python.content import Content
-from sota_python.models import Catalog, CatalogPackage, InstallCommand, License, Metadata, PackageSpec, Snapshot
+from sota_python.models import (
+    Catalog,
+    CatalogPackage,
+    CatalogStack,
+    InstallCommand,
+    InstallKind,
+    License,
+    Metadata,
+    PackageSpec,
+    Snapshot,
+    Stack,
+    StackGroup,
+)
+
+UV_COMMANDS: dict[InstallKind, str] = {
+    "dependency": "uv add",
+    "dev": "uv add --dev",
+    "tool": "uv tool install",
+}
+"""The uv command for each kind of package, in the order a stack lists them."""
 
 
 def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
@@ -39,7 +58,30 @@ def build_catalog(content: Content, snapshot: Snapshot) -> Catalog:
         )
         for package in sorted(content.packages.values(), key=lambda item: item.id)
     )
-    return Catalog(categories=content.categories, packages=packages, known=content.known)
+    stacks = tuple(_build_stack(stack, content.packages) for stack in content.stacks)
+    return Catalog(categories=content.categories, packages=packages, known=content.known, stacks=stacks)
+
+
+def _build_stack(stack: Stack, packages: dict[str, PackageSpec]) -> CatalogStack:
+    """Group a stack's packages by the way they are installed, and write one command for each group."""
+    groups: list[StackGroup] = []
+    for kind in UV_COMMANDS:
+        items = tuple(item for item in stack.packages if packages[item.package].install.kind == kind)
+        if items:
+            command = _write_uv_command(kind, [packages[item.package] for item in items])
+            groups.append(StackGroup(kind=kind, packages=items, command=command))
+    return CatalogStack(id=stack.id, title=stack.title, description=stack.description, groups=tuple(groups))
+
+
+def _write_uv_command(kind: InstallKind, packages: Iterable[PackageSpec]) -> str:
+    """Install packages of one kind with uv, and run the commands they need afterwards."""
+    command = UV_COMMANDS[kind]
+    after = ""
+    for package in packages:
+        command += f" {package.install.requirement or package.pypi}"
+        if package.install.then:
+            after += f"\nuv run {package.install.then}"
+    return command + after
 
 
 def _find_companions(content: Content, package_id: str) -> tuple[str, ...]:
@@ -74,10 +116,8 @@ def _list_install_commands(package: PackageSpec) -> tuple[InstallCommand, ...]:
     if package.pypi:
         requirement = install.requirement or package.pypi
         after = f"\n{install.then}" if install.then else ""
-        after_uv = f"\nuv run {install.then}" if install.then else ""
-        verb = {"dependency": "uv add", "dev": "uv add --dev", "tool": "uv tool install"}[install.kind]
         if not install.script:
-            commands.append(InstallCommand(label="uv", command=f"{verb} {requirement}{after_uv}"))
+            commands.append(InstallCommand(label="uv", command=_write_uv_command(install.kind, [package])))
         commands.append(InstallCommand(label="pip", command=f"pip install {requirement}{after}"))
     return tuple(commands)
 

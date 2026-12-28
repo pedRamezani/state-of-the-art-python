@@ -84,6 +84,20 @@ switch = "If you want speed."
 stay = "If it works."
 """
 
+STACK = """
+title = "Table app"
+description = "An app for tables."
+order = 1
+
+[[packages]]
+package = "beta"
+purpose = "Tests the app."
+
+[[packages]]
+package = "alpha"
+purpose = "Reads the tables."
+"""
+
 
 @pytest.fixture
 def content_root(tmp_path: Path) -> Path:
@@ -95,6 +109,7 @@ def content_root(tmp_path: Path) -> Path:
         "packages/beta.toml": BETA,
         "packages/gamma.toml": GAMMA,
         "known/delta.toml": DELTA,
+        "stacks/table-app.toml": STACK,
         "snippets/alpha.py": "print('hello')\n",
         "snippets/alpha.out": "hello\n",
         "snippets/alpha.svg": "<svg/>\n",
