@@ -4,6 +4,10 @@ pypi = "firecrawl-py"
 github = "firecrawl/firecrawl"
 docs = "https://docs.firecrawl.dev"
 
+[license]
+note = "This covers the client. The service's own code is mostly AGPL-3.0."
+url = "https://github.com/firecrawl/firecrawl#license"
+
 [snippet.runtime]
 kind = "example"
 reason = "It needs an API key."

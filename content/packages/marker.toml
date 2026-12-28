@@ -4,6 +4,10 @@ pypi = "marker-pdf"
 github = "datalab-to/marker"
 docs = "https://github.com/datalab-to/marker#readme"
 
+[license]
+note = "The model weights have their own license. It limits commercial use, for example by companies with over $5M in revenue or funding."
+url = "https://github.com/datalab-to/marker/blob/master/MODEL_LICENSE"
+
 [snippet.runtime]
 kind = "example"
 reason = "It downloads several gigabytes of models."

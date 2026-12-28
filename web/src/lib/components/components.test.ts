@@ -75,6 +75,49 @@ describe('PackageMeta labels', () => {
 		expect(screen.queryByText('Stars')).toBeNull();
 	});
 
+	it('shows the license only where asked, with the terms its name does not cover', () => {
+		const license = {
+			name: 'Apache-2.0',
+			note: 'Not the weights.',
+			url: 'https://example.com/terms'
+		};
+		const item = { ...pick, license };
+		const { unmount } = render(PackageMeta, { item });
+		expect(screen.queryByText('Apache-2.0')).toBeNull();
+		unmount();
+		render(PackageMeta, { item, withLicense: true });
+		expect(screen.getByText('Apache-2.0')).toBeVisible();
+		expect(screen.getByText(/Not the weights/)).toBeVisible();
+		expect(screen.getByRole('link', { name: 'Read the terms' })).toHaveAttribute(
+			'href',
+			license.url
+		);
+	});
+
+	it('links a reviewed license, and says so if none is clear', async () => {
+		const url = 'https://example.com/license';
+		const { rerender } = render(PackageMeta, {
+			item: { ...pick, license: { name: 'BSD-2-Clause', note: null, url } },
+			withLicense: true
+		});
+		expect(screen.getByRole('link', { name: 'BSD-2-Clause' })).toHaveAttribute('href', url);
+		await rerender({ item: { ...pick, license: { name: null, note: null, url: null } } });
+		expect(screen.getByText('Not clearly stated')).toBeVisible();
+	});
+
+	it('names a status only if the project has ended', async () => {
+		const withStatus = (status: 'archived' | 'inactive' | null): typeof pick => ({
+			...pick,
+			metadata: pick.metadata && { ...pick.metadata, status }
+		});
+		const { rerender } = render(PackageMeta, { item: withStatus(null) });
+		expect(screen.queryByText('Status')).toBeNull();
+		await rerender({ item: withStatus('archived') });
+		expect(screen.getByText('Archived on GitHub')).toBeVisible();
+		await rerender({ item: withStatus('inactive') });
+		expect(screen.getByText('Declared inactive')).toBeVisible();
+	});
+
 	it('marks the standard library', () => {
 		render(PackageMeta, { item: { ...pick, stdlib: true, metadata: null } });
 		expect(screen.getByText('Part of Python, nothing to install.')).toBeVisible();

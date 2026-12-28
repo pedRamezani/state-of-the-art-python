@@ -8,7 +8,7 @@ A website that names one recommended Python package per job, says why, and lets 
 | --- | --- | --- |
 | Content | `content/` | Hand-written picks, packages and snippets |
 | Python tool | `src/sota_python/` | Validates content, fetches PyPI and GitHub numbers, exports the catalog |
-| Numbers | `data/metadata.json` | The last good release dates and star counts |
+| Numbers | `data/metadata.json` | The last good release dates, star counts, licenses and archived projects |
 | Website | `web/` | Static SvelteKit site that reads the exported catalog |
 
 The website's TypeScript types are generated from the Python models, so the two cannot drift apart.

@@ -7,6 +7,7 @@
 	import InstallCommand from '#lib/components/InstallCommand.svelte';
 	import PackageMeta from '#lib/components/PackageMeta.svelte';
 	import SnippetRunner from '#lib/components/SnippetRunner.svelte';
+	import { formatDate } from '#lib/format.ts';
 	import { SITE_NAME } from '#lib/site.ts';
 
 	let { data }: PageProps = $props();
@@ -43,7 +44,7 @@
 			{/if}
 		</ul>
 		<InstallCommand commands={item.install} />
-		<PackageMeta {item} />
+		<PackageMeta {item} withLicense />
 		{#if item.metadata?.requires_python}
 			<p class="python">Needs Python {item.metadata.requires_python}</p>
 		{/if}
@@ -64,6 +65,9 @@
 								</a>{/each}.
 						{:else if use.job.picks.length > 1}One of two picks.{:else}Our pick.{/if}
 						{use.reason}
+					</p>
+					<p class="reviewed">
+						Reviewed <time datetime={use.job.reviewed}>{formatDate(use.job.reviewed)}</time>
 					</p>
 				</li>
 			{/each}
@@ -158,6 +162,10 @@
 	}
 	.uses p {
 		color: var(--color-ink-2);
+	}
+	.uses .reviewed {
+		font-size: var(--text-sm);
+		color: var(--color-muted);
 	}
 	@media (max-width: 60rem) {
 		.layout {

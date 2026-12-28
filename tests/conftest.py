@@ -16,6 +16,7 @@ id = "transform"
 title = "Transform tables"
 picks = ["alpha"]
 reason = "It is fast."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "beta"

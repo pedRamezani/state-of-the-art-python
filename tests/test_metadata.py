@@ -46,8 +46,9 @@ def test_refresh_collects_numbers(content_root: Path) -> None:
     )
 
 
-def test_refresh_uses_github_releases_without_pypi(content_root: Path) -> None:
-    """A package that is not on PyPI gets its version from GitHub, and the standard library is skipped."""
+@pytest.mark.parametrize(("spdx_id", "expected"), [("MIT", "MIT"), ("NOASSERTION", None)])
+def test_refresh_uses_github_releases_without_pypi(content_root: Path, spdx_id: str, expected: str | None) -> None:
+    """A package that is not on PyPI gets its version and license from GitHub, and the standard library is skipped."""
     path = content_root / "packages/beta.toml"
     path.write_text(path.read_text(encoding="utf-8").replace('pypi = "beta"\n', ""), encoding="utf-8")
 
@@ -55,12 +56,62 @@ def test_refresh_uses_github_releases_without_pypi(content_root: Path) -> None:
         assert "beta" not in request.url.path or request.url.host == "api.github.com"
         if request.url.path.endswith("/releases/latest"):
             return httpx.Response(200, json={"tag_name": "v2.0", "published_at": "2026-10-01T00:00:00Z"})
+        if request.url.host == "api.github.com":
+            return httpx.Response(200, json={"stargazers_count": 42, "license": {"spdx_id": spdx_id}})
         return respond(request)
 
     result = refresh(client_for(handler), load_content(content_root).packages.values(), Snapshot(), NOW)
     assert set(result.snapshot.packages) == {"alpha", "beta"}
     assert result.snapshot.packages["beta"].version == "2.0"
+    assert result.snapshot.packages["beta"].license == expected
     assert result.snapshot.packages["beta"].stars == 42
+
+
+@pytest.mark.parametrize(
+    ("info", "expected"),
+    [
+        ({"license_expression": "MIT OR Apache-2.0", "license": "MIT"}, "MIT OR Apache-2.0"),
+        ({"license": "Apache-2.0"}, "Apache-2.0"),
+        ({"license": "MIT License\n\nCopyright"}, None),
+        ({"license": "BSD", "classifiers": ["License :: OSI Approved :: BSD License"]}, None),
+        ({"license": "", "classifiers": ["License :: OSI Approved :: MIT License"]}, "MIT"),
+        ({"classifiers": ["License :: OSI Approved :: MIT License", "License :: Other/Proprietary License"]}, None),
+    ],
+)
+def test_refresh_never_guesses_a_license(content_root: Path, info: dict[str, object], expected: str | None) -> None:
+    """Only an exact statement on PyPI counts, and what GitHub says about the repository does not replace it."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(200, json={"stargazers_count": 1, "license": {"spdx_id": "AGPL-3.0"}})
+        files = [{"upload_time_iso_8601": "2026-11-01T00:00:00Z"}]
+        return httpx.Response(200, json={"info": {"version": "1.0", **info}, "urls": files})
+
+    result = refresh(client_for(handler), load_content(content_root).packages.values(), Snapshot(), NOW)
+    assert result.snapshot.packages["alpha"].license == expected
+
+
+@pytest.mark.parametrize(
+    ("archived", "classifiers", "expected"),
+    [
+        (False, ["Development Status :: 5 - Production/Stable"], None),
+        (False, ["Development Status :: 7 - Inactive"], "inactive"),
+        (True, [], "archived"),
+    ],
+)
+def test_refresh_notices_when_a_project_ended(
+    content_root: Path, archived: bool, classifiers: list[str], expected: str | None
+) -> None:
+    """Only the maintainers' own statement counts, not the age of a release."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(200, json={"stargazers_count": 1, "archived": archived})
+        files = [{"upload_time_iso_8601": "2015-01-01T00:00:00Z"}]
+        return httpx.Response(200, json={"info": {"version": "1.0", "classifiers": classifiers}, "urls": files})
+
+    result = refresh(client_for(handler), load_content(content_root).packages.values(), Snapshot(), NOW)
+    assert result.snapshot.packages["alpha"].status == expected
 
 
 def test_refresh_leaves_stars_out_without_github(content_root: Path) -> None:
@@ -116,4 +167,12 @@ def test_snapshot_round_trip(tmp_path: Path) -> None:
     path = tmp_path / "data/metadata.json"
     assert read_snapshot(path) == Snapshot()
     write_snapshot(path, Snapshot(packages={"alpha": OLD}))
+    assert read_snapshot(path).packages == {"alpha": OLD}
+
+
+def test_reads_snapshots_from_before_a_field_existed(tmp_path: Path) -> None:
+    """A new optional field does not make the stored numbers unreadable."""
+    path = tmp_path / "metadata.json"
+    entry = OLD.model_dump_json(exclude={"license", "status"})
+    path.write_text(f'{{"packages": {{"alpha": {entry}}}}}', encoding="utf-8")
     assert read_snapshot(path).packages == {"alpha": OLD}

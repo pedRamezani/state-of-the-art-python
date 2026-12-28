@@ -14,6 +14,7 @@ id = "query-files-with-sql"
 title = "Query local files with SQL"
 picks = ["duckdb"]
 reason = "Why it wins."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "polars"
@@ -21,6 +22,8 @@ when = "If this situation applies to you."
 ```
 
 If there is no clear winner, list two picks and use `reason` for the question that decides between them.
+
+`reviewed` is the day somebody last checked that the picks, the reason and the alternatives still hold. Package pages show it. Set it to today when you add a job or have checked it again, even if nothing changed, but not for a mere rewording. `make content-check` lists the jobs whose review is more than a year old, without failing.
 
 The search looks at titles, package names, summaries and reasons. If readers would use another word, add it above the alternatives. Keywords are not shown:
 
@@ -64,6 +67,19 @@ then = "scrapling install"      # a command to run afterwards
 script = "curl ... | sh"        # for packages with their own installer
 script_windows = "irm ... | iex" # if Windows needs another command
 ```
+
+### Licenses
+
+The license comes from PyPI, or from GitHub for packages that are not on PyPI. It is only taken over if the project names one exactly: "BSD" could mean several licenses. `make refresh` lists the packages without a clear one. Look those up in the package's own license file and add a `[license]` table:
+
+```toml
+[license]
+name = "BSD-2-Clause"           # replaces what PyPI says; an SPDX identifier if there is one
+note = "The model weights ..."  # terms that the name does not cover
+url = "https://github.com/..."  # where you read it
+```
+
+`url` is required, with a `name`, a `note` or both. Use a `note` for separate terms, such as those of model weights or of a hosted service.
 
 ## Well-known packages that are not in the catalog
 

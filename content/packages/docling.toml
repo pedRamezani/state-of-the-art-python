@@ -4,6 +4,10 @@ pypi = "docling"
 github = "docling-project/docling"
 docs = "https://docling-project.github.io/docling/"
 
+[license]
+note = "The models it downloads have their own licenses."
+url = "https://github.com/docling-project/docling#license"
+
 [snippet.runtime]
 kind = "example"
 reason = "It downloads its models on first use."

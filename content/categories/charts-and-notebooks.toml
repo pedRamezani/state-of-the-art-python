@@ -8,6 +8,7 @@ title = "Draw charts for print"
 keywords = ["graph", "plot", "plotting", "visualization", "seaborn"]
 picks = ["matplotlib"]
 reason = "Full control over every detail, and exports to PDF and SVG."
+reviewed = 2026-12-27
 
 [[jobs]]
 id = "make-interactive-charts"
@@ -15,6 +16,7 @@ title = "Make interactive charts"
 keywords = ["graph", "plot", "plotting", "visualization"]
 picks = ["altair"]
 reason = "A small grammar that combines into many charts. Beyond 5,000 rows, enable VegaFusion."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "plotly"
@@ -26,6 +28,7 @@ title = "Plot millions of points"
 keywords = ["graph", "chart", "plotting", "visualization"]
 picks = ["datashader"]
 reason = "Counts the points behind each pixel, so dense areas stay readable."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "xy"
@@ -37,6 +40,7 @@ title = "Explore data in a notebook"
 keywords = ["jupyter", "ipynb"]
 picks = ["marimo"]
 reason = "Cells update when their inputs change, and the notebook is a Python file that works with Git."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "jupyterlab"
@@ -47,3 +51,4 @@ id = "build-notebook-widgets"
 title = "Build notebook widgets"
 picks = ["anywidget"]
 reason = "One widget works in Jupyter, marimo, VS Code and Colab, without a build step."
+reviewed = 2026-12-27

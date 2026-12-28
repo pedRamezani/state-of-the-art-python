@@ -8,6 +8,7 @@ title = "Validate data from outside"
 keywords = ["schema"]
 picks = ["pydantic"]
 reason = "Type hints become validation, JSON and JSON Schema, and many other packages build on it."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "msgspec"
@@ -18,6 +19,7 @@ id = "write-plain-classes"
 title = "Write simple classes for data"
 picks = ["dataclasses"]
 reason = "Part of Python, and enough when you trust the values."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "attrs"
@@ -33,3 +35,4 @@ title = "Read settings and secrets"
 keywords = ["configuration", "config", "dotenv", "env"]
 picks = ["pydantic-settings"]
 reason = "The app fails at startup, with a clear message, when a setting is missing or wrong."
+reviewed = 2026-12-27

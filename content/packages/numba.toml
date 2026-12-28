@@ -6,6 +6,10 @@ docs = "https://numba.readthedocs.io/en/stable/"
 works_with = ["datashader"]
 built_with = ["C", "C++"]
 
+[license]
+name = "BSD-2-Clause"
+url = "https://github.com/numba/numba/blob/main/LICENSE"
+
 [snippet.runtime]
 kind = "recorded"
 reason = "Numba compiles to machine code, which a browser cannot run."

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
@@ -40,6 +40,7 @@ class Job(StrictModel):
         title: The task, phrased as something a reader wants to do.
         picks: One pick, or two when there is no clear winner.
         reason: Why the pick wins, or the question that decides between two picks.
+        reviewed: When somebody last checked that the picks, the reason and the alternatives still hold.
         alternatives: Other packages and when to prefer them.
         keywords: Words readers may search for that the other texts do not contain. They are not shown.
     """
@@ -48,6 +49,7 @@ class Job(StrictModel):
     title: str = Field(min_length=1)
     picks: tuple[Slug, ...] = Field(min_length=1, max_length=2)
     reason: str = Field(min_length=1)
+    reviewed: date
     alternatives: tuple[Alternative, ...] = ()
     keywords: tuple[Annotated[str, Field(min_length=1)], ...] = ()
 
@@ -161,6 +163,42 @@ class InstallSpec(StrictModel):
     then: str | None = Field(default=None, min_length=1)
 
 
+class LicenseSpec(StrictModel):
+    """What a reviewer found out about a license that PyPI does not say.
+
+    Attributes:
+        name: SPDX identifier, or a short name if there is none. Omitted if PyPI states it clearly.
+        note: Terms that the name does not cover, such as those of model weights.
+        url: Where the reviewer read it.
+    """
+
+    name: str | None = Field(default=None, min_length=1)
+    note: str | None = Field(default=None, min_length=1)
+    url: HttpUrl
+
+    @model_validator(mode="after")
+    def _check_content(self) -> Self:
+        """Require something besides the source."""
+        if not (self.name or self.note):
+            message = "a license needs a name or a note"
+            raise ValueError(message)
+        return self
+
+
+class License(StrictModel):
+    """The license of a package as shown on the website.
+
+    Attributes:
+        name: SPDX expression or short name, or ``None`` if no source states it clearly.
+        note: Terms that the name does not cover.
+        url: Source of the reviewed name or note.
+    """
+
+    name: str | None
+    note: str | None
+    url: str | None
+
+
 class InstallCommand(StrictModel):
     """One way to install a package.
 
@@ -190,6 +228,7 @@ class PackageSpec(StrictModel):
         stdlib: Whether the package ships with Python.
         built_with: Languages besides Python that do the heavy lifting.
         install: How to install it.
+        license: Reviewed license details, needed if PyPI is unclear or there are further terms.
         works_with: Slugs of packages it combines well with. One direction is enough.
         snippet: How the snippet runs.
     """
@@ -203,14 +242,15 @@ class PackageSpec(StrictModel):
     stdlib: bool = False
     built_with: tuple[Language, ...] = ()
     install: InstallSpec = InstallSpec()
+    license: LicenseSpec | None = None
     works_with: tuple[Slug, ...] = ()
     snippet: SnippetSpec
 
     @model_validator(mode="after")
     def _check_sources(self) -> Self:
         """Require a place to find releases, except for the standard library, which has none of its own."""
-        if self.stdlib and (self.pypi or self.github):
-            message = "a standard library package has no pypi or github entry"
+        if self.stdlib and (self.pypi or self.github or self.license):
+            message = "a standard library package has no pypi, github or license entry"
             raise ValueError(message)
         if not self.stdlib and not (self.pypi or self.github):
             message = "pypi or github is required unless stdlib is true"
@@ -250,6 +290,8 @@ class Metadata(StrictModel):
         released_at: When that version was published.
         requires_python: Supported Python versions, if declared.
         stars: GitHub stars, if the package is developed there.
+        license: License as declared by the project, or ``None`` if it is not clear.
+        status: Set if the project has ended: its repository is archived, or it calls itself inactive on PyPI.
         fetched_at: When these numbers were collected.
     """
 
@@ -257,6 +299,8 @@ class Metadata(StrictModel):
     released_at: datetime
     requires_python: str | None
     stars: int | None = Field(ge=0)
+    license: str | None = None
+    status: Literal["archived", "inactive"] | None = None
     fetched_at: datetime
 
 
@@ -297,6 +341,7 @@ class CatalogPackage(StrictModel):
         stdlib: Whether the package ships with Python.
         built_with: Languages besides Python that do the heavy lifting.
         install: Ways to install it, the recommended one first. Empty for the standard library.
+        license: Its license, or ``None`` for the standard library.
         works_with: Slugs of packages it combines well with, in both directions.
         snippet: The snippet and its expected output.
         metadata: Public numbers, or ``None`` if they were never fetched.
@@ -311,6 +356,7 @@ class CatalogPackage(StrictModel):
     stdlib: bool
     built_with: tuple[Language, ...]
     install: tuple[InstallCommand, ...]
+    license: License | None
     works_with: tuple[Slug, ...]
     snippet: Snippet
     metadata: Metadata | None

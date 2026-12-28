@@ -19,6 +19,8 @@ export interface ResolvedJob {
 	title: string;
 	/** Why the pick wins, or how to choose between two. */
 	reason: string;
+	/** When the picks were last checked, as an ISO 8601 date. */
+	reviewed: string;
 	/** One pick, or two when there is no clear winner. */
 	picks: PackageSummary[];
 	/** Other packages and when to prefer them. */
@@ -78,6 +80,7 @@ function resolveJob(catalog: Catalog, job: Job): ResolvedJob {
 		id: job.id,
 		title: job.title,
 		reason: job.reason,
+		reviewed: job.reviewed,
 		picks: job.picks.map((id) => summarize(catalog, id)),
 		alternatives: job.alternatives.map((alternative) => ({
 			package: summarize(catalog, alternative.package),

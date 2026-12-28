@@ -8,6 +8,7 @@ title = "Get structured data from an LLM"
 keywords = ["structured output", "json"]
 picks = ["instructor"]
 reason = "You ask for a Pydantic model and get one back, with a retry when validation fails."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "pydantic-ai"
@@ -19,3 +20,4 @@ title = "Build an agent"
 keywords = ["llm", "chatbot"]
 picks = ["pydantic-ai"]
 reason = "Typed tools and answers, works with many model providers, and can be tested without calling a model."
+reviewed = 2026-12-27

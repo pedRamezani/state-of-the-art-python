@@ -8,6 +8,7 @@ title = "Compute with arrays"
 keywords = ["matrix", "linear algebra"]
 picks = ["numpy"]
 reason = "The common language of scientific Python."
+reviewed = 2026-12-27
 
 [[jobs]]
 id = "speed-up-loops"
@@ -15,6 +16,7 @@ title = "Speed up numerical loops"
 keywords = ["jit", "performance"]
 picks = ["numba"]
 reason = "One decorator compiles a loop to machine code, and the code stays Python."
+reviewed = 2026-12-27
 
 [[jobs]]
 id = "train-classical-models"
@@ -22,6 +24,7 @@ title = "Train models on tables"
 keywords = ["sklearn", "machine learning"]
 picks = ["scikit-learn"]
 reason = "One interface for preparation, models and evaluation."
+reviewed = 2026-12-27
 
 [[jobs]]
 id = "train-neural-networks"
@@ -29,3 +32,4 @@ title = "Train neural networks"
 keywords = ["torch", "deep learning"]
 picks = ["pytorch"]
 reason = "Most published models and training tools use it."
+reviewed = 2026-12-27

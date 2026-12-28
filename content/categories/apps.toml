@@ -8,6 +8,7 @@ title = "Build a command-line app"
 keywords = ["cli"]
 picks = ["typer"]
 reason = "Function parameters become typed arguments, options and help text."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "argparse"
@@ -19,6 +20,7 @@ title = "Build a terminal interface"
 keywords = ["tui"]
 picks = ["textual"]
 reason = "Widgets, layouts and mouse support, and apps can be tested."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "rich"
@@ -34,6 +36,7 @@ title = "Build a desktop app"
 keywords = ["gui", "qt"]
 picks = ["pyside6"]
 reason = "Native-looking apps on every desktop system, under a licence that allows closed source."
+reviewed = 2026-12-27
 
 [[jobs.alternatives]]
 package = "tkinter"

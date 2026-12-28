@@ -20,6 +20,7 @@ function createPackage(id: string): CatalogPackage {
 			{ label: 'uv', command: `uv add ${id}` },
 			{ label: 'pip', command: `pip install ${id}` }
 		],
+		license: { name: 'MIT', note: null, url: null },
 		works_with: [],
 		snippet: {
 			language: 'python',
@@ -33,6 +34,8 @@ function createPackage(id: string): CatalogPackage {
 			released_at: '2026-12-01T00:00:00Z',
 			requires_python: '>=3.11',
 			stars: 44_481,
+			license: 'MIT',
+			status: null,
 			fetched_at: '2026-12-27T00:00:00Z'
 		}
 	};
@@ -52,6 +55,7 @@ export const testCatalog: Catalog = {
 					title: 'Transform tables',
 					picks: ['alpha'],
 					reason: 'It is fast.',
+					reviewed: '2026-12-27',
 					alternatives: [{ package: 'beta', when: 'You prefer SQL.' }],
 					keywords: ['spreadsheet']
 				},
@@ -60,6 +64,7 @@ export const testCatalog: Catalog = {
 					title: 'Query files',
 					picks: ['beta'],
 					reason: 'SQL.',
+					reviewed: '2026-12-27',
 					alternatives: [],
 					keywords: []
 				}
@@ -76,6 +81,7 @@ export const testCatalog: Catalog = {
 					title: 'Fetch a page',
 					picks: ['gamma'],
 					reason: 'Simple.',
+					reviewed: '2026-12-27',
 					alternatives: [],
 					keywords: []
 				}

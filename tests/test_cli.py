@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 import pytest
 
 from sota_python import cli
+from sota_python.content import load_content
+from sota_python.export import build_catalog
+from sota_python.models import Metadata, Snapshot
 
 
 def test_check_succeeds(content_root: Path) -> None:
@@ -21,6 +25,14 @@ def test_check_reports_failing_snippet(content_root: Path, capsys: pytest.Captur
     (content_root / "snippets/alpha.out").write_text("bye\n", encoding="utf-8")
     assert cli.main(["--content", str(content_root), "check"]) == 1
     assert "alpha: unexpected output" in capsys.readouterr().err
+
+
+def test_check_lists_old_reviews(content_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """An old review is a reminder, not a failure."""
+    path = content_root / "categories/tables.toml"
+    path.write_text(path.read_text(encoding="utf-8").replace("2026-12-27", "2020-01-01"), encoding="utf-8")
+    assert cli.main(["--content", str(content_root), "check"]) == 0
+    assert "transform: last reviewed on 2020-01-01" in capsys.readouterr().err
 
 
 def test_invalid_content_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -65,6 +77,57 @@ def test_export_prefers_a_packages_own_installer(
     assert cli.main(["--content", str(content_root), "export", "--output", str(tmp_path / "out")]) == 0
     catalog = json.loads((tmp_path / "out/catalog.json").read_text(encoding="utf-8"))
     assert [item["label"] for item in catalog["packages"][0]["install"]] == labels
+
+
+@pytest.mark.parametrize(
+    ("reviewed", "declared", "expected"),
+    [
+        ("", None, {"name": None, "note": None, "url": None}),
+        ("", "MIT", {"name": "MIT", "note": None, "url": None}),
+        ('note = "Except weights."', "MIT", {"name": "MIT", "note": "Except weights.", "url": "https://example.com/l"}),
+        ('name = "BSD-2-Clause"', "MIT", {"name": "BSD-2-Clause", "note": None, "url": "https://example.com/l"}),
+    ],
+)
+def test_export_combines_declared_and_reviewed_license(
+    reviewed: str, declared: str | None, expected: dict[str, str | None], content_root: Path, tmp_path: Path
+) -> None:
+    """A reviewed name wins, and a note adds to the declared name."""
+    if reviewed:
+        path = content_root / "packages/alpha.toml"
+        table = f'[license]\n{reviewed}\nurl = "https://example.com/l"\n\n[snippet.runtime]'
+        path.write_text(path.read_text(encoding="utf-8").replace("[snippet.runtime]", table), encoding="utf-8")
+    now = datetime(2026, 12, 27, tzinfo=UTC)
+    metadata = Metadata(
+        version="1", released_at=now, requires_python=None, stars=None, license=declared, fetched_at=now
+    )
+    catalog = build_catalog(load_content(content_root), Snapshot(packages={"alpha": metadata}))
+    alpha, _, gamma = catalog.packages
+    assert alpha.license
+    assert alpha.license.model_dump() == expected
+    assert gamma.license is None
+
+
+def test_refresh_asks_for_unclear_licenses(
+    content_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A missing license is reported unless somebody looked it up."""
+    path = content_root / "packages/beta.toml"
+    table = '[license]\nname = "MIT"\nurl = "https://example.com/l"\n\n[install]'
+    path.write_text(path.read_text(encoding="utf-8").replace("[install]", table), encoding="utf-8")
+    answer = {
+        "stargazers_count": 1,
+        "info": {"version": "1.0"},
+        "urls": [{"upload_time_iso_8601": "2026-11-01T00:00:00Z"}],
+    }
+
+    def online_client(_token: str | None) -> httpx.Client:
+        return httpx.Client(transport=httpx.MockTransport(lambda _request: httpx.Response(200, json=answer)))
+
+    monkeypatch.setattr(cli, "create_client", online_client)
+    assert cli.main(["--content", str(content_root), "--snapshot", str(tmp_path / "m.json"), "refresh"]) == 0
+    message = capsys.readouterr().err
+    assert "alpha: PyPI does not state a clear license" in message
+    assert "beta" not in message
 
 
 def test_refresh_fails_when_everything_fails(

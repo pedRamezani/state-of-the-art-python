@@ -4,6 +4,10 @@ pypi = "pyside6"
 docs = "https://doc.qt.io/qtforpython-6/"
 built_with = ["C++"]
 
+[license]
+note = "Qt also sells a commercial license."
+url = "https://doc.qt.io/qtforpython-6/"
+
 [snippet.runtime]
 kind = "example"
 reason = "It opens a desktop window."

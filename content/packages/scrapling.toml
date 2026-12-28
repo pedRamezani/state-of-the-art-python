@@ -4,6 +4,10 @@ pypi = "scrapling"
 github = "D4Vinci/Scrapling"
 docs = "https://scrapling.readthedocs.io/en/latest/"
 
+[license]
+name = "BSD-3-Clause"
+url = "https://github.com/D4Vinci/Scrapling/blob/main/LICENSE"
+
 [install]
 requirement = "'scrapling[fetchers]'"
 then = "scrapling install"
