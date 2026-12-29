@@ -116,7 +116,6 @@ The list is a native popover, so the button also works without JavaScript.
 		padding: 0;
 		border: 0;
 		overflow-y: auto;
-		overscroll-behavior: contain;
 		scrollbar-width: thin;
 		background: transparent;
 		color: inherit;
@@ -187,6 +186,8 @@ The list is a native popover, so the button also works without JavaScript.
 			inset: auto 0 0;
 			width: 100%;
 			max-height: 80dvh;
+			/* The page behind the open list stays where it is. */
+			overscroll-behavior: contain;
 			padding: var(--space-sm) var(--gutter);
 			border-top: var(--rule-hair) solid var(--color-rule-2);
 			border-radius: var(--radius-card) var(--radius-card) 0 0;

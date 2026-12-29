@@ -8,6 +8,7 @@ SvelteKit 3 with Svelte 5 runes, built as a static site.
 - Import from `#lib/...` with the file extension, for example `#lib/format.ts`.
 - Build internal links with `resolve()` from `$app/paths`, because the site is served from a subpath. Give external links `rel="external"`.
 - On narrow screens, the homepage's search and categories stick to the top, so that page sets `scroll-padding-top` to 0. Typing in a box that sticks inside the scroll padding would scroll the page.
+- The header sticks, hides while the reader scrolls down, and returns when they scroll up or tab into it. On narrow screens the homepage's header does not stick, so that there is only one bar.
 - The slash key opens the search from every page (`web/src/lib/search-field.ts`), except while the reader types.
 - Exported or not, every function, class, interface and type alias needs a JSDoc comment. ESLint enforces this.
 - Import icons from `~icons/lucide/...`, and logos from `~icons/simple-icons/...` or, for PyPI, `~icons/file-icons/pypi`, which is easier to read. They are built into the site, so no page asks Iconify for them.

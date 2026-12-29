@@ -18,6 +18,20 @@
 	import { DOCS_URL, REPOSITORY_URL } from '#lib/site.ts';
 
 	let { data, children }: LayoutProps = $props();
+	let header: HTMLElement;
+	/** Whether the header is out of the way, because the reader scrolls down. */
+	let hidden = $state(false);
+	let position = 0;
+
+	/** Hide the header while the reader scrolls down, and bring it back when they scroll up. */
+	function onscroll(): void {
+		// Safari scrolls past both ends and back, which is not a change of direction.
+		const end = document.documentElement.scrollHeight - innerHeight;
+		const next = Math.max(0, Math.min(scrollY, end));
+		if (next > header.offsetHeight && Math.abs(next - position) < 8) return;
+		hidden = next > position && next > header.offsetHeight;
+		position = next;
+	}
 
 	/**
 	 * Search from any page with the shortcut that the header shows.
@@ -31,17 +45,16 @@
 	}
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} {onscroll} />
 
 <a class="skip key" href="#main">Skip to content</a>
 
-<header>
+<header bind:this={header} class={{ hidden, home: page.route.id === '/' }}>
 	<div class="container bar">
 		<a class="wordmark" href={resolve('/')}><Logo /></a>
 		<!-- The homepage introduces the same links itself. -->
 		{#if page.route.id !== '/'}
 			<nav aria-label="Main">
-				<a class="packages" href="{resolve('/')}#jobs">Packages</a>
 				<a
 					href={resolve('/stacks')}
 					aria-current={page.route.id === '/stacks' ? 'page' : undefined}
@@ -102,7 +115,24 @@
 		min-height: 64px;
 	}
 	header {
+		position: sticky;
+		top: 0;
+		z-index: var(--z-sticky-nav);
 		border-bottom: var(--rule-hair) solid var(--color-rule);
+		background: var(--color-paper);
+		transition: transform var(--dur-short) var(--ease-out);
+	}
+	/* Tab still reaches the links, and brings the header back. */
+	header.hidden:not(:has(:focus-visible)) {
+		transform: translateY(-100%);
+	}
+	/* The search and the categories of the homepage stick there instead. */
+	@media (max-width: 60rem) {
+		header.home,
+		header.home.hidden {
+			position: static;
+			transform: none;
+		}
 	}
 	.wordmark {
 		gap: var(--space-sm);
@@ -195,9 +225,13 @@
 		}
 	}
 	/* The name gets its own line here, above the links. */
-	@media (max-width: 60rem) {
+	@media (max-width: 48rem) {
 		.wordmark:has(+ nav) {
 			flex-basis: 100%;
+		}
+		/* Keeps what takes the focus below the taller header. */
+		:global(html) {
+			scroll-padding-top: 8rem;
 		}
 		header .bar {
 			row-gap: 0;
@@ -228,8 +262,6 @@
 			overflow: hidden;
 			clip-path: inset(50%);
 		}
-		/* The search opens the same list. */
-		.packages,
 		kbd,
 		.tools .github {
 			display: none;

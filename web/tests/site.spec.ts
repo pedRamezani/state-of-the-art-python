@@ -189,13 +189,52 @@ for (const width of [1280, 375]) {
 		await expect(page).toHaveURL('/stacks/');
 		await sections.getByRole('link', { name: 'New to Python?' }).click();
 		await expect(page).toHaveURL('/start/');
-		// Narrow screens leave this link out, because the search opens the same list.
-		if (width === 375) return;
-		await sections.getByRole('link', { name: 'Packages' }).click();
-		await expect(page).toHaveURL('/#jobs');
-		await expect(sections).toHaveCount(0);
 	});
 }
+
+test('the header hides on the way down and returns on the way up or with Tab', async ({ page }) => {
+	const header = page.getByRole('banner');
+	for (const [path, width] of [
+		['/', 1280],
+		['/packages/polars/', 1280],
+		['/packages/polars/', 375]
+	] as const) {
+		await page.setViewportSize({ width, height: 600 });
+		await page.goto(path);
+		await expect(header).toBeInViewport({ ratio: 1 });
+		await expect(async () => {
+			await page.mouse.wheel(0, 200);
+			await expect(header).not.toBeInViewport({ timeout: 500 });
+		}).toPass();
+		await page.mouse.wheel(0, -60);
+		await expect(header).toBeInViewport({ ratio: 1 });
+		await page.mouse.wheel(0, 200);
+		await expect(header).not.toBeInViewport();
+		await header.getByRole('button', { name: 'Dark mode' }).focus();
+		await page.keyboard.press('Shift+Tab');
+		await expect(header).toBeInViewport({ ratio: 1 });
+	}
+});
+
+test('the page scrolls with the mouse over the categories', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('#jobs h3').nth(20).scrollIntoViewIfNeeded();
+	const before = await page.evaluate(() => scrollY);
+	await page.getByRole('navigation', { name: 'Categories' }).hover();
+	await page.mouse.wheel(0, -100);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(before);
+	await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 });
+});
+
+test('a phone has one bar at the top of the homepage, not two', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 667 });
+	await page.goto('/');
+	await page.locator('#jobs h3').nth(5).scrollIntoViewIfNeeded();
+	await page.mouse.wheel(0, 300);
+	await page.mouse.wheel(0, -100);
+	await expect(page.getByLabel('Search jobs and packages')).toBeInViewport({ ratio: 1 });
+	await expect(page.getByRole('banner')).not.toBeInViewport();
+});
 
 test('the numbers of all picks line up', async ({ page }) => {
 	for (const width of [1280, 1920]) {
