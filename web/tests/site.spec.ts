@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import catalog from '../src/lib/data/catalog.json' with { type: 'json' };
 
 const browserPackages = catalog.packages.filter((item) => item.snippet.runtime.kind === 'browser');
@@ -134,12 +134,206 @@ test('the homepage leads to a stack, whose command can be copied', async ({ page
 
 test('the homepage leads newcomers to their first program', async ({ page }) => {
 	await page.goto('/');
-	await page.getByRole('link', { name: 'Start here' }).click();
+	await page.getByRole('main').getByRole('link', { name: 'Start here' }).click();
 	await expect(page).toHaveURL('/start/');
 	const installer = page.getByRole('group', { name: 'Installer' });
 	await expect(installer.getByRole('button')).toHaveText(['macOS and Linux', 'Windows']);
 	await page.getByRole('link', { name: 'one job' }).click();
 	await expect(page).toHaveURL('/#jobs');
+});
+
+test('"All packages" shows the jobs, and going back restores the search', async ({ page }) => {
+	const position = (): Promise<number> => page.evaluate(() => scrollY);
+	await page.goto('/?category=dataframes');
+	await expect.poll(position).toBeGreaterThan(0);
+	const link = page.locator('#jobs .pick a').nth(2);
+	await link.evaluate((element) => {
+		element.scrollIntoView({ block: 'center' });
+	});
+	const before = await position();
+	await link.click();
+	await page.getByRole('link', { name: 'All packages' }).click();
+	await expect(page).toHaveURL('/#jobs');
+	await expect(page.getByRole('heading', { name: 'What do you need to do?' })).toBeInViewport();
+	await expect(page.locator('#jobs h2.category')).toHaveCount(catalog.categories.length);
+	await page.goBack();
+	await page.goBack();
+	await expect(page).toHaveURL('/?category=dataframes');
+	await expect(link).toBeInViewport();
+	expect(await position()).toBeCloseTo(before, -1);
+});
+
+for (const width of [1280, 375]) {
+	test(`every page leads to the search and the main sections at ${width} px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		const search = page.getByLabel('Search jobs and packages');
+		for (const path of ['/jobs/check-types/', '/packages/polars/', '/categories/testing/', '/']) {
+			await page.goto(path);
+			await page.getByRole('banner').getByRole('link', { name: 'Search' }).click();
+			await expect(search).toBeFocused();
+			await expect(search).toBeInViewport({ ratio: 1 });
+		}
+		await page.goto('/packages/polars/');
+		// The shortcut works once the page's scripts have loaded.
+		await expect(async () => {
+			if (new URL(page.url()).pathname !== '/') await page.keyboard.press('/');
+			await expect(search).toBeFocused({ timeout: 1000 });
+		}).toPass();
+		await page.keyboard.type('a/b');
+		await expect(search).toHaveValue('a/b');
+		const sections = page.getByRole('navigation', { name: 'Main' });
+		// The homepage introduces the sections itself.
+		await expect(sections).toHaveCount(0);
+		await page.goto('/packages/polars/');
+		await sections.getByRole('link', { name: 'Starter stacks' }).click();
+		await expect(page).toHaveURL('/stacks/');
+		await sections.getByRole('link', { name: 'New to Python?' }).click();
+		await expect(page).toHaveURL('/start/');
+	});
+}
+
+test('the header hides on the way down and returns on the way up or with Tab', async ({ page }) => {
+	const header = page.getByRole('banner');
+	for (const [path, width] of [
+		['/', 1280],
+		['/packages/polars/', 1280],
+		['/packages/polars/', 375]
+	] as const) {
+		await page.setViewportSize({ width, height: 600 });
+		await page.goto(path);
+		await expect(header).toBeInViewport({ ratio: 1 });
+		await expect(async () => {
+			await page.mouse.wheel(0, 200);
+			await expect(header).not.toBeInViewport({ timeout: 500 });
+		}).toPass();
+		await page.mouse.wheel(0, -60);
+		await expect(header).toBeInViewport({ ratio: 1 });
+		await page.mouse.wheel(0, 200);
+		await expect(header).not.toBeInViewport();
+		await header.getByRole('button', { name: 'Dark mode' }).focus();
+		await page.keyboard.press('Shift+Tab');
+		await expect(header).toBeInViewport({ ratio: 1 });
+	}
+});
+
+test('the page scrolls with the mouse over the categories', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('#jobs h3').nth(20).scrollIntoViewIfNeeded();
+	const before = await page.evaluate(() => scrollY);
+	await page.getByRole('navigation', { name: 'Categories' }).hover();
+	await page.mouse.wheel(0, -100);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(before);
+	await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 });
+});
+
+test('a phone has one bar at the top of the homepage, not two', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 667 });
+	await page.goto('/');
+	await page.locator('#jobs h3').nth(5).scrollIntoViewIfNeeded();
+	await page.mouse.wheel(0, 300);
+	await page.mouse.wheel(0, -100);
+	await expect(page.getByLabel('Search jobs and packages')).toBeInViewport({ ratio: 1 });
+	await expect(page.getByRole('banner')).not.toBeInViewport();
+});
+
+test('the numbers of all picks line up', async ({ page }) => {
+	for (const width of [1280, 1920]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/');
+		for (const label of ['Version', 'Released', 'Stars', 'Built with']) {
+			const lefts = await page
+				.locator('#jobs dt', { hasText: label })
+				.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().left)));
+			expect(lefts.length).toBeGreaterThan(5);
+			expect(new Set(lefts).size).toBe(1);
+		}
+		const overlaps = await page
+			.locator('#jobs dd')
+			.evaluateAll((items) => items.filter((item) => item.scrollWidth > item.clientWidth).length);
+		expect(overlaps).toBe(0);
+	}
+});
+
+test('a category page links the other categories', async ({ page }) => {
+	await page.goto('/categories/testing/');
+	const others = page.getByRole('navigation', { name: 'Other categories' });
+	await others.getByText('Other categories').click();
+	await expect(others.getByRole('link')).toHaveCount(catalog.categories.length - 1);
+	await others.getByRole('link', { name: 'Logging' }).click();
+	await expect(page).toHaveURL('/categories/logging/');
+});
+
+test('a phone keeps the search and the categories in view', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 667 });
+	await page.goto('/');
+	await page.locator('#jobs h3').nth(20).scrollIntoViewIfNeeded();
+	const search = page.getByLabel('Search jobs and packages');
+	const button = page.getByRole('button', { name: /^Category:/ });
+	await expect(search).toBeInViewport({ ratio: 1 });
+	await expect(button).toBeInViewport({ ratio: 1 });
+	await search.click();
+	await page.keyboard.type('c');
+	await expect(page.locator('#jobs h3').first()).toBeInViewport({ ratio: 1 });
+	const position = await page.evaluate(() => scrollY);
+	await page.keyboard.type('hart');
+	expect(await page.evaluate(() => scrollY)).toBe(position);
+
+	// A link that takes the focus is not hidden behind the filters.
+	await search.fill('');
+	await page.locator('#jobs h3 a').nth(10).focus();
+	await page.keyboard.press('Shift+Tab');
+	const bar = await page.locator('.filters').boundingBox();
+	const focused = await page.locator(':focus').boundingBox();
+	expect(focused?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
+});
+
+test('a package page on a phone has its code before its uses', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/packages/polars/');
+	const top = (locator: Locator): Promise<number> =>
+		locator.evaluate((element) => element.getBoundingClientRect().top);
+	const run = page.getByRole('button', { name: 'Run', exact: true });
+	const uses = page.getByRole('heading', { name: 'Good for' });
+	expect(await top(page.getByLabel('Command', { exact: true }))).toBeLessThan(await top(run));
+	expect(await top(run)).toBeLessThan(await top(uses));
+	const runComesFirst = await uses.evaluate((heading) => {
+		const button = document.querySelector('.controls button');
+		return Boolean(
+			button && button.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING
+		);
+	});
+	expect(runComesFirst).toBe(true);
+});
+
+test('two picks each say when to choose them', async ({ page }) => {
+	for (const path of ['/jobs/check-types/', '/categories/project-tooling/']) {
+		await page.goto(path);
+		await expect(page.getByText('If you already use uv and Ruff.')).toBeVisible();
+		await expect(
+			page.getByText('If you want built-in support for Django and Pydantic.')
+		).toBeVisible();
+	}
+});
+
+test('the editor says how to leave it with the keyboard, and a reset can be undone', async ({
+	page
+}) => {
+	await page.goto('/packages/polars/');
+	await page.getByRole('button', { name: 'Edit' }).dblclick();
+	const editor = page.getByRole('textbox');
+	const hint = page.getByText('Press Esc, then Tab to leave the editor');
+	await expect(editor).toBeFocused();
+	await expect(hint).toBeVisible();
+	await expect(editor).toHaveAccessibleDescription(/^Press Esc, then Tab to leave the editor/);
+	await editor.fill('print("mine")');
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('Tab');
+	await expect(editor).not.toBeFocused();
+	await expect(hint).toBeHidden();
+	await page.getByRole('button', { name: 'Reset' }).click();
+	await page.getByRole('button', { name: 'Undo reset' }).click();
+	await expect(editor).toHaveText('print("mine")');
+	await expect(editor).toBeFocused();
 });
 
 test('filters are kept in the address', async ({ page }) => {

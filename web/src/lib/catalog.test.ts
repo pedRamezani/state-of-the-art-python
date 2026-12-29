@@ -37,4 +37,14 @@ describe('findUses', () => {
 		]);
 		expect(uses[1]?.reason).toBe('You prefer SQL.');
 	});
+
+	it('starts with the condition of one of two picks', () => {
+		const [category] = categories;
+		const [job] = category?.jobs ?? [];
+		const [pick] = job?.picks ?? [];
+		if (!category || !job || !pick) throw new Error('missing test data');
+		const picks = [{ ...pick, when: 'If it is big.' }];
+		const uses = findUses([{ ...category, jobs: [{ ...job, picks }] }], 'alpha');
+		expect(uses[0]?.reason).toBe('If it is big. It is fast.');
+	});
 });

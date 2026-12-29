@@ -3,6 +3,12 @@ import type { Catalog, CatalogPackage, Category, Job, StackGroup } from './data/
 /** A package without its snippet, small enough to send with every list. */
 export type PackageSummary = Omit<CatalogPackage, 'snippet'>;
 
+/** A pick with its package resolved. */
+export interface ResolvedPick extends PackageSummary {
+	/** When to choose it over the other pick, or `null` if it is the only one. */
+	when: string | null;
+}
+
 /** An alternative with its package resolved. */
 export interface ResolvedAlternative {
 	/** The alternative package. */
@@ -17,12 +23,12 @@ export interface ResolvedJob {
 	id: string;
 	/** What the reader wants to do. */
 	title: string;
-	/** Why the pick wins, or how to choose between two. */
+	/** Why the pick wins, or how two picks differ. */
 	reason: string;
 	/** When the picks were last checked, as an ISO 8601 date. */
 	reviewed: string;
 	/** One pick, or two when there is no clear winner. */
-	picks: PackageSummary[];
+	picks: ResolvedPick[];
 	/** Other packages and when to prefer them. */
 	alternatives: ResolvedAlternative[];
 	/** Extra words to find it by, which are not shown. */
@@ -101,7 +107,7 @@ function resolveJob(catalog: Catalog, job: Job): ResolvedJob {
 		title: job.title,
 		reason: job.reason,
 		reviewed: job.reviewed,
-		picks: job.picks.map((id) => summarize(catalog, id)),
+		picks: job.picks.map((pick) => ({ ...summarize(catalog, pick.package), when: pick.when })),
 		alternatives: job.alternatives.map((alternative) => ({
 			package: summarize(catalog, alternative.package),
 			when: alternative.when
@@ -157,8 +163,10 @@ export function resolveStacks(catalog: Catalog): ResolvedStack[] {
 export function findUses(categories: readonly ResolvedCategory[], id: string): PackageUse[] {
 	const uses = categories.flatMap((category) =>
 		category.jobs.flatMap((job): PackageUse[] => {
-			if (job.picks.some((pick) => pick.id === id)) {
-				return [{ job, reason: job.reason, isPick: true }];
+			const pick = job.picks.find((item) => item.id === id);
+			if (pick) {
+				const reason = pick.when ? `${pick.when} ${job.reason}` : job.reason;
+				return [{ job, reason, isPick: true }];
 			}
 			const alternative = job.alternatives.find((item) => item.package.id === id);
 			return alternative ? [{ job, reason: alternative.when, isPick: false }] : [];

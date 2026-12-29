@@ -19,9 +19,9 @@ Latest version, release date, stars and origin of a package in one line, and whe
 </script>
 
 {#if item.metadata}
-	<dl>
+	<dl class={{ table: !withLicense }}>
 		{#if item.metadata.status}
-			<div>
+			<div class="status">
 				<dt>Status</dt>
 				<dd class="ended">
 					{item.metadata.status === 'archived' ? 'Archived on GitHub' : 'Declared inactive'}
@@ -39,13 +39,13 @@ Latest version, release date, stars and origin of a package in one line, and whe
 			</dd>
 		</div>
 		{#if item.metadata.stars !== null}
-			<div>
+			<div class="stars">
 				<dt>Stars</dt>
 				<dd>{formatStars(item.metadata.stars)}</dd>
 			</div>
 		{/if}
 		{#if item.built_with.length > 0}
-			<div>
+			<div class="built">
 				<dt>Built with</dt>
 				<dd>{item.built_with.join(', ')}</dd>
 			</div>
@@ -82,6 +82,29 @@ Latest version, release date, stars and origin of a package in one line, and whe
 		gap: var(--space-xs) var(--space-lg);
 		margin: 0;
 		font-size: var(--text-sm);
+	}
+	/* Fixed columns, so that the numbers of a whole list line up. */
+	.table {
+		display: grid;
+		grid-template-columns: 4.5rem 5.5rem minmax(0, 1fr);
+		gap: var(--space-xs) var(--space-md);
+	}
+	.table .status {
+		grid-column: 1 / -1;
+	}
+	.table .stars {
+		grid-column: 3;
+	}
+	.table .built {
+		grid-column: 1 / -1;
+	}
+	@container picks (width >= 21rem) {
+		.table {
+			grid-template-columns: 4.5rem 5.5rem 3rem minmax(0, 1fr);
+		}
+		.table .built {
+			grid-column: 4;
+		}
 	}
 	dt {
 		color: var(--color-muted);

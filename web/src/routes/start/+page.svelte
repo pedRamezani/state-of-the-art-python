@@ -22,7 +22,7 @@ print("[bold green]Hello![/bold green] My first package works.")`;
 </svelte:head>
 
 <div class="container page">
-	<a href={resolve('/')}>All jobs</a>
+	<a href="{resolve('/')}#jobs">All packages</a>
 	<h1>New to Python? Start here</h1>
 	<p class="lead">Four steps to a first program that runs on your computer.</p>
 

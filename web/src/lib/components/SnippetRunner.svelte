@@ -10,8 +10,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	import ShareIcon from '~icons/lucide/share-2';
 	import { resolve } from '$app/paths';
 	import type { Snippet as CodeSnippet } from '../data/types';
-	import marimoShield from '../assets/marimo-shield.svg?no-inline';
-	import { isRunShortcut } from '../keyboard';
+	import marimoIcon from '../assets/marimo.png?no-inline';
+	import { isApple, isRunShortcut } from '../keyboard';
 	import { createMarimoUrl } from '../marimo';
 	import type { RunVersion } from '../runner/protocol';
 	import { isCodeFragment, readFragment, writeFragment } from '../share';
@@ -49,6 +49,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 
 	let { id, name, snippet, html, figureUrl, version, createWorker = startWorker }: Props = $props();
 
+	const uid = $props.id();
 	const runner = new PythonRunner(() => createWorker());
 	let draft = $state<string>();
 	/** Whether the draft came from the address, in which case the page must not take the focus. */
@@ -57,9 +58,14 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	let opened = $state(0);
 	/** What the reader should know about a link they opened. */
 	let notice = $state('');
+	/** The edited code that Reset removed, until it is brought back. */
+	let discarded = $state<string>();
+	/** Whether the code was changed since the editor opened, even if it was changed back. */
+	let changed = false;
 	let runButton = $state<HTMLButtonElement>();
 	const code = $derived(draft ?? snippet.code);
 	const edited = $derived(code !== snippet.code);
+	const canUndo = $derived(discarded !== undefined && !edited);
 	const runtime = $derived(snippet.runtime);
 
 	const messages: Record<Exclude<RunStatus, 'idle' | 'done'>, string> = {
@@ -94,15 +100,32 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	/** Open the editor. */
 	function edit(): void {
 		linked = false;
+		changed = false;
 		draft = snippet.code;
 	}
 
-	/** Show the original snippet again and forget earlier runs. */
-	function reset(): void {
+	/**
+	 * Show the original snippet again and forget earlier runs. The edited code can be brought back.
+	 *
+	 * @param event The click. The second one of a double-click on Edit does nothing.
+	 */
+	function reset(event: MouseEvent): void {
+		if (event.detail > 1) return;
+		if (edited) discarded = draft;
 		draft = undefined;
+		// Without a change, an earlier run is still a run of this code.
+		if (!changed) return;
 		notice = '';
 		runner.reset();
 		updateAddress();
+	}
+
+	/** Open the editor with the code that Reset removed. */
+	function undoReset(): void {
+		linked = false;
+		opened += 1;
+		draft = discarded;
+		discarded = undefined;
 	}
 
 	/**
@@ -130,6 +153,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		if (shared === undefined) return;
 		runner.reset();
 		linked = true;
+		changed = true;
 		opened += 1;
 		draft = shared ?? undefined;
 		notice =
@@ -155,6 +179,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 
 	$effect(() => {
 		if (draft === undefined) return;
+		if (edited) changed = true;
 		// Browsers limit how often a page may change its address.
 		const timer = setTimeout(updateAddress, 400);
 		return () => {
@@ -198,6 +223,13 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 
 <section class="panel cut" aria-label="{name} snippet">
 	<div class="bar">
+		{#if draft !== undefined}
+			<p class="hint" id="{uid}-keys">
+				Press Esc, then Tab to leave the editor<span class="visually-hidden">
+					. Tab indents. {isApple() ? 'Command' : 'Control'}+Enter runs the code.
+				</span>
+			</p>
+		{/if}
 		{#if runtime.kind === 'browser'}
 			<CopyButton
 				label="Share"
@@ -220,6 +252,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 				<CodeEditor
 					bind:value={draft}
 					label="Edit the {name} snippet"
+					describedby="{uid}-keys"
 					focus={!linked}
 					onrun={run}
 				/>
@@ -243,9 +276,9 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 			<button
 				type="button"
 				class="key"
-				onclick={() => {
+				onclick={(event) => {
 					if (draft === undefined) edit();
-					else reset();
+					else reset(event);
 				}}
 			>
 				{@render faces(editFace, 'Reset', draft !== undefined)}
@@ -256,7 +289,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 				href={createMarimoUrl(code, runtime.requirements)}
 				title="Opens marimo.app"
 			>
-				<img src={marimoShield} alt="open in marimo" width="169" height="28" />
+				<img src={marimoIcon} alt="" width="20" height="20" />
+				Open in marimo
 				<ExternalIcon aria-hidden="true" />
 				<span class="visually-hidden">, on marimo.app, another site, which runs this code</span>
 			</a>
@@ -269,6 +303,15 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	{/if}
 
 	<div class="output">
+		{#if runtime.kind === 'browser'}
+			<div class={['undo', canUndo && 'filled']}>
+				<!-- Always in the page, because screen readers only announce changes to it. -->
+				<p role="status">{canUndo ? 'Your changes were removed.' : ''}</p>
+				{#if canUndo}
+					<button type="button" class="key" onclick={undoReset}>Undo reset</button>
+				{/if}
+			</div>
+		{/if}
 		<p role={runtime.kind === 'browser' ? 'status' : undefined}>
 			{#if notice && showsExpected}<span class="notice">{notice}</span>{/if}
 			{heading}
@@ -325,8 +368,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-sm);
-		padding: 0 var(--space-lg) var(--space-lg);
+		gap: var(--space-lg) var(--space-sm);
+		padding: 0 var(--space-lg) var(--space-md);
 	}
 	.version {
 		flex-basis: 100%;
@@ -344,12 +387,22 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.off {
 		visibility: hidden;
 	}
+	.controls .key {
+		position: relative;
+	}
+	/* A small keycap on the bottom edge of the button, so that the label stands alone. */
 	kbd {
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		transform: translate(-50%, 75%);
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-3xs);
-		padding: var(--space-2xs);
-		border: var(--rule-hair) solid color-mix(in oklab, currentColor 45%, transparent);
+		padding: var(--space-3xs) var(--space-xs);
+		border: var(--rule-hair) solid var(--color-graphite-muted);
+		background: var(--color-graphite-2);
+		color: var(--color-graphite-ink);
 		border-radius: var(--radius-input);
 		font: 400 var(--text-xs) / 1 var(--font-outlier);
 	}
@@ -370,6 +423,28 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		padding: var(--space-2xs) var(--space-sm) 0 var(--space-lg);
 		color: var(--color-graphite-ink);
 	}
+	.hint {
+		flex: 1;
+		min-width: 0;
+		font-size: var(--text-xs);
+		line-height: 1.2;
+		color: var(--color-graphite-muted);
+		/* Keeps its place, so that nothing moves when the focus changes. */
+		visibility: hidden;
+	}
+	.panel:has(:global(.cm-content:focus)) .hint {
+		visibility: visible;
+	}
+	.undo {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-xs) var(--space-md);
+		font-size: var(--text-sm);
+	}
+	.undo.filled {
+		margin-bottom: var(--space-md);
+	}
 	.marimo {
 		display: inline-flex;
 		align-items: center;
@@ -377,10 +452,15 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		min-height: 44px;
 		margin-left: auto;
 		border-radius: var(--radius-input);
-		color: var(--color-graphite-muted);
+		color: var(--color-graphite-ink);
+		font-size: var(--text-sm);
+		text-decoration: none;
 	}
 	.marimo:hover {
-		color: var(--color-graphite-ink);
+		text-decoration: underline;
+	}
+	.marimo :global(svg) {
+		color: var(--color-graphite-muted);
 	}
 	/* The link gets its own line here, below Run. */
 	@container (max-width: 31rem) {

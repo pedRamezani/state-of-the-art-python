@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { isRunShortcut } from './keyboard';
+import { isRunShortcut, isSearchShortcut } from './keyboard';
 
 afterEach(() => {
 	delete document.documentElement.dataset.apple;
@@ -43,4 +43,21 @@ it('leaves links and form fields alone, but not buttons', () => {
 		expect(press(tag, { ctrlKey: true })).toBe(false);
 	}
 	expect(press('button', { ctrlKey: true })).toBe(true);
+});
+
+it('searches with a slash, but not while the reader types or uses another shortcut', () => {
+	const slash = (tag: string, options: KeyboardEventInit = {}): boolean => {
+		const element = document.body.appendChild(document.createElement(tag));
+		let result = false;
+		element.addEventListener('keydown', (event) => {
+			result = isSearchShortcut(event);
+		});
+		element.dispatchEvent(new KeyboardEvent('keydown', { key: '/', ...options }));
+		return result;
+	};
+	expect(slash('a')).toBe(true);
+	expect(slash('div', { shiftKey: true })).toBe(true);
+	expect(slash('div', { ctrlKey: true })).toBe(false);
+	expect(slash('div', { key: 'a' })).toBe(false);
+	expect(slash('input')).toBe(false);
 });

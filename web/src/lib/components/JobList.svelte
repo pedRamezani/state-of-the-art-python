@@ -27,6 +27,7 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 				{#each job.picks as pick (pick.id)}
 					<div class="pick">
 						<a class="name" href={resolve('/packages/[id]', { id: pick.id })}>{pick.name}</a>
+						{#if pick.when}<p class="when">{pick.when}</p>{/if}
 						<PackageMeta item={pick} />
 					</div>
 				{/each}
@@ -57,7 +58,7 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 		list-style: none;
 	}
 	.jobs {
-		container-type: inline-size;
+		container: jobs / inline-size;
 	}
 	.jobs > li {
 		display: grid;
@@ -72,6 +73,7 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 		color: var(--color-ink-2);
 	}
 	.picks {
+		container: picks / inline-size;
 		display: grid;
 		align-content: start;
 		gap: var(--space-lg);
@@ -90,6 +92,9 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 	.name:hover {
 		text-decoration: underline;
 	}
+	.when {
+		font-weight: 500;
+	}
 	.label {
 		font-size: var(--text-sm);
 		color: var(--color-muted);
@@ -105,7 +110,13 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 		font-size: var(--text-sm);
 		color: var(--color-ink-2);
 	}
-	@container (width >= 36rem) {
+	/* On a phone, these numbers would double the length of the list. The job's page has them. */
+	@container jobs (width < 36rem) {
+		.pick :global(dl:not(:has(.ended))) {
+			display: none;
+		}
+	}
+	@container jobs (width >= 36rem) {
 		.jobs > li {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: var(--space-lg) var(--gap-columns);
@@ -118,7 +129,7 @@ Jobs with their pick, the reason and the alternatives. Each title links to the p
 			grid-column: 2;
 		}
 	}
-	@container (width >= 54rem) {
+	@container jobs (width >= 54rem) {
 		.jobs > li {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}

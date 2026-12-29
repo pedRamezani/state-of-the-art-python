@@ -16,7 +16,6 @@ A Python editor that looks like the highlighted snippet it replaces.
 	import { drawSelection, EditorView, keymap } from '@codemirror/view';
 	import { tags } from '@lezer/highlight';
 	import { docstrings } from '../docstrings';
-	import { isApple } from '../keyboard';
 
 	/** Component properties. */
 	interface Props {
@@ -24,13 +23,15 @@ A Python editor that looks like the highlighted snippet it replaces.
 		value: string;
 		/** Accessible name. */
 		label: string;
+		/** Id of the element that explains the keys. */
+		describedby: string;
 		/** Whether to move the focus into the editor at once. */
 		focus: boolean;
 		/** Called for Ctrl+Enter or Cmd+Enter. */
 		onrun: () => void;
 	}
 
-	let { value = $bindable(), label, focus, onrun }: Props = $props();
+	let { value = $bindable(), label, describedby, focus, onrun }: Props = $props();
 	let element: HTMLDivElement;
 
 	const highlighting = HighlightStyle.define([
@@ -56,7 +57,7 @@ A Python editor that looks like the highlighted snippet it replaces.
 					docstrings,
 					EditorView.contentAttributes.of({
 						'aria-label': label,
-						'aria-description': `${isApple() ? 'Command' : 'Control'}+Enter runs the code. Tab indents. Press Escape, then Tab, to leave the editor.`
+						'aria-describedby': describedby
 					}),
 					EditorView.updateListener.of((update) => {
 						if (update.docChanged) value = update.state.doc.toString();

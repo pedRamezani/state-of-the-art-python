@@ -6,8 +6,11 @@ order = 90
 id = "log-from-an-app"
 title = "Log from an app"
 keywords = ["logger"]
-picks = ["structlog", "loguru"]
-reason = "Will machines or people read the logs? structlog is made for searchable events, and Loguru for readable lines with little setup."
+picks = [
+    { package = "structlog", when = "If machines will read the logs." },
+    { package = "loguru", when = "If people will read the logs." },
+]
+reason = "structlog is made for searchable events, and Loguru for readable lines with little setup."
 reviewed = 2026-12-27
 
 [[jobs.alternatives]]
