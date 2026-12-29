@@ -38,15 +38,21 @@
 <header>
 	<div class="container bar">
 		<a class="wordmark" href={resolve('/')}><Logo /></a>
-		<nav aria-label="Main">
-			<a href="{resolve('/')}#jobs">Jobs</a>
-			<a href={resolve('/stacks')} aria-current={page.route.id === '/stacks' ? 'page' : undefined}>
-				Starter stacks
-			</a>
-			<a href={resolve('/start')} aria-current={page.route.id === '/start' ? 'page' : undefined}>
-				Start here
-			</a>
-		</nav>
+		<!-- The homepage introduces the same links itself. -->
+		{#if page.route.id !== '/'}
+			<nav aria-label="Main">
+				<a class="packages" href="{resolve('/')}#jobs">Packages</a>
+				<a
+					href={resolve('/stacks')}
+					aria-current={page.route.id === '/stacks' ? 'page' : undefined}
+				>
+					Starter stacks
+				</a>
+				<a href={resolve('/start')} aria-current={page.route.id === '/start' ? 'page' : undefined}>
+					New to Python?
+				</a>
+			</nav>
+		{/if}
 		<div class="tools">
 			<a
 				class="search"
@@ -128,14 +134,22 @@
 	.search {
 		gap: var(--space-xs);
 		padding: 0 var(--space-sm);
-		border: var(--rule-hair) solid var(--color-muted);
 		border-radius: var(--radius-input);
+		background: var(--color-paper-2);
+		color: var(--color-ink-2);
 		text-decoration: none;
 	}
 	.search:hover {
 		background: var(--color-paper-3);
+		color: var(--color-ink);
+	}
+	@media (min-width: 60rem) {
+		.search {
+			width: 16rem;
+		}
 	}
 	kbd {
+		margin-left: auto;
 		padding: var(--space-2xs) var(--space-xs);
 		border: var(--rule-hair) solid var(--color-rule-2);
 		border-radius: var(--radius-input);
@@ -182,7 +196,7 @@
 	}
 	/* The name gets its own line here, above the links. */
 	@media (max-width: 60rem) {
-		.wordmark {
+		.wordmark:has(+ nav) {
 			flex-basis: 100%;
 		}
 		header .bar {
@@ -205,7 +219,7 @@
 			justify-content: center;
 			width: 44px;
 			padding: 0;
-			border: 0;
+			background: transparent;
 		}
 		.search span {
 			position: absolute;
@@ -214,6 +228,8 @@
 			overflow: hidden;
 			clip-path: inset(50%);
 		}
+		/* The search opens the same list. */
+		.packages,
 		kbd,
 		.tools .github {
 			display: none;
@@ -221,7 +237,6 @@
 	}
 	@media (max-width: 22rem) {
 		nav {
-			gap: var(--space-xs);
 			font-size: var(--text-xs);
 		}
 	}

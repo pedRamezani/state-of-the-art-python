@@ -24,5 +24,5 @@ SvelteKit 3 with Svelte 5 runes, built as a static site.
 - Reset must never lose the reader's code: it offers to undo itself, and ignores the second click of a double-click on Edit.
 - The buttons below the code never move or change size. A button with two labels holds both, and hides one. Messages about a run go above the output instead of into that row. A browser test compares the positions.
 - Ctrl+Enter or Command+Enter runs the code from anywhere on the page while the Run button is in view, except from links and form fields. `app.html` sets `data-apple` before the first paint, because the pages are built without knowing the reader's system. Use `isApple()` in code and `[data-apple]` in styles.
-- `marimo-shield.svg` is a copy of <https://marimo.io/shield.svg>. Serve it from this site, so that visitors do not contact marimo before they follow the link.
+- `marimo.png` is the icon from <https://marimo.io/shield.svg>. Serve it from this site, so that visitors do not contact marimo before they follow the link.
 - Code is highlighted at build time with Shiki, and by CodeMirror while the reader edits. Keep the two looking alike.

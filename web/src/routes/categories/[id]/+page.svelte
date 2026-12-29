@@ -13,7 +13,7 @@
 </svelte:head>
 
 <div class="container page">
-	<a href="{resolve('/')}#jobs">All jobs</a>
+	<a href="{resolve('/')}#jobs">All packages</a>
 	<h1>{data.category.title}</h1>
 	<p class="lead">{data.category.description}</p>
 	<h2 class="visually-hidden">Jobs</h2>

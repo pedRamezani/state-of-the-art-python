@@ -10,7 +10,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	import ShareIcon from '~icons/lucide/share-2';
 	import { resolve } from '$app/paths';
 	import type { Snippet as CodeSnippet } from '../data/types';
-	import marimoShield from '../assets/marimo-shield.svg?no-inline';
+	import marimoIcon from '../assets/marimo.png?no-inline';
 	import { isApple, isRunShortcut } from '../keyboard';
 	import { createMarimoUrl } from '../marimo';
 	import type { RunVersion } from '../runner/protocol';
@@ -289,7 +289,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 				href={createMarimoUrl(code, runtime.requirements)}
 				title="Opens marimo.app"
 			>
-				<img src={marimoShield} alt="open in marimo" width="169" height="28" />
+				<img src={marimoIcon} alt="" width="20" height="20" />
+				Open in marimo
 				<ExternalIcon aria-hidden="true" />
 				<span class="visually-hidden">, on marimo.app, another site, which runs this code</span>
 			</a>
@@ -367,8 +368,8 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-sm);
-		padding: 0 var(--space-lg) var(--space-lg);
+		gap: var(--space-lg) var(--space-sm);
+		padding: 0 var(--space-lg) var(--space-md);
 	}
 	.version {
 		flex-basis: 100%;
@@ -386,12 +387,22 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	.off {
 		visibility: hidden;
 	}
+	.controls .key {
+		position: relative;
+	}
+	/* A small keycap on the bottom edge of the button, so that the label stands alone. */
 	kbd {
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		transform: translate(-50%, 75%);
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-3xs);
-		padding: var(--space-2xs);
-		border: var(--rule-hair) solid color-mix(in oklab, currentColor 45%, transparent);
+		padding: var(--space-3xs) var(--space-xs);
+		border: var(--rule-hair) solid var(--color-graphite-muted);
+		background: var(--color-graphite-2);
+		color: var(--color-graphite-ink);
 		border-radius: var(--radius-input);
 		font: 400 var(--text-xs) / 1 var(--font-outlier);
 	}
@@ -441,10 +452,15 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		min-height: 44px;
 		margin-left: auto;
 		border-radius: var(--radius-input);
-		color: var(--color-graphite-muted);
+		color: var(--color-graphite-ink);
+		font-size: var(--text-sm);
+		text-decoration: none;
 	}
 	.marimo:hover {
-		color: var(--color-graphite-ink);
+		text-decoration: underline;
+	}
+	.marimo :global(svg) {
+		color: var(--color-graphite-muted);
 	}
 	/* The link gets its own line here, below Run. */
 	@container (max-width: 31rem) {

@@ -21,7 +21,7 @@
 
 <div class="container page layout">
 	<div class="about">
-		<a href="{resolve('/')}#jobs">All jobs</a>
+		<a href="{resolve('/')}#jobs">All packages</a>
 		<h1>{item.name}</h1>
 		<p class="lead">{item.summary}</p>
 		<ul class="links">

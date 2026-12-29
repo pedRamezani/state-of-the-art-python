@@ -22,7 +22,7 @@
 </svelte:head>
 
 <div class="container page">
-	<a href="{resolve('/')}#jobs">All jobs</a>
+	<a href="{resolve('/')}#jobs">All packages</a>
 	<h1>Starter stacks</h1>
 	<p class="lead">
 		The few packages that nearly every project of one kind needs. Add others when you need them.

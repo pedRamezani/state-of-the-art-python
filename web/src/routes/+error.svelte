@@ -9,7 +9,7 @@
 <div class="container page">
 	<h1>{page.status === 404 ? 'This page does not exist' : 'This page could not be shown'}</h1>
 	<p class="lead">{page.error?.message}</p>
-	<a class="key" href="{resolve('/')}#jobs">See all jobs</a>
+	<a class="key" href="{resolve('/')}#jobs">See all packages</a>
 </div>
 
 <style>

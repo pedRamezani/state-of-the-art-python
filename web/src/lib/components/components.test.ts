@@ -435,7 +435,7 @@ describe('SnippetRunner', () => {
 	it('links the code to marimo, and says that it is another site', () => {
 		render(SnippetRunner, { id: 'alpha', name: 'Alpha', snippet, html });
 		const link = screen.getByRole('link', {
-			name: /^open in marimo\s*, on marimo\.app, another site, which runs this code$/
+			name: /^Open in marimo\s*, on marimo\.app, another site, which runs this code$/
 		});
 		expect(link).toHaveAttribute('href', expect.stringMatching(/^https:\/\/marimo\.app\/#code\//));
 	});

@@ -142,7 +142,7 @@ test('the homepage leads newcomers to their first program', async ({ page }) => 
 	await expect(page).toHaveURL('/#jobs');
 });
 
-test('"All jobs" shows the jobs, and going back restores the search', async ({ page }) => {
+test('"All packages" shows the jobs, and going back restores the search', async ({ page }) => {
 	const position = (): Promise<number> => page.evaluate(() => scrollY);
 	await page.goto('/?category=dataframes');
 	await expect.poll(position).toBeGreaterThan(0);
@@ -152,7 +152,7 @@ test('"All jobs" shows the jobs, and going back restores the search', async ({ p
 	});
 	const before = await position();
 	await link.click();
-	await page.getByRole('link', { name: 'All jobs' }).click();
+	await page.getByRole('link', { name: 'All packages' }).click();
 	await expect(page).toHaveURL('/#jobs');
 	await expect(page.getByRole('heading', { name: 'What do you need to do?' })).toBeInViewport();
 	await expect(page.locator('#jobs h2.category')).toHaveCount(catalog.categories.length);
@@ -182,14 +182,38 @@ for (const width of [1280, 375]) {
 		await page.keyboard.type('a/b');
 		await expect(search).toHaveValue('a/b');
 		const sections = page.getByRole('navigation', { name: 'Main' });
+		// The homepage introduces the sections itself.
+		await expect(sections).toHaveCount(0);
+		await page.goto('/packages/polars/');
 		await sections.getByRole('link', { name: 'Starter stacks' }).click();
 		await expect(page).toHaveURL('/stacks/');
-		await sections.getByRole('link', { name: 'Start here' }).click();
+		await sections.getByRole('link', { name: 'New to Python?' }).click();
 		await expect(page).toHaveURL('/start/');
-		await sections.getByRole('link', { name: 'Jobs' }).click();
+		// Narrow screens leave this link out, because the search opens the same list.
+		if (width === 375) return;
+		await sections.getByRole('link', { name: 'Packages' }).click();
 		await expect(page).toHaveURL('/#jobs');
+		await expect(sections).toHaveCount(0);
 	});
 }
+
+test('the numbers of all picks line up', async ({ page }) => {
+	for (const width of [1280, 1920]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/');
+		for (const label of ['Version', 'Released', 'Stars', 'Built with']) {
+			const lefts = await page
+				.locator('#jobs dt', { hasText: label })
+				.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().left)));
+			expect(lefts.length).toBeGreaterThan(5);
+			expect(new Set(lefts).size).toBe(1);
+		}
+		const overlaps = await page
+			.locator('#jobs dd')
+			.evaluateAll((items) => items.filter((item) => item.scrollWidth > item.clientWidth).length);
+		expect(overlaps).toBe(0);
+	}
+});
 
 test('a category page links the other categories', async ({ page }) => {
 	await page.goto('/categories/testing/');

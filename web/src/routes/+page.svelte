@@ -121,7 +121,7 @@
 	<div class="intro">
 		<h1>The Python package for each job</h1>
 		<p class="lead">One pick per job, why it wins, and code you can run here.</p>
-		<a class="key" href="#jobs">Browse the jobs</a>
+		<a class="key" href="#jobs">Browse the packages</a>
 		<div class="starts">
 			<p>Starting a project? <a href={resolve('/stacks')}>See what you need</a></p>
 			<p>New to Python? <a href={resolve('/start')}>Start here</a></p>
@@ -240,7 +240,7 @@
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		align-items: center;
 		gap: var(--gap-columns);
-		padding-block: var(--space-xl);
+		padding-block: var(--space-lg) var(--space-xl);
 	}
 	.intro {
 		display: grid;
