@@ -155,9 +155,21 @@ describe('the real catalog', () => {
 		['query', 'query-files-with-sql'],
 		['reactive', 'explore-in-a-notebook'],
 		['grammar of graphics', 'make-interactive-charts'],
-		['linter', 'lint-and-format']
+		['linter', 'lint-and-format'],
+		['environment variables', 'read-settings'],
+		['docx', 'extract-pdfs-accurately'],
+		['word document', 'extract-pdfs-accurately'],
+		['parse json', 'validate-data'],
+		['json', 'validate-data']
 	])('answers "%s" with %s', (query, job) => {
 		expect(searchReal(query)[0]).toBe(job);
+	});
+
+	it('finds the jobs that work with a model provider', () => {
+		expect(searchReal('openai').sort()).toEqual([
+			'build-an-agent',
+			'get-structured-data-from-an-llm'
+		]);
 	});
 
 	it('finds both jobs about retrieval for language models', () => {

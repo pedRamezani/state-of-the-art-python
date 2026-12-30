@@ -5,7 +5,7 @@ order = 100
 [[jobs]]
 id = "extract-pdfs-accurately"
 title = "Extract PDFs accurately"
-keywords = ["ocr"]
+keywords = ["ocr", "docx", "word document"]
 picks = ["marker"]
 reason = "Handles tables and equations, and leads Docling and LiteParse in its maker's own benchmark."
 reviewed = 2026-12-27
