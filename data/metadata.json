@@ -4,10 +4,10 @@
       "version": "1.20.1",
       "released_at": "2026-10-22T03:24:35.930159Z",
       "requires_python": ">=3.10",
-      "stars": 4518,
+      "stars": 4520,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "altair": {
       "version": "6.4.0",
@@ -16,7 +16,7 @@
       "stars": 10542,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "anywidget": {
       "version": "0.11.0",
@@ -25,7 +25,7 @@
       "stars": 961,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "attrs": {
       "version": "26.1.0",
@@ -34,25 +34,25 @@
       "stars": 5898,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "cachetools": {
       "version": "8.0.5",
       "released_at": "2026-12-01T22:56:23.294094Z",
       "requires_python": ">=3.11",
-      "stars": 2801,
+      "stars": 2802,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "celery": {
       "version": "5.7.0",
       "released_at": "2026-11-05T15:14:17.649322Z",
       "requires_python": ">=3.10",
-      "stars": 29453,
+      "stars": 29452,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "chandra": {
       "version": "0.3.0",
@@ -61,7 +61,7 @@
       "stars": 12908,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "cosmic-ray": {
       "version": "8.10.0",
@@ -70,25 +70,25 @@
       "stars": 672,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "crawl4ai": {
       "version": "0.9.7",
       "released_at": "2026-12-24T11:57:03.410731Z",
       "requires_python": ">=3.10",
-      "stars": 89522,
+      "stars": 89572,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "dagster": {
       "version": "1.13.35",
       "released_at": "2026-12-18T22:16:28.508579Z",
       "requires_python": "<3.15,>=3.11",
-      "stars": 16598,
+      "stars": 16601,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "datashader": {
       "version": "0.19.1",
@@ -97,16 +97,16 @@
       "stars": 3577,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "dbt": {
       "version": "1.12.8",
       "released_at": "2026-12-02T09:31:38.596224Z",
       "requires_python": ">=3.10",
-      "stars": 14372,
+      "stars": 14379,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "deptry": {
       "version": "0.25.1",
@@ -115,142 +115,142 @@
       "stars": 1526,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "django": {
       "version": "6.1.4",
       "released_at": "2026-12-02T12:54:11.868432Z",
       "requires_python": ">=3.12",
-      "stars": 90417,
+      "stars": 90428,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "docling": {
       "version": "2.159.2",
       "released_at": "2026-12-23T16:23:47.549527Z",
       "requires_python": "<4.0,>=3.10",
-      "stars": 72525,
+      "stars": 72578,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "duckdb": {
       "version": "2.0.1",
       "released_at": "2026-11-20T13:35:14.673887Z",
       "requires_python": ">=3.11.0",
-      "stars": 44554,
+      "stars": 44627,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "fastapi": {
-      "version": "0.169.1",
-      "released_at": "2026-12-27T20:44:33.678511Z",
+      "version": "0.170.4",
+      "released_at": "2026-12-29T23:07:18.380431Z",
       "requires_python": ">=3.11",
-      "stars": 105825,
+      "stars": 105911,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "firecrawl": {
       "version": "4.63.0",
       "released_at": "2026-12-17T16:29:29.560973Z",
       "requires_python": ">=3.8",
-      "stars": 224782,
+      "stars": 225518,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "geopandas": {
       "version": "1.2.1",
       "released_at": "2026-12-02T11:07:24.596598Z",
       "requires_python": ">=3.11",
-      "stars": 5348,
+      "stars": 5349,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "httpx2": {
-      "version": "2.18.3",
-      "released_at": "2026-12-28T10:26:57.533848Z",
+      "version": "2.18.4",
+      "released_at": "2026-12-28T18:10:06.004630Z",
       "requires_python": ">=3.11",
-      "stars": 1743,
-      "license": "BSD-3-Clause",
+      "stars": 1745,
+      "license": "BSD-3-Clause AND MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "hypothesis": {
       "version": "6.179.0",
       "released_at": "2026-12-25T03:14:58.520475Z",
       "requires_python": ">=3.11",
-      "stars": 9474,
+      "stars": 9485,
       "license": "MPL-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "ibis": {
       "version": "12.0.0",
       "released_at": "2026-02-07T14:31:10.646498Z",
       "requires_python": ">=3.10",
-      "stars": 6723,
+      "stars": 6724,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "instructor": {
       "version": "1.18.0",
       "released_at": "2026-11-26T21:23:37.502557Z",
       "requires_python": "<4.0,>=3.10",
-      "stars": 14230,
+      "stars": 14229,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "joblib": {
       "version": "1.6.0",
       "released_at": "2026-08-31T09:39:02.298565Z",
       "requires_python": ">=3.10",
-      "stars": 4432,
+      "stars": 4434,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "jupyterlab": {
       "version": "4.7.0",
       "released_at": "2026-12-14T15:29:40.734741Z",
       "requires_python": ">=3.11",
-      "stars": 15476,
+      "stars": 15479,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "lancedb": {
       "version": "0.42.1",
       "released_at": "2026-11-30T22:31:19.968725Z",
       "requires_python": ">=3.11",
-      "stars": 12162,
+      "stars": 12170,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "lightgbm": {
       "version": "4.7.0",
       "released_at": "2026-07-18T21:00:35.225082Z",
       "requires_python": ">=3.10",
-      "stars": 19132,
+      "stars": 19141,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "liteparse": {
       "version": "2.26.0",
       "released_at": "2026-12-17T04:39:34.490131Z",
       "requires_python": ">=3.10",
-      "stars": 13808,
+      "stars": 13814,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "loguru": {
       "version": "0.8.0",
@@ -259,52 +259,52 @@
       "stars": 24201,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "marimo": {
       "version": "0.26.1",
       "released_at": "2026-12-03T22:23:39.902096Z",
       "requires_python": ">=3.11",
-      "stars": 24082,
+      "stars": 24093,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "marker": {
       "version": "2.2.1",
       "released_at": "2026-11-27T18:41:46.224839Z",
       "requires_python": "<4,>=3.10",
-      "stars": 41362,
+      "stars": 41375,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "matplotlib": {
       "version": "3.11.2",
       "released_at": "2026-09-11T19:02:59.277416Z",
       "requires_python": ">=3.11",
-      "stars": 23602,
+      "stars": 23609,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "msgspec": {
       "version": "0.23.0",
       "released_at": "2026-11-28T19:27:19.487553Z",
       "requires_python": ">=3.10",
-      "stars": 4265,
+      "stars": 4270,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "mutmut": {
       "version": "3.10.0",
       "released_at": "2026-12-02T12:27:08.451457Z",
       "requires_python": ">=3.10",
-      "stars": 1669,
+      "stars": 1672,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "mypy": {
       "version": "2.5.0",
@@ -313,7 +313,7 @@
       "stars": 20800,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "narwhals": {
       "version": "2.31.0",
@@ -322,34 +322,34 @@
       "stars": 1789,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "numba": {
       "version": "0.68.1",
       "released_at": "2026-10-27T18:12:10.951580Z",
       "requires_python": ">=3.10",
-      "stars": 11253,
+      "stars": 11257,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "numpy": {
-      "version": "2.5.5",
-      "released_at": "2026-11-15T21:30:10.113098Z",
+      "version": "2.6.0",
+      "released_at": "2026-12-28T19:11:19.567099Z",
       "requires_python": ">=3.12",
-      "stars": 33793,
-      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "stars": 33795,
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "opencv": {
       "version": "5.1.0.95",
       "released_at": "2026-11-17T14:37:01.093395Z",
       "requires_python": ">=3.6",
-      "stars": 5497,
+      "stars": 5499,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "openpyxl": {
       "version": "3.1.5",
@@ -358,25 +358,25 @@
       "stars": null,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pandas": {
       "version": "3.1.2",
       "released_at": "2026-11-30T17:12:33.275630Z",
       "requires_python": ">=3.11",
-      "stars": 50994,
+      "stars": 51014,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pandera": {
       "version": "0.37.1",
       "released_at": "2026-12-17T21:07:07.764418Z",
       "requires_python": ">=3.10",
-      "stars": 4581,
+      "stars": 4586,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pgvector": {
       "version": "0.5.1",
@@ -385,133 +385,133 @@
       "stars": 1559,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pillow": {
       "version": "13.0.0",
       "released_at": "2026-10-16T22:15:24.672561Z",
       "requires_python": ">=3.11",
-      "stars": 14149,
+      "stars": 14162,
       "license": "MIT-CMU",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pip-audit": {
       "version": "2.10.1",
       "released_at": "2026-06-10T22:17:00.309492Z",
       "requires_python": ">=3.10",
-      "stars": 1435,
+      "stars": 1436,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pixi": {
       "version": "0.87.0",
       "released_at": "2026-12-14T16:28:02Z",
       "requires_python": null,
-      "stars": 8096,
+      "stars": 8103,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "playwright": {
       "version": "1.66.1",
       "released_at": "2026-12-18T15:22:54.444538Z",
       "requires_python": ">=3.10",
-      "stars": 15210,
+      "stars": 15212,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "plotly": {
       "version": "7.3.0",
       "released_at": "2026-12-23T20:30:38.649357Z",
       "requires_python": ">=3.10",
-      "stars": 19009,
+      "stars": 19015,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "polars": {
       "version": "2.2.0",
       "released_at": "2026-11-24T18:15:56.740158Z",
       "requires_python": ">=3.11",
-      "stars": 40938,
+      "stars": 40947,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "prefect": {
       "version": "3.9.9",
       "released_at": "2026-12-22T19:02:40.683498Z",
       "requires_python": "<3.16,>=3.11",
-      "stars": 24398,
+      "stars": 24405,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "py-spy": {
       "version": "0.4.4",
       "released_at": "2026-11-19T19:09:14.413972Z",
       "requires_python": null,
-      "stars": 15709,
+      "stars": 15713,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pydantic": {
       "version": "2.14.4",
       "released_at": "2026-11-19T12:57:37.688752Z",
       "requires_python": ">=3.10",
-      "stars": 30527,
+      "stars": 30548,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pydantic-ai": {
-      "version": "2.84.0",
-      "released_at": "2026-12-23T00:23:47.716109Z",
+      "version": "2.85.0",
+      "released_at": "2026-12-28T17:33:21.130767Z",
       "requires_python": ">=3.11",
-      "stars": 21985,
+      "stars": 22005,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pydantic-settings": {
       "version": "2.16.4",
       "released_at": "2026-12-03T10:48:59.138966Z",
       "requires_python": ">=3.11",
-      "stars": 1519,
+      "stars": 1520,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pypdf": {
       "version": "7.4.2",
       "released_at": "2026-12-19T09:25:08.781512Z",
       "requires_python": ">=3.10",
-      "stars": 10352,
+      "stars": 10355,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pyratatui": {
       "version": "0.3.0",
       "released_at": "2026-09-17T12:43:54.343600Z",
       "requires_python": ">=3.10",
-      "stars": 176,
+      "stars": 177,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pyrefly": {
       "version": "1.5.3",
       "released_at": "2026-12-08T22:13:31.052941Z",
       "requires_python": ">=3.8",
-      "stars": 7309,
+      "stars": 7313,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pyside6": {
       "version": "6.12.1",
@@ -520,142 +520,142 @@
       "stars": null,
       "license": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pyspark": {
       "version": "4.3.0",
       "released_at": "2026-10-30T15:30:57.079325Z",
       "requires_python": ">=3.11",
-      "stars": 44863,
+      "stars": 44872,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pytest": {
       "version": "9.2.0",
       "released_at": "2026-10-27T21:30:19.131148Z",
       "requires_python": ">=3.10",
-      "stars": 15090,
+      "stars": 15109,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "python-calamine": {
-      "version": "0.11.0",
-      "released_at": "2026-12-17T18:46:52.017260Z",
+      "version": "0.12.0",
+      "released_at": "2026-12-29T09:31:24.943320Z",
       "requires_python": ">=3.11",
-      "stars": 528,
+      "stars": 529,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "pytorch": {
       "version": "2.16.0",
       "released_at": "2026-12-17T15:29:08.554089Z",
       "requires_python": ">=3.11",
-      "stars": 106511,
+      "stars": 106555,
       "license": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "rich": {
       "version": "15.0.0",
       "released_at": "2026-04-12T08:24:00.750018Z",
       "requires_python": ">=3.9.0",
-      "stars": 58229,
+      "stars": 58258,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "ruff": {
       "version": "0.17.8",
       "released_at": "2026-12-17T17:06:41.509378Z",
       "requires_python": ">=3.7",
-      "stars": 52273,
+      "stars": 52305,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "scalene": {
       "version": "2.4.0",
       "released_at": "2026-10-23T18:29:12.837726Z",
       "requires_python": "!=3.11.0,>=3.8",
-      "stars": 13587,
+      "stars": 13588,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "scikit-learn": {
       "version": "1.10.0",
       "released_at": "2026-12-09T17:57:48.200915Z",
       "requires_python": ">=3.12",
-      "stars": 68779,
+      "stars": 68805,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "scrapling": {
       "version": "0.5.4",
       "released_at": "2026-12-13T18:50:33.877633Z",
       "requires_python": ">=3.10",
-      "stars": 110826,
+      "stars": 111008,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "scrapy": {
       "version": "2.20.0",
       "released_at": "2026-11-06T18:22:05.078038Z",
       "requires_python": ">=3.11",
-      "stars": 66048,
+      "stars": 66067,
       "license": "BSD-3-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "selenium": {
       "version": "4.55.0",
       "released_at": "2026-12-10T18:44:10.351524Z",
       "requires_python": ">=3.10",
-      "stars": 34683,
+      "stars": 34688,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "sentence-transformers": {
       "version": "6.3.0",
       "released_at": "2026-11-11T14:34:58.244121Z",
       "requires_python": ">=3.10",
-      "stars": 19437,
+      "stars": 19446,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "sphinx": {
       "version": "9.2.0",
       "released_at": "2026-10-21T00:05:12.241734Z",
       "requires_python": ">=3.13",
-      "stars": 8131,
+      "stars": 8132,
       "license": "BSD-2-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "sqlalchemy": {
       "version": "2.1.10",
       "released_at": "2026-12-04T21:41:31.408707Z",
       "requires_python": ">=3.11",
-      "stars": 12385,
+      "stars": 12388,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "sqlmesh": {
       "version": "0.237.0",
       "released_at": "2026-12-11T21:07:05.087602Z",
       "requires_python": ">=3.9",
-      "stars": 3400,
+      "stars": 3402,
       "license": null,
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "stamina": {
       "version": "26.2.0",
@@ -664,115 +664,115 @@
       "stars": 1482,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "streamlit": {
       "version": "1.69.0",
       "released_at": "2026-12-21T20:47:18.399641Z",
       "requires_python": ">=3.11",
-      "stars": 47042,
+      "stars": 47075,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "structlog": {
       "version": "26.1.0",
       "released_at": "2026-06-06T07:33:38.046641Z",
       "requires_python": ">=3.10",
-      "stars": 5017,
+      "stars": 5019,
       "license": "MIT OR Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "tenacity": {
       "version": "9.2.1",
       "released_at": "2026-10-07T12:13:00.102198Z",
       "requires_python": ">=3.10",
-      "stars": 8853,
+      "stars": 8854,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "textual": {
       "version": "8.2.8",
       "released_at": "2026-06-30T06:51:24.495173Z",
       "requires_python": "<4.0,>=3.9",
-      "stars": 37964,
+      "stars": 37976,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "ty": {
       "version": "1.5.0",
       "released_at": "2026-12-17T10:19:52.327575Z",
       "requires_python": ">=3.8",
-      "stars": 20772,
+      "stars": 20787,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "typer": {
-      "version": "0.30.1",
-      "released_at": "2026-12-26T13:11:22.272441Z",
+      "version": "0.31.1",
+      "released_at": "2026-12-29T23:34:51.638897Z",
       "requires_python": ">=3.11",
-      "stars": 20637,
+      "stars": 20647,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "uv": {
       "version": "0.14.0",
       "released_at": "2026-12-17T22:56:35.296922Z",
       "requires_python": ">=3.8",
-      "stars": 93981,
+      "stars": 94044,
       "license": "MIT OR Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "whenever": {
       "version": "0.11.1",
       "released_at": "2026-12-17T18:52:20.089245Z",
       "requires_python": ">=3.10",
-      "stars": 2421,
+      "stars": 2422,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "xgboost": {
       "version": "3.5.0",
       "released_at": "2026-12-21T14:23:46.086709Z",
       "requires_python": ">=3.12",
-      "stars": 29263,
+      "stars": 29258,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "xlsxwriter": {
       "version": "3.3.7",
       "released_at": "2026-12-19T00:03:02.077206Z",
       "requires_python": ">=3.8",
-      "stars": 4008,
+      "stars": 4009,
       "license": "BSD-2-Clause",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "xy": {
       "version": "0.0.11",
       "released_at": "2026-12-10T15:36:38.728463Z",
       "requires_python": ">=3.11",
-      "stars": 1950,
+      "stars": 1953,
       "license": "Apache-2.0",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     },
     "zensical": {
       "version": "0.1.8",
       "released_at": "2026-12-24T13:36:49.941582Z",
       "requires_python": ">=3.11",
-      "stars": 6522,
+      "stars": 6536,
       "license": "MIT",
       "status": null,
-      "fetched_at": "2026-12-28T12:04:10Z"
+      "fetched_at": "2026-12-30T00:47:56Z"
     }
   }
 }
