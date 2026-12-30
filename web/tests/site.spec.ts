@@ -631,6 +631,35 @@ test('an edited snippet runs the new code, and a reset restores the original', a
 	await expect(output).toContainText('Result: OK');
 });
 
+test('Edit is as quiet in light mode as in dark mode', async ({ page }) => {
+	const read = (name: string): Promise<string> =>
+		page
+			.getByRole('button', { name })
+			.evaluate((button) => getComputedStyle(button).backgroundColor);
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.goto('/packages/polars/');
+	const dark = await read('Edit');
+	await page.emulateMedia({ colorScheme: 'light' });
+	expect(await read('Edit')).toBe(dark);
+	expect(await read('Run')).not.toBe(dark);
+});
+
+test('a failed run names the error where the reader can see it', async ({ page }) => {
+	await page.setViewportSize({ width: 1512, height: 849 });
+	await page.goto('/packages/polars/');
+	await page.getByRole('button', { name: 'Edit' }).click();
+	const editor = page.getByRole('textbox');
+	await expect(editor).toContainText('import polars as pl');
+	const lines = await editor.locator('.cm-line').allInnerTexts();
+	await editor.fill(lines.join('\n').replace('polars as pl', 'polars as plx'));
+	await editor.press('ControlOrMeta+Enter');
+	const status = page.getByRole('status').filter({ hasText: 'The code stopped with an error.' });
+	await expect(status).toBeVisible({ timeout: 60_000 });
+	await expect(status.getByText("NameError: name 'pl' is not defined")).toBeInViewport({
+		ratio: 1
+	});
+});
+
 test('an error shows the reader where it happened, and fits a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 800 });
 	await page.goto('/packages/polars/');

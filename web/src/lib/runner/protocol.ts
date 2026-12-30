@@ -39,9 +39,17 @@ export interface RunFile {
 	data: Uint8Array<ArrayBuffer>;
 }
 
+/** Why a run failed. */
+export interface RunFailure {
+	/** The traceback, or the message of an error outside Python. */
+	message: string;
+	/** The line of the traceback that names the error. Errors outside Python have none. */
+	summary?: string;
+}
+
 /** Messages sent by the worker. */
 export type RunEvent =
 	| { type: 'stage'; stage: RunStage }
 	| { type: 'output'; text: string }
 	| { type: 'done'; versions: RunVersions; files: RunFile[] }
-	| { type: 'error'; message: string };
+	| ({ type: 'error' } & RunFailure);

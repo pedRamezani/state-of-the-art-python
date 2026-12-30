@@ -4,6 +4,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 -->
 <script lang="ts">
 	import { onDestroy, onMount, type Snippet } from 'svelte';
+	import ErrorIcon from '~icons/lucide/circle-x';
 	import CommandIcon from '~icons/lucide/command';
 	import EnterIcon from '~icons/lucide/corner-down-left';
 	import ExternalIcon from '~icons/lucide/external-link';
@@ -63,6 +64,7 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	/** Whether the code was changed since the editor opened, even if it was changed back. */
 	let changed = false;
 	let runButton = $state<HTMLButtonElement>();
+	let failure = $state<HTMLElement>();
 	const code = $derived(draft ?? snippet.code);
 	const edited = $derived(code !== snippet.code);
 	const canUndo = $derived(discarded !== undefined && !edited);
@@ -163,14 +165,23 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	}
 
 	/**
+	 * Tell whether the reader is still looking at the Run button.
+	 *
+	 * @returns Whether any part of it is in view.
+	 */
+	function showsRunButton(): boolean {
+		if (!runButton) return false;
+		const { top, bottom } = runButton.getBoundingClientRect();
+		return bottom >= 0 && top <= innerHeight;
+	}
+
+	/**
 	 * Run the code with the shortcut that the Run button shows, as long as the button is in view.
 	 *
 	 * @param event The key press. The editor handles its own.
 	 */
 	function onkeydown(event: KeyboardEvent): void {
-		if (!runButton || !isRunShortcut(event)) return;
-		const { top, bottom } = runButton.getBoundingClientRect();
-		if (bottom < 0 || top > innerHeight) return;
+		if (!isRunShortcut(event) || !showsRunButton()) return;
 		event.preventDefault();
 		run();
 	}
@@ -185,6 +196,11 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		return () => {
 			clearTimeout(timer);
 		};
+	});
+
+	// The message can be below the fold. A reader who moved on stays where they are.
+	$effect(() => {
+		if (failure && showsRunButton()) failure.scrollIntoView({ block: 'nearest' });
 	});
 
 	onDestroy(() => {
@@ -314,7 +330,14 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		{/if}
 		<p role={runtime.kind === 'browser' ? 'status' : undefined}>
 			{#if notice && showsExpected}<span class="notice">{notice}</span>{/if}
-			{heading}
+			{#if runner.status === 'error'}
+				<span class="failure" bind:this={failure}>
+					<strong><ErrorIcon aria-hidden="true" />{heading}</strong>
+					{#if runner.summary}<span class="summary">{runner.summary}</span>{/if}
+				</span>
+			{:else}
+				{heading}
+			{/if}
 		</p>
 		{#if !isExample && !(runner.error && !output)}
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -389,6 +412,15 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 	}
 	.controls .key {
 		position: relative;
+	}
+	/* Quieter than Run in both modes. */
+	.panel .key:not(:global(.key--primary)) {
+		border-color: var(--color-graphite-key-rule);
+		background: var(--color-graphite-key);
+		color: var(--color-graphite-ink);
+	}
+	.panel .key:not(:global(.key--primary), :active) {
+		box-shadow: var(--shadow-key-graphite);
 	}
 	/* A small keycap on the bottom edge of the button, so that the label stands alone. */
 	kbd {
@@ -480,6 +512,27 @@ A snippet that can be edited and run in the browser, shown with its recorded out
 		display: block;
 		margin-bottom: var(--space-xs);
 		color: var(--color-graphite-ink);
+	}
+	.failure {
+		display: block;
+		scroll-margin-bottom: var(--space-lg);
+	}
+	.failure strong {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+		color: var(--color-graphite-error);
+		font-weight: 600;
+	}
+	.failure :global(svg) {
+		flex: none;
+	}
+	.summary {
+		display: block;
+		margin-top: var(--space-xs);
+		color: var(--color-graphite-ink);
+		font-family: var(--font-outlier);
+		overflow-wrap: anywhere;
 	}
 	.output img {
 		width: 100%;

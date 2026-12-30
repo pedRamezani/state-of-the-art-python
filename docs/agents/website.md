@@ -21,6 +21,7 @@ SvelteKit 3 with Svelte 5 runes, built as a static site.
 - `explain.py` formats errors without Pyodide's own frames. The reader's frames and line numbers stay.
 - The version note before a run comes from the lock file of the installed `pyodide` package (`web/src/lib/server/versions.ts`), so it changes with that package. A package that is not in the lock file comes from PyPI during the run, so its version is only shown afterwards.
 - Edited code is kept in the address after `#code=`, which browsers do not send to a server. Never run code from a link before the reader presses Run.
+- A failed run repeats the line that names the error above the output, and scrolls it into view only while the Run button is in view.
 - Pyodide loads from a CDN and CodeMirror loads on demand. Keep both out of the initial page load.
 - Reset must never lose the reader's code: it offers to undo itself, and ignores the second click of a double-click on Edit.
 - The buttons below the code never move or change size. A button with two labels holds both, and hides one. Messages about a run go above the output instead of into that row. A browser test compares the positions.

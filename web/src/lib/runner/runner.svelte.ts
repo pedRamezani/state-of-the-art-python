@@ -23,6 +23,8 @@ export class PythonRunner {
 	output = $state('');
 	/** Why the last run failed. */
 	error = $state('');
+	/** The line that names the error, if Python raised it. */
+	summary = $state('');
 	/** Versions used by the last successful run. */
 	versions = $state<RunVersions>();
 	/** Files written by the last successful run. */
@@ -81,6 +83,7 @@ export class PythonRunner {
 	#clear(): void {
 		this.output = '';
 		this.error = '';
+		this.summary = '';
 		this.versions = undefined;
 		this.files = [];
 	}
@@ -123,6 +126,7 @@ export class PythonRunner {
 			case 'error':
 				this.status = 'error';
 				this.error = event.message;
+				this.summary = event.summary ?? '';
 				break;
 		}
 	}

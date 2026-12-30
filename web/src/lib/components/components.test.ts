@@ -449,6 +449,27 @@ describe('SnippetRunner', () => {
 		expect(createWorker).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		{ place: 'in view', top: 100, scrolls: 1 },
+		{ place: 'out of view', top: -500, scrolls: 0 }
+	])('scrolls $scrolls times to an error while Run is $place', async ({ top, scrolls }) => {
+		const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+		const worker = new FakeWorker();
+		render(SnippetRunner, {
+			id: 'alpha',
+			name: 'Alpha',
+			snippet,
+			html,
+			createWorker: () => worker
+		});
+		const button = screen.getByRole('button', { name: 'Run' });
+		vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, 80, 44));
+		await fireEvent.click(button);
+		worker.emit({ type: 'error', message: 'ValueError: no' });
+		await screen.findByLabelText('Error');
+		expect(scroll).toHaveBeenCalledTimes(scrolls);
+	});
+
 	it('shows an error apart from the output', async () => {
 		const worker = new FakeWorker();
 		render(SnippetRunner, {
@@ -459,9 +480,14 @@ describe('SnippetRunner', () => {
 			createWorker: () => worker
 		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
-		worker.emit({ type: 'output', text: '1\n' }, { type: 'error', message: 'ValueError: no' });
+		worker.emit(
+			{ type: 'output', text: '1\n' },
+			{ type: 'error', message: 'Traceback\nValueError: no', summary: 'ValueError: no' }
+		);
 		expect(await screen.findByLabelText('Error')).toHaveTextContent('ValueError: no');
 		expect(screen.getByLabelText('Output')).toHaveTextContent('1');
+		expect(screen.getByText('The code stopped with an error.').tagName).toBe('STRONG');
+		expect(screen.getByText('ValueError: no')).toBeVisible();
 		await fireEvent.click(screen.getByRole('button', { name: 'Run' }));
 		worker.emit({ type: 'error', message: 'ValueError: no' });
 		expect(await screen.findByLabelText('Error')).toBeVisible();

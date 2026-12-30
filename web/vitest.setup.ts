@@ -10,3 +10,6 @@ URL.revokeObjectURL = () => undefined;
 afterEach(() => {
 	cleanup();
 });
+
+// jsdom has no layout, so it cannot scroll to an element.
+Element.prototype.scrollIntoView = () => undefined;

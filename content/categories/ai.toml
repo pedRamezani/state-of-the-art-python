@@ -5,7 +5,7 @@ order = 110
 [[jobs]]
 id = "get-structured-data-from-an-llm"
 title = "Get structured data from an LLM"
-keywords = ["structured output", "json"]
+keywords = ["structured output", "json", "openai"]
 picks = ["instructor"]
 reason = "You ask for a Pydantic model and get one back, with a retry when validation fails."
 reviewed = 2026-12-27
@@ -17,7 +17,7 @@ when = "If you also need tools or agents."
 [[jobs]]
 id = "build-an-agent"
 title = "Build an agent"
-keywords = ["llm", "chatbot"]
+keywords = ["llm", "chatbot", "openai"]
 picks = ["pydantic-ai"]
 reason = "Typed tools and answers, works with many model providers, and can be tested without calling a model."
 reviewed = 2026-12-27
