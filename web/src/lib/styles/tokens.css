@@ -59,6 +59,11 @@
 	--color-graphite-2: oklch(26.5% 0.026 262);
 	--color-graphite-ink: oklch(93% 0.01 250);
 	--color-graphite-muted: oklch(69% 0.022 256);
+	--color-graphite-error: oklch(74% 0.15 27);
+	/* A quiet button on graphite, which is dark in both modes. */
+	--color-graphite-key: oklch(30% 0.026 262);
+	--color-graphite-key-rule: oklch(38% 0.024 260);
+	--color-graphite-key-edge: oklch(10% 0.012 262);
 	--color-accent: light-dark(oklch(52% 0.19 258), oklch(71% 0.155 258));
 	--color-accent-2: oklch(76% 0.13 254);
 	--color-accent-wash: light-dark(oklch(95% 0.028 256), oklch(25% 0.05 258));
@@ -96,6 +101,8 @@
 		0 3px 0 0 var(--color-key-edge),
 		0 6px 8px -4px light-dark(oklch(21% 0.028 262 / 0.28), transparent),
 		inset 0 1px 0 light-dark(oklch(100% 0 0 / 0.9), oklch(100% 0 0 / 0.08));
+	--shadow-key-graphite:
+		0 3px 0 0 var(--color-graphite-key-edge), inset 0 1px 0 oklch(100% 0 0 / 0.08);
 	--shadow-key-accent:
 		0 3px 0 0 var(--color-accent-edge),
 		0 6px 8px -4px light-dark(oklch(30% 0.12 260 / 0.45), transparent),

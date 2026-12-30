@@ -1,5 +1,6 @@
 """Format the last error like Python does, but without Pyodide's own frames."""
 
+import json
 import sys
 from pathlib import Path
 from traceback import StackSummary, TracebackException
@@ -15,4 +16,8 @@ while pending:
     error.stack = StackSummary.from_list(frames) if frames else None  # ty: ignore[invalid-assignment]
     pending.extend(filter(None, (error.__cause__, error.__context__, *(error.exceptions or ()))))
 
-"".join(report.format()).rstrip()
+# A syntax error shows its code first, indented, and a message can have several lines.
+lines = "".join(report.format_exception_only()).splitlines()
+summary = next(line for line in lines if not line.startswith(" "))
+
+json.dumps({"message": "".join(report.format()).rstrip(), "summary": summary})
